@@ -250,14 +250,7 @@ docker run --rm --entrypoint="" wc837/webbenchmark-web:latest /usr/local/bin/web
 
 ## 从源码构建
 
-```bash
-git clone https://github.com/maintell/webBenchmark.git
-cd webBenchmark
-docker build -t webbenchmark-web:latest .
-docker compose up -d
-```
-
-构建分两阶段：`golang:1.21-alpine` 编译静态二进制，`alpine:3.20` 作为运行环境（含 CA 证书与时区数据，非 root 用户 `webbench` 运行）。
+本仓库已包含完整源码与前端，直接执行 `docker compose up -d --build` 即可；多阶段构建采用 `golang:1.21-alpine` → `alpine:3.20`，非 root 用户 `webbench` 运行。
 
 ## 注意事项与许可
 
@@ -480,14 +473,7 @@ docker run --rm --entrypoint="" wc837/webbenchmark-web:latest /usr/local/bin/web
 
 ## Build from Source
 
-```bash
-git clone https://github.com/maintell/webBenchmark.git
-cd webBenchmark
-docker build -t webbenchmark-web:latest .
-docker compose up -d
-```
-
-The Dockerfile uses two stages: `golang:1.21-alpine` to build a static binary, and `alpine:3.20` as the runtime (with CA certificates, tzdata, and a non-root `webbench` user).
+This repository contains the full source and web UI: just run `docker compose up -d --build`. The Dockerfile uses two stages (`golang:1.21-alpine` → `alpine:3.20`) and a non-root `webbench` user.
 
 ## Notes & License
 
