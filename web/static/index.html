@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>WebBenchmark · 网页服务器性能测试</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <div class="logo">WB</div>
+    <div>
+      <h1 data-i18n="appTitle">网页服务器性能测试</h1>
+      <div class="subtitle" data-i18n="appSubtitle">基于 maintell/webBenchmark 核心引擎 · Docker Web 控制台</div>
+    </div>
+  </div>
+  <div class="top-actions">
+    <span id="connBadge" class="badge badge-muted">连接中…</span>
+    <span id="runBadge" class="badge badge-idle">空闲</span>
+    <div class="lang-switch" role="group" aria-label="Language">
+      <button id="btnZh" class="lang-btn active" type="button">中文</button>
+      <button id="btnEn" class="lang-btn" type="button">English</button>
+    </div>
+  </div>
+</header>
+
+<main class="layout">
+  <!-- 左侧：配置面板 -->
+  <section class="panel config-panel">
+    <div class="panel-head">
+      <h2 data-i18n="configTitle">压测配置</h2>
+      <div class="head-actions">
+        <button id="btnReset" class="btn btn-ghost btn-sm" type="button" data-i18n="resetDefaults">恢复默认</button>
+      </div>
+    </div>
+
+    <div class="config-body">
+      <div class="field">
+        <label for="fTarget" data-i18n="target">目标地址</label>
+        <input id="fTarget" type="text" placeholder="http://127.0.0.1:8080/" data-i18n-placeholder="targetPlaceholder">
+      </div>
+
+      <div class="field-row">
+        <div class="field">
+          <label for="fMode" data-i18n="mode">并发模式</label>
+          <select id="fMode">
+            <option value="auto" data-i18n="modeAuto">自动爬坡（推荐）</option>
+            <option value="fixed" data-i18n="modeFixed">固定线程数</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="fConcurrency" data-i18n="concurrency">线程数</label>
+          <input id="fConcurrency" type="number" min="0" max="1024" value="0" data-i18n-title="concurrencyTip" title="0 表示自动爬坡">
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="fProtocol" data-i18n="protocol">协议</label>
+        <select id="fProtocol">
+          <option value="http1">HTTP/1.1</option>
+          <option value="http2">HTTP/2</option>
+          <option value="http3">HTTP/3 (QUIC)</option>
+        </select>
+      </div>
+
+      <details class="group" open>
+        <summary data-i18n="groupRequest">请求选项</summary>
+        <div class="group-body">
+          <div class="field">
+            <label for="fReferer" data-i18n="referer">Referer</label>
+            <input id="fReferer" type="text" placeholder="https://example.com/" data-i18n-placeholder="optional">
+          </div>
+          <div class="field">
+            <label for="fHeaders" data-i18n="headers">自定义请求头</label>
+            <textarea id="fHeaders" rows="3" placeholder="Name: Value&#10;sign: Random16" data-i18n-title="headersTip" title="每行一条，支持 Random<N>"></textarea>
+          </div>
+          <div class="field">
+            <label for="fPost" data-i18n="postContent">POST 内容</label>
+            <textarea id="fPost" rows="2" placeholder="留空则使用 GET" data-i18n-placeholder="postPlaceholder"></textarea>
+          </div>
+          <div class="field-row">
+            <label class="check"><input id="fRandomPost" type="checkbox"><span data-i18n="randomPost">随机 POST 载荷</span></label>
+            <label class="check"><input id="fDetectLocation" type="checkbox"><span data-i18n="detectLocation">跟随 Location 跳转</span></label>
+          </div>
+          <div class="field">
+            <label for="fRandomSize" data-i18n="randomSize">随机载荷大小 (字节)</label>
+            <input id="fRandomSize" type="number" min="0" max="10485760" value="1024">
+          </div>
+        </div>
+      </details>
+
+      <details class="group">
+        <summary data-i18n="groupAdvanced">高级选项</summary>
+        <div class="group-body">
+          <div class="field">
+            <label for="fCustomIPs" data-i18n="customIPs">自定义目标 IP</label>
+            <input id="fCustomIPs" type="text" placeholder="1.2.3.4, 5.6.7.8" data-i18n-title="customIPsTip" title="多个 IP 用英文逗号分隔">
+          </div>
+          <div class="field">
+            <label for="fSubscribe" data-i18n="subscribe">订阅地址</label>
+            <input id="fSubscribe" type="text" placeholder="https://example.com/target.txt" data-i18n-placeholder="optional">
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label for="fCountry" data-i18n="countryCode">国家代码</label>
+              <input id="fCountry" type="text" value="cn" maxlength="8">
+            </div>
+            <div class="field">
+              <label for="fDNSServer" data-i18n="dnsServer">DNS 服务器</label>
+              <input id="fDNSServer" type="text" value="8.8.8.8">
+            </div>
+          </div>
+          <div class="check-grid">
+            <label class="check"><input id="fXFF" type="checkbox" checked><span data-i18n="xff">随机 X-Forwarded-For</span></label>
+            <label class="check"><input id="fProxySpoof" type="checkbox"><span data-i18n="proxySpoof">伪造代理头</span></label>
+            <label class="check"><input id="fNoReuse" type="checkbox"><span data-i18n="noReuse">每次新建连接</span></label>
+            <label class="check"><input id="fIPv6" type="checkbox"><span data-i18n="ipv6">强制 IPv6</span></label>
+            <label class="check"><input id="fRaw" type="checkbox"><span data-i18n="rawMode">原始吞吐模式</span></label>
+            <label class="check"><input id="fNoProbe" type="checkbox"><span data-i18n="noProbe">跳过协议探测</span></label>
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label for="fTimeout" data-i18n="timeout">空闲超时 (秒)</label>
+              <input id="fTimeout" type="number" min="0" max="3600" value="30">
+            </div>
+            <div class="field">
+              <label for="fRecvBuf" data-i18n="recvBuf">接收缓冲 (字节)</label>
+              <input id="fRecvBuf" type="number" min="0" max="67108864" value="0">
+            </div>
+          </div>
+        </div>
+      </details>
+
+      <details class="group">
+        <summary data-i18n="groupRamp">自动爬坡参数</summary>
+        <div class="group-body">
+          <div class="field-row">
+            <div class="field">
+              <label for="fRampStep" data-i18n="rampStep">并发增长倍数</label>
+              <input id="fRampStep" type="number" min="1.1" max="4" step="0.1" value="1.5">
+            </div>
+            <div class="field">
+              <label for="fRampWindow" data-i18n="rampWindow">测量窗口 (秒)</label>
+              <input id="fRampWindow" type="number" min="1" max="60" value="4">
+            </div>
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label for="fRampGain" data-i18n="rampGain">爬坡增益门槛</label>
+              <input id="fRampGain" type="number" min="0.01" max="0.9" step="0.01" value="0.10">
+            </div>
+            <div class="field">
+              <label for="fRampRefine" data-i18n="rampRefineGain">收敛增益门槛</label>
+              <input id="fRampRefine" type="number" min="0.005" max="0.8" step="0.005" value="0.03">
+            </div>
+          </div>
+          <label class="check"><input id="fRampDuel" type="checkbox" checked><span data-i18n="rampDuel">稳定前进行峰值对决</span></label>
+        </div>
+      </details>
+
+      <div class="action-bar">
+        <button id="btnStart" class="btn btn-primary" type="button" data-i18n="start">开始测试</button>
+        <button id="btnStop" class="btn btn-danger" type="button" disabled data-i18n="stop">停止测试</button>
+      </div>
+      <div class="action-bar secondary-actions">
+        <button id="btnDown" class="btn btn-ghost btn-sm" type="button" data-i18n="decrease">并发 −</button>
+        <button id="btnUp" class="btn btn-ghost btn-sm" type="button" data-i18n="increase">并发 +</button>
+        <button id="btnExportJson" class="btn btn-ghost btn-sm" type="button" data-i18n="exportJson">导出 JSON</button>
+        <button id="btnExportCsv" class="btn btn-ghost btn-sm" type="button" data-i18n="exportCsv">导出 CSV</button>
+      </div>
+      <div id="formMessage" class="form-message" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <!-- 右侧：实时监控 -->
+  <section class="dashboard">
+    <div class="rate-cards">
+      <div class="rate-card primary">
+        <div class="card-label" data-i18n="nowRate">当前速率</div>
+        <div class="card-value"><span id="mNow">0</span> <small>B/s</small></div>
+      </div>
+      <div class="rate-card">
+        <div class="card-label" data-i18n="avgRate">平均速率</div>
+        <div class="card-value"><span id="mAvg">0</span> <small>B/s</small></div>
+      </div>
+      <div class="rate-card">
+        <div class="card-label" data-i18n="peakRate">峰值速率</div>
+        <div class="card-value"><span id="mPeak">0</span> <small>B/s</small></div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head">
+        <h2 data-i18n="chartTitle">实时速率曲线</h2>
+        <span class="hint" data-i18n="chartHint">最近 45 秒 · 每 0.5 秒采样</span>
+      </div>
+      <div class="chart-wrap">
+        <canvas id="chart"></canvas>
+        <div id="chartEmpty" class="chart-empty" data-i18n="noData">暂无速率数据，开始测试后实时更新</div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head">
+        <h2 data-i18n="statsTitle">运行指标</h2>
+        <span id="mPhase" class="pill" data-i18n="idle">空闲</span>
+      </div>
+      <div class="stats-grid">
+        <div class="stat"><span data-i18n="volume">总下载量</span><strong id="mBytes">0 B</strong></div>
+        <div class="stat"><span data-i18n="requests">完成请求</span><strong id="mRequests">0</strong></div>
+        <div class="stat"><span data-i18n="failed">失败请求</span><strong id="mFailed" class="danger">0</strong></div>
+        <div class="stat"><span data-i18n="elapsed">运行时长</span><strong id="mElapsed">0s</strong></div>
+        <div class="stat"><span data-i18n="concurrencyNow">当前并发</span><strong id="mConc">0</strong></div>
+        <div class="stat"><span data-i18n="breakdown">超时 / 拒绝</span><strong id="mBreakdown">0 / 0</strong></div>
+        <div class="stat"><span data-i18n="targetNow">目标地址</span><strong id="mTarget" class="truncate">—</strong></div>
+        <div class="stat"><span data-i18n="targetIPs">目标 IP</span><strong id="mIPs" class="truncate">—</strong></div>
+        <div class="stat"><span data-i18n="procCPU">进程 CPU</span><strong id="mProcCPU">0%</strong></div>
+        <div class="stat"><span data-i18n="sysCPU">整机 CPU / 软中断</span><strong id="mSysCPU">0% / 0%</strong></div>
+        <div class="stat"><span data-i18n="memory">进程内存 / 系统内存</span><strong id="mMem">0 MB / 0%</strong></div>
+        <div class="stat"><span data-i18n="loadAvg">系统负载 (1m)</span><strong id="mLoad">0.00</strong></div>
+      </div>
+      <div id="mError" class="error-line" hidden></div>
+      <div id="mProbe" class="probe-line" hidden></div>
+    </div>
+
+    <div class="panel" id="rampPanel" hidden>
+      <div class="panel-head">
+        <h2 data-i18n="rampTitle">自动爬坡明细</h2>
+        <span id="mRampSummary" class="hint"></span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th data-i18n="colConc">并发</th>
+              <th data-i18n="colRate">窗口速率</th>
+              <th data-i18n="colPerConn">每连接速率</th>
+              <th data-i18n="colGain">相对峰值</th>
+              <th data-i18n="colFailed">失败</th>
+            </tr>
+          </thead>
+          <tbody id="rampBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head">
+        <h2 data-i18n="logsTitle">运行日志</h2>
+        <button id="btnClearLogs" class="btn btn-ghost btn-sm" type="button" data-i18n="clearLogs">清空日志</button>
+      </div>
+      <div id="logBox" class="log-box">
+        <div id="logEmpty" class="log-empty" data-i18n="noLogs">暂无日志</div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script src="/app.js"></script>
+</body>
+</html>

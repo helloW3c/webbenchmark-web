@@ -1,0 +1,9 @@
+.git
+.gitignore
+*.exe
+*.syso
+*.ico
+*.png
+*.log
+dist/
+*.test
