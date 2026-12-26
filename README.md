@@ -16,6 +16,7 @@
 - [中文说明](#中文说明)
   - [核心特性](#核心特性)
   - [快速开始](#快速开始)
+  - [Docker Hub 镜像使用说明](#docker-hub-镜像使用说明)
   - [压测宿主机服务](#压测宿主机服务)
   - [界面与功能说明](#界面与功能说明)
   - [配置项说明](#配置项说明)
@@ -26,6 +27,7 @@
 - [English Documentation](#english-documentation)
   - [Features](#features)
   - [Quick Start](#quick-start-1)
+  - [Docker Hub Image Guide](#docker-hub-image-guide)
   - [Benchmarking the Host Machine](#benchmarking-the-host-machine)
   - [Using the Web UI](#using-the-web-ui)
   - [Configuration Reference](#configuration-reference)
@@ -89,6 +91,70 @@ docker compose up -d
 ```
 
 > 建议固定版本标签以保证可复现：`wc837/webbenchmark-web:0.14.0`。
+
+## Docker Hub 镜像使用说明
+
+官方发布镜像托管在 Docker Hub：**[https://hub.docker.com/r/wc837/webbenchmark-web](https://hub.docker.com/r/wc837/webbenchmark-web)**（公开仓库，无需登录即可拉取）。
+
+| 项目 | 值 |
+| --- | --- |
+| 镜像名 | `wc837/webbenchmark-web` |
+| 可用标签 | `latest`（跟随最新发布）、`0.14.0`（固定版本，推荐生产使用） |
+| 版本摘要 | `sha256:d6ea1639b333b5eade4cc08b5a07594e402510331f2085a5243da3f67d3d7ce2` |
+| 平台架构 | `linux/amd64` |
+| 默认入口 | `/usr/local/bin/webbenchmark -web`（Web 控制台） |
+| 运行用户 | 非 root（`webbench`，UID 10001） |
+
+### 拉取与启动
+
+```bash
+# 1. 拉取镜像（推荐固定版本标签）
+docker pull wc837/webbenchmark-web:0.14.0
+
+# 2. 后台启动 Web 控制台
+docker run -d --name webbenchmark-web \
+  -p 8080:8080 \
+  -e TZ=Asia/Shanghai \
+  --restart unless-stopped \
+  wc837/webbenchmark-web:0.14.0
+
+# 3. 确认服务就绪
+curl http://localhost:8080/api/health
+```
+
+浏览器打开 **http://localhost:8080**；右上角可切换「中文 / EN」。若 8080 已被占用，把 `-p 8080:8080` 改为 `-p 18080:8080` 并访问 `http://localhost:18080`。
+
+### 常用运维命令
+
+| 操作 | 命令 |
+| --- | --- |
+| 查看实时日志 | `docker logs -f webbenchmark-web` |
+| 停止 / 启动 / 重启 | `docker stop webbenchmark-web` / `docker start webbenchmark-web` / `docker restart webbenchmark-web` |
+| 删除容器 | `docker rm -f webbenchmark-web` |
+| 升级到最新版本 | `docker pull wc837/webbenchmark-web:latest && docker rm -f webbenchmark-web && docker run -d --name webbenchmark-web -p 8080:8080 wc837/webbenchmark-web:latest` |
+| 修改监听端口 | `docker run -d --name webbenchmark-web -p 18080:18080 -e WB_LISTEN=:18080 wc837/webbenchmark-web:0.14.0` |
+| 以命令行模式运行 | `docker run --rm --network=host --entrypoint="" wc837/webbenchmark-web:0.14.0 /usr/local/bin/webbenchmark -s http://127.0.0.1:8000/ -c 4 -noprobe` |
+| 查看全部参数 | `docker run --rm --entrypoint="" wc837/webbenchmark-web:0.14.0 /usr/local/bin/webbenchmark -h` |
+
+### 离线环境部署
+
+无法访问 Docker Hub 时，可从 GitHub Release 下载 `webbenchmark-web-0.14.0-image.tar` 并导入：
+
+```bash
+docker load -i webbenchmark-web-0.14.0-image.tar
+docker images wc837/webbenchmark-web
+docker run -d --name webbenchmark-web -p 8080:8080 wc837/webbenchmark-web:0.14.0
+```
+
+### 常见问题
+
+| 现象 | 原因与处理 |
+| --- | --- |
+| 浏览器打不开页面 | 检查容器是否运行 `docker ps`、端口是否被占用（换 `-p 18080:8080`）、防火墙是否放行 |
+| 目标填 `127.0.0.1` 无请求或超时 | 容器内的 `127.0.0.1` 指向容器自身；请改用 `host.docker.internal:<端口>` 或使用 `--network=host`，详见下节 |
+| 压测吞吐远低于预期 | bridge 模式有 NAT 开销；改用 `--network=host` 并检查宿主机带宽、ulimit 与 conntrack 上限 |
+| 拉取报 `rate limit exceeded` | Docker Hub 匿名拉取限流，执行 `docker login` 后重试，或使用离线镜像包 |
+| 需要 HTTPS 访问 | 容器仅提供 HTTP；在前面加 Nginx / Caddy 反向代理并配置 TLS |
 
 ## 压测宿主机服务
 
@@ -254,6 +320,70 @@ docker compose up -d
 ```
 
 > Pin the version tag for reproducible deployments: `wc837/webbenchmark-web:0.14.0`.
+
+## Docker Hub Image Guide
+
+The official image is published on Docker Hub: **[https://hub.docker.com/r/wc837/webbenchmark-web](https://hub.docker.com/r/wc837/webbenchmark-web)** (public repository, no login required to pull).
+
+| Item | Value |
+| --- | --- |
+| Image | `wc837/webbenchmark-web` |
+| Tags | `latest` (tracks the newest release), `0.14.0` (pinned version, recommended for production) |
+| Digest | `sha256:d6ea1639b333b5eade4cc08b5a07594e402510331f2085a5243da3f67d3d7ce2` |
+| Platform | `linux/amd64` |
+| Default entrypoint | `/usr/local/bin/webbenchmark -web` (web console) |
+| Runtime user | non-root (`webbench`, UID 10001) |
+
+### Pull & Run
+
+```bash
+# 1. Pull the image (pinned version recommended)
+docker pull wc837/webbenchmark-web:0.14.0
+
+# 2. Start the web console in the background
+docker run -d --name webbenchmark-web \
+  -p 8080:8080 \
+  -e TZ=Asia/Shanghai \
+  --restart unless-stopped \
+  wc837/webbenchmark-web:0.14.0
+
+# 3. Verify readiness
+curl http://localhost:8080/api/health
+```
+
+Open **http://localhost:8080** in your browser; switch between **中文 / EN** in the top-right corner. If port 8080 is taken, use `-p 18080:8080` and visit `http://localhost:18080`.
+
+### Common Operations
+
+| Task | Command |
+| --- | --- |
+| Follow logs | `docker logs -f webbenchmark-web` |
+| Stop / start / restart | `docker stop webbenchmark-web` / `docker start webbenchmark-web` / `docker restart webbenchmark-web` |
+| Remove container | `docker rm -f webbenchmark-web` |
+| Upgrade to latest | `docker pull wc837/webbenchmark-web:latest && docker rm -f webbenchmark-web && docker run -d --name webbenchmark-web -p 8080:8080 wc837/webbenchmark-web:latest` |
+| Change listen port | `docker run -d --name webbenchmark-web -p 18080:18080 -e WB_LISTEN=:18080 wc837/webbenchmark-web:0.14.0` |
+| Run CLI mode | `docker run --rm --network=host --entrypoint="" wc837/webbenchmark-web:0.14.0 /usr/local/bin/webbenchmark -s http://127.0.0.1:8000/ -c 4 -noprobe` |
+| List all flags | `docker run --rm --entrypoint="" wc837/webbenchmark-web:0.14.0 /usr/local/bin/webbenchmark -h` |
+
+### Offline Deployment
+
+When Docker Hub is unreachable, download `webbenchmark-web-0.14.0-image.tar` from the GitHub Release and load it:
+
+```bash
+docker load -i webbenchmark-web-0.14.0-image.tar
+docker images wc837/webbenchmark-web
+docker run -d --name webbenchmark-web -p 8080:8080 wc837/webbenchmark-web:0.14.0
+```
+
+### Troubleshooting
+
+| Symptom | Cause & Fix |
+| --- | --- |
+| Page will not open | Check `docker ps`, verify the port is not in use (try `-p 18080:8080`), and confirm firewall rules |
+| Target `127.0.0.1` gets no requests / times out | Inside the container `127.0.0.1` is the container itself; use `host.docker.internal:<port>` or `--network=host` (see below) |
+| Throughput far below expected | Bridge mode adds NAT overhead; use `--network=host` and check host bandwidth, ulimit and conntrack limits |
+| `rate limit exceeded` on pull | Docker Hub anonymous pull limit; run `docker login` and retry, or use the offline image archive |
+| HTTPS access required | The container serves HTTP only; put an Nginx / Caddy reverse proxy with TLS in front |
 
 ## Benchmarking the Host Machine
 
