@@ -106,6 +106,12 @@ const I18N = {
     msgNeedTarget: '请先填写目标地址（或订阅地址）',
     msgNeedAuto: '仅自动爬坡模式支持并发微调',
     msgNoConn: '未连接到服务端，请检查网络或刷新页面',
+    themeToggle: '切换深色 / 浅色主题',
+    themeLight: '浅色模式',
+    themeDark: '深色模式',
+    rampBest: '最优 {conc} 并发 · 峰值 {rate}/s',
+    rampRange: '{low}..{high}',
+    unitS: '秒', unitM: '分', unitH: '时',
   },
   en: {
     docTitle: 'WebBenchmark · Web Server Performance Test',
@@ -212,14 +218,471 @@ const I18N = {
     msgNeedTarget: 'Please enter a target URL (or subscribe URL) first',
     msgNeedAuto: 'Concurrency adjustment is available in auto ramp mode only',
     msgNoConn: 'Not connected to server — check the network or reload',
+    themeToggle: 'Toggle dark / light theme',
+    themeLight: 'Light mode',
+    themeDark: 'Dark mode',
+    rampBest: 'Best {conc} conc · peak {rate}/s',
+    rampRange: '{low}..{high}',
+    unitS: 's', unitM: 'm', unitH: 'h',
+  },
+  ja: {
+    docTitle: 'WebBenchmark · Webサーバー性能試験',
+    appTitle: 'Webサーバー性能試験',
+    appSubtitle: 'maintell/webBenchmark コアエンジン · Docker Web コンソール',
+    connecting: '接続中…',
+    connected: 'ライブ接続',
+    reconnecting: '再接続中…',
+    idle: '待機中',
+    running: '実行中',
+    stopping: '停止中',
+    finished: '完了',
+    configTitle: 'ベンチマーク設定',
+    resetDefaults: '既定値に戻す',
+    target: '対象 URL',
+    targetPlaceholder: 'http://127.0.0.1:8080/ または https://example.com/',
+    optional: '任意（空欄可）',
+    mode: '並列モード',
+    modeAuto: '自動ランプアップ（推奨）',
+    logStarted: 'ベンチマーク開始',
+    logFinished: 'ベンチマーク完了',
+    logStopRequested: '停止要求',
+    logAdjusted: '並列数を手動調整',
+    modeFixed: '固定スレッド数',
+    concurrency: 'スレッド数',
+    concurrencyTip: '0 = 自動ランプアップ；固定モードでは同時リクエスト数',
+    protocol: 'プロトコル',
+    groupRequest: 'リクエスト設定',
+    referer: 'Referer',
+    headers: 'カスタムヘッダー',
+    headersTip: '1行に1つ「名前: 値」；Random<N> でランダム文字列',
+    postContent: 'POST 本文',
+    postPlaceholder: '空欄の場合は GET リクエスト',
+    randomPost: 'ランダム POST ペイロード',
+    detectLocation: 'Location リダイレクトに従う',
+    randomSize: 'ランダムペイロードサイズ (バイト)',
+    groupAdvanced: '詳細設定',
+    customIPs: 'カスタム対象 IP',
+    customIPsTip: 'カンマ区切りで複数指定可；ポートは対象 URL から取得',
+    subscribe: '購読 URL',
+    countryCode: '国コード',
+    dnsServer: 'DNS サーバー',
+    xff: 'ランダム X-Forwarded-For',
+    proxySpoof: 'プロキシヘッダーを偽装',
+    noReuse: 'リクエストごとに新規接続',
+    ipv6: 'IPv6 を強制',
+    rawMode: '生ソケットスループット',
+    noProbe: 'プロトコル探索をスキップ',
+    timeout: 'アイドルタイムアウト (秒)',
+    recvBuf: '受信バッファ (バイト)',
+    groupRamp: '自動ランプアップ設定',
+    rampStep: '並列数増加倍率',
+    rampWindow: '計測ウィンドウ (秒)',
+    rampGain: '上昇ゲイン閾値',
+    rampRefineGain: '収束ゲイン閾値',
+    rampDuel: '確定前にピーク対決を実施',
+    start: '試験開始',
+    stop: '試験停止',
+    decrease: '並列数 −',
+    increase: '並列数 +',
+    exportJson: 'JSON をエクスポート',
+    exportCsv: 'CSV をエクスポート',
+    nowRate: '現在のスループット',
+    avgRate: '平均スループット',
+    peakRate: 'ピークスループット',
+    chartTitle: 'リアルタイムスループット推移',
+    chartHint: '直近 45 秒 · 0.5 秒ごとにサンプリング',
+    noData: 'データなし — 試験を開始すると更新されます',
+    statsTitle: '実行指標',
+    volume: '総ダウンロード量',
+    requests: '完了リクエスト',
+    rawRequests: '送信リクエスト',
+    failed: '失敗リクエスト',
+    elapsed: '経過時間',
+    concurrencyNow: '現在の並列数',
+    breakdown: 'タイムアウト / 拒否',
+    targetNow: '対象 URL',
+    targetIPs: '対象 IP',
+    procCPU: 'プロセス CPU',
+    sysCPU: 'システム CPU / SoftIRQ',
+    memory: 'プロセス RSS / システムメモリ',
+    loadAvg: '負荷平均 (1分)',
+    rampTitle: '自動ランプアップ詳細',
+    colConc: '並列数',
+    colRate: 'ウィンドウ速度',
+    colPerConn: '接続あたり速度',
+    colGain: 'ピーク比',
+    colFailed: '失敗',
+    logsTitle: 'イベントログ',
+    clearLogs: 'ログをクリア',
+    noLogs: 'ログなし',
+    phase_climb: '上昇中',
+    phase_refine: '調整中',
+    phase_duel: 'ピーク対決',
+    phase_settled: '安定',
+    phase_fixed: '固定',
+    phase_manual: '手動',
+    msgStarted: 'ベンチマークを開始しました',
+    msgStartFailed: '開始に失敗しました：',
+    msgStopped: '停止を要求しました',
+    msgStopFailed: '停止に失敗しました：',
+    msgAdjustFailed: '並列数の調整に失敗しました：',
+    msgReset: '既定設定に戻しました',
+    msgNeedTarget: '先に対象 URL（または購読 URL）を入力してください',
+    msgNeedAuto: '並列数調整は自動ランプアップモードのみ利用可能です',
+    msgNoConn: 'サーバーに接続されていません — ネットワークを確認するか再読み込みしてください',
+    themeToggle: 'ダーク / ライトテーマを切り替え',
+    themeLight: 'ライトモード',
+    themeDark: 'ダークモード',
+    rampBest: '最適 {conc} 並列 · ピーク {rate}/s',
+    rampRange: '{low}..{high}',
+    unitS: '秒', unitM: '分', unitH: '時間',
+  },
+  ru: {
+    docTitle: 'WebBenchmark · Тест производительности веб-сервера',
+    appTitle: 'Тест производительности веб-сервера',
+    appSubtitle: 'На базе ядра maintell/webBenchmark · Docker Web-консоль',
+    connecting: 'Подключение…',
+    connected: 'Подключено',
+    reconnecting: 'Переподключение…',
+    idle: 'Ожидание',
+    running: 'Выполняется',
+    stopping: 'Остановка',
+    finished: 'Завершено',
+    configTitle: 'Настройки теста',
+    resetDefaults: 'Сбросить настройки',
+    target: 'Целевой URL',
+    targetPlaceholder: 'http://127.0.0.1:8080/ или https://example.com/',
+    optional: 'Необязательно',
+    mode: 'Режим конкуренции',
+    modeAuto: 'Автоматическое наращивание (рекомендуется)',
+    logStarted: 'Тест запущен',
+    logFinished: 'Тест завершён',
+    logStopRequested: 'Запрошена остановка',
+    logAdjusted: 'Конкуренция изменена вручную',
+    modeFixed: 'Фиксированное число потоков',
+    concurrency: 'Потоки',
+    concurrencyTip: '0 = автонаращивание; в фиксированном режиме — число одновременных запросов',
+    protocol: 'Протокол',
+    groupRequest: 'Параметры запроса',
+    referer: 'Referer',
+    headers: 'Пользовательские заголовки',
+    headersTip: 'По одному на строку: Имя: Значение; поддерживается Random<N>',
+    postContent: 'Тело POST',
+    postPlaceholder: 'Оставьте пустым для GET',
+    randomPost: 'Случайная нагрузка POST',
+    detectLocation: 'Следовать перенаправлению Location',
+    randomSize: 'Размер случайной нагрузки (байт)',
+    groupAdvanced: 'Дополнительные параметры',
+    customIPs: 'Свои IP цели',
+    customIPsTip: 'Несколько IP через запятую; порт берётся из URL',
+    subscribe: 'URL подписки',
+    countryCode: 'Код страны',
+    dnsServer: 'DNS-сервер',
+    xff: 'Случайный X-Forwarded-For',
+    proxySpoof: 'Подмена прокси-заголовков',
+    noReuse: 'Новое соединение на каждый запрос',
+    ipv6: 'Принудительный IPv6',
+    rawMode: 'Сырой пропуск сокета',
+    noProbe: 'Пропустить проверку протокола',
+    timeout: 'Таймаут простоя (сек)',
+    recvBuf: 'Буфер приёма (байт)',
+    groupRamp: 'Параметры автонаращивания',
+    rampStep: 'Множитель шага конкуренции',
+    rampWindow: 'Окно измерения (сек)',
+    rampGain: 'Порог прироста на подъёме',
+    rampRefineGain: 'Порог прироста при уточнении',
+    rampDuel: 'Сравнение пика перед завершением',
+    start: 'Начать тест',
+    stop: 'Остановить тест',
+    decrease: 'Конкуренция −',
+    increase: 'Конкуренция +',
+    exportJson: 'Экспорт JSON',
+    exportCsv: 'Экспорт CSV',
+    nowRate: 'Текущая скорость',
+    avgRate: 'Средняя скорость',
+    peakRate: 'Пиковая скорость',
+    chartTitle: 'График пропускной способности',
+    chartHint: 'Последние 45 с · замер каждые 0,5 с',
+    noData: 'Нет данных — начните тест для обновления',
+    statsTitle: 'Показатели выполнения',
+    volume: 'Всего загружено',
+    requests: 'Выполнено запросов',
+    rawRequests: 'Отправлено запросов',
+    failed: 'Ошибок',
+    elapsed: 'Время работы',
+    concurrencyNow: 'Текущая конкуренция',
+    breakdown: 'Таймауты / Отказы',
+    targetNow: 'Цель',
+    targetIPs: 'IP цели',
+    procCPU: 'CPU процесса',
+    sysCPU: 'CPU системы / SoftIRQ',
+    memory: 'RSS процесса / Память системы',
+    loadAvg: 'Средняя нагрузка (1 мин)',
+    rampTitle: 'Шаги автонаращивания',
+    colConc: 'Потоки',
+    colRate: 'Скорость окна',
+    colPerConn: 'На соединение',
+    colGain: 'К пику',
+    colFailed: 'Ошибок',
+    logsTitle: 'Журнал событий',
+    clearLogs: 'Очистить журнал',
+    noLogs: 'Записей нет',
+    phase_climb: 'Наращивание',
+    phase_refine: 'Уточнение',
+    phase_duel: 'Сравнение пика',
+    phase_settled: 'Стабилизация',
+    phase_fixed: 'Фиксированно',
+    phase_manual: 'Вручную',
+    msgStarted: 'Тест запущен',
+    msgStartFailed: 'Не удалось запустить: ',
+    msgStopped: 'Остановка запрошена',
+    msgStopFailed: 'Не удалось остановить: ',
+    msgAdjustFailed: 'Не удалось изменить конкуренцию: ',
+    msgReset: 'Настройки сброшены',
+    msgNeedTarget: 'Сначала укажите целевой URL (или URL подписки)',
+    msgNeedAuto: 'Изменение конкуренции доступно только в режиме автонаращивания',
+    msgNoConn: 'Нет соединения с сервером — проверьте сеть или обновите страницу',
+    themeToggle: 'Переключить тёмную / светлую тему',
+    themeLight: 'Светлая тема',
+    themeDark: 'Тёмная тема',
+    rampBest: 'Лучший режим: {conc} потоков · пик {rate}/s',
+    rampRange: '{low}..{high}',
+    unitS: 'с', unitM: 'мин', unitH: 'ч',
+  },
+  'zh-TW': {
+    docTitle: 'WebBenchmark · 網頁伺服器效能測試',
+    appTitle: '網頁伺服器效能測試',
+    appSubtitle: '基於 maintell/webBenchmark 核心引擎 · Docker Web 主控台',
+    connecting: '連線中…',
+    connected: '即時連線',
+    reconnecting: '重新連線中…',
+    idle: '閒置',
+    running: '執行中',
+    stopping: '停止中',
+    finished: '已完成',
+    configTitle: '壓力測試設定',
+    resetDefaults: '還原預設',
+    target: '目標網址',
+    targetPlaceholder: 'http://127.0.0.1:8080/ 或 https://example.com/',
+    optional: '選填，可留空',
+    mode: '並行模式',
+    modeAuto: '自動爬坡（建議）',
+    logStarted: '已開始壓力測試',
+    logFinished: '壓力測試已結束',
+    logStopRequested: '已要求停止',
+    logAdjusted: '已手動調整並行數',
+    modeFixed: '固定執行緒數',
+    concurrency: '執行緒數',
+    concurrencyTip: '0 表示自動爬坡；固定模式為同時併發的請求數',
+    protocol: '通訊協定',
+    groupRequest: '請求選項',
+    referer: 'Referer',
+    headers: '自訂請求標頭',
+    headersTip: '每行一筆，格式：名稱: 值；支援 Random<N> 產生隨機字元',
+    postContent: 'POST 內容',
+    postPlaceholder: '留空則使用 GET 請求',
+    randomPost: '隨機 POST 資料',
+    detectLocation: '跟隨 Location 重新導向',
+    randomSize: '隨機資料大小 (位元組)',
+    groupAdvanced: '進階選項',
+    customIPs: '自訂目標 IP',
+    customIPsTip: '可填多個 IP，以英文逗號分隔；連接埠仍取自目標網址',
+    subscribe: '訂閱網址',
+    countryCode: '國家代碼',
+    dnsServer: 'DNS 伺服器',
+    xff: '隨機 X-Forwarded-For',
+    proxySpoof: '偽造代理標頭',
+    noReuse: '每次建立新連線',
+    ipv6: '強制 IPv6',
+    rawMode: '原始吞吐量模式',
+    noProbe: '略過通訊協定探測',
+    timeout: '閒置逾時 (秒)',
+    recvBuf: '接收緩衝區 (位元組)',
+    groupRamp: '自動爬坡參數',
+    rampStep: '並行數增長倍率',
+    rampWindow: '量測視窗 (秒)',
+    rampGain: '爬坡增益門檻',
+    rampRefineGain: '收斂增益門檻',
+    rampDuel: '穩定前進行峰值對決',
+    start: '開始測試',
+    stop: '停止測試',
+    decrease: '並行 −',
+    increase: '並行 +',
+    exportJson: '匯出 JSON',
+    exportCsv: '匯出 CSV',
+    nowRate: '目前速率',
+    avgRate: '平均速率',
+    peakRate: '峰值速率',
+    chartTitle: '即時速率曲線',
+    chartHint: '最近 45 秒 · 每 0.5 秒取樣',
+    noData: '尚無速率資料，開始測試後即時更新',
+    statsTitle: '執行指標',
+    volume: '總下載量',
+    requests: '完成請求',
+    rawRequests: '已發送請求',
+    failed: '失敗請求',
+    elapsed: '執行時間',
+    concurrencyNow: '目前並行數',
+    breakdown: '逾時 / 拒絕',
+    targetNow: '目標網址',
+    targetIPs: '目標 IP',
+    procCPU: '行程 CPU',
+    sysCPU: '系統 CPU / 軟中斷',
+    memory: '行程記憶體 / 系統記憶體',
+    loadAvg: '系統負載 (1 分鐘)',
+    rampTitle: '自動爬坡明細',
+    colConc: '並行',
+    colRate: '視窗速率',
+    colPerConn: '每連線速率',
+    colGain: '相對峰值',
+    colFailed: '失敗',
+    logsTitle: '執行日誌',
+    clearLogs: '清空日誌',
+    noLogs: '尚無日誌',
+    phase_climb: '自動爬坡',
+    phase_refine: '精細收斂',
+    phase_duel: '峰值對決',
+    phase_settled: '已穩定',
+    phase_fixed: '固定並行',
+    phase_manual: '手動調整',
+    msgStarted: '已開始壓力測試',
+    msgStartFailed: '啟動失敗：',
+    msgStopped: '已送出停止指令',
+    msgStopFailed: '停止失敗：',
+    msgAdjustFailed: '並行調整失敗：',
+    msgReset: '已還原預設設定',
+    msgNeedTarget: '請先填寫目標網址（或訂閱網址）',
+    msgNeedAuto: '僅自動爬坡模式支援並行微調',
+    msgNoConn: '未連線至伺服器，請檢查網路或重新整理頁面',
+    themeToggle: '切換深色 / 淺色主題',
+    themeLight: '淺色模式',
+    themeDark: '深色模式',
+    rampBest: '最佳 {conc} 並行 · 峰值 {rate}/s',
+    rampRange: '{low}..{high}',
+    unitS: '秒', unitM: '分', unitH: '時',
+  },
+  es: {
+    docTitle: 'WebBenchmark · Prueba de rendimiento de servidor web',
+    appTitle: 'Prueba de rendimiento web',
+    appSubtitle: 'Basado en el núcleo maintell/webBenchmark · Consola Web Docker',
+    connecting: 'Conectando…',
+    connected: 'En vivo',
+    reconnecting: 'Reconectando…',
+    idle: 'Inactivo',
+    running: 'En ejecución',
+    stopping: 'Deteniendo',
+    finished: 'Finalizado',
+    configTitle: 'Configuración de la prueba',
+    resetDefaults: 'Restablecer valores',
+    target: 'URL de destino',
+    targetPlaceholder: 'http://127.0.0.1:8080/ o https://example.com/',
+    optional: 'Opcional, dejar vacío',
+    mode: 'Modo de concurrencia',
+    modeAuto: 'Rampa automática (recomendado)',
+    logStarted: 'Prueba iniciada',
+    logFinished: 'Prueba finalizada',
+    logStopRequested: 'Detención solicitada',
+    logAdjusted: 'Concurrencia ajustada manualmente',
+    modeFixed: 'Hilos fijos',
+    concurrency: 'Hilos',
+    concurrencyTip: '0 = rampa automática; en modo fijo es el número de peticiones simultáneas',
+    protocol: 'Protocolo',
+    groupRequest: 'Opciones de solicitud',
+    referer: 'Referer',
+    headers: 'Cabeceras personalizadas',
+    headersTip: 'Una por línea: Nombre: Valor; admite Random<N>',
+    postContent: 'Cuerpo POST',
+    postPlaceholder: 'Vacío para usar GET',
+    randomPost: 'Carga POST aleatoria',
+    detectLocation: 'Seguir redirección Location',
+    randomSize: 'Tamaño de carga aleatoria (bytes)',
+    groupAdvanced: 'Opciones avanzadas',
+    customIPs: 'IPs de destino personalizadas',
+    customIPsTip: 'Varias IPs separadas por comas; el puerto se toma de la URL',
+    subscribe: 'URL de suscripción',
+    countryCode: 'Código de país',
+    dnsServer: 'Servidor DNS',
+    xff: 'X-Forwarded-For aleatorio',
+    proxySpoof: 'Falsificar cabeceras de proxy',
+    noReuse: 'Nueva conexión por petición',
+    ipv6: 'Forzar IPv6',
+    rawMode: 'Rendimiento de socket bruto',
+    noProbe: 'Omitir sondeo de protocolo',
+    timeout: 'Tiempo de espera inactivo (s)',
+    recvBuf: 'Búfer de recepción (bytes)',
+    groupRamp: 'Parámetros de rampa automática',
+    rampStep: 'Factor de incremento de concurrencia',
+    rampWindow: 'Ventana de medición (s)',
+    rampGain: 'Umbral de ganancia en subida',
+    rampRefineGain: 'Umbral de ganancia en ajuste fino',
+    rampDuel: 'Duelo de pico antes de estabilizar',
+    start: 'Iniciar prueba',
+    stop: 'Detener prueba',
+    decrease: 'Concurrencia −',
+    increase: 'Concurrencia +',
+    exportJson: 'Exportar JSON',
+    exportCsv: 'Exportar CSV',
+    nowRate: 'Velocidad actual',
+    avgRate: 'Velocidad media',
+    peakRate: 'Velocidad máxima',
+    chartTitle: 'Gráfico de rendimiento en vivo',
+    chartHint: 'Últimos 45 s · muestreo cada 0,5 s',
+    noData: 'Sin datos aún — inicie una prueba para ver actualizaciones',
+    statsTitle: 'Métricas de ejecución',
+    volume: 'Total descargado',
+    requests: 'Peticiones completadas',
+    rawRequests: 'Peticiones enviadas',
+    failed: 'Peticiones fallidas',
+    elapsed: 'Tiempo transcurrido',
+    concurrencyNow: 'Concurrencia actual',
+    breakdown: 'Tiempo agotado / Rechazadas',
+    targetNow: 'Destino',
+    targetIPs: 'IPs de destino',
+    procCPU: 'CPU del proceso',
+    sysCPU: 'CPU del sistema / SoftIRQ',
+    memory: 'RSS del proceso / Memoria del sistema',
+    loadAvg: 'Carga media (1 min)',
+    rampTitle: 'Pasos de rampa automática',
+    colConc: 'Conc.',
+    colRate: 'Velocidad de ventana',
+    colPerConn: 'Por conexión',
+    colGain: 'vs. pico',
+    colFailed: 'Fallidas',
+    logsTitle: 'Registro de eventos',
+    clearLogs: 'Limpiar registro',
+    noLogs: 'Sin entradas de registro',
+    phase_climb: 'Ascendiendo',
+    phase_refine: 'Ajustando',
+    phase_duel: 'Duelo de pico',
+    phase_settled: 'Estabilizado',
+    phase_fixed: 'Fijo',
+    phase_manual: 'Manual',
+    msgStarted: 'Prueba iniciada',
+    msgStartFailed: 'Error al iniciar: ',
+    msgStopped: 'Detención solicitada',
+    msgStopFailed: 'Error al detener: ',
+    msgAdjustFailed: 'Error al ajustar concurrencia: ',
+    msgReset: 'Valores predeterminados restaurados',
+    msgNeedTarget: 'Introduzca primero la URL de destino (o de suscripción)',
+    msgNeedAuto: 'El ajuste de concurrencia solo está disponible en modo de rampa automática',
+    msgNoConn: 'Sin conexión con el servidor — revise la red o recargue la página',
+    themeToggle: 'Cambiar tema oscuro / claro',
+    themeLight: 'Modo claro',
+    themeDark: 'Modo oscuro',
+    rampBest: 'Mejor: {conc} conc. · pico {rate}/s',
+    rampRange: '{low}..{high}',
+    unitS: 's', unitM: 'min', unitH: 'h',
   },
 };
 
 const $ = (id) => document.getElementById(id);
 const LS_LANG = 'webbench.lang.v1';
 const LS_CFG = 'webbench.config.v1';
+const LS_THEME = 'webbench.theme.v1';
+const LANG_TAGS = { zh: 'zh-CN', en: 'en', ja: 'ja', ru: 'ru', 'zh-TW': 'zh-TW', es: 'es' };
 
-let lang = localStorage.getItem(LS_LANG) === 'en' ? 'en' : 'zh';
+let lang = I18N[localStorage.getItem(LS_LANG)] ? localStorage.getItem(LS_LANG) : 'zh';
+let theme = localStorage.getItem(LS_THEME) === 'light' ? 'light' : 'dark';
 let latest = null;
 let wasRunning = false;
 let lastRunningUI = null;
@@ -232,19 +695,32 @@ let eventSource = null;
 
 function t(key) {
   const d = I18N[lang];
-  return d[key] !== undefined ? d[key] : (I18N.zh[key] !== undefined ? I18N.zh[key] : key);
+  if (d && d[key] !== undefined) return d[key];
+  if (I18N.en[key] !== undefined) return I18N.en[key];
+  return I18N.zh[key] !== undefined ? I18N.zh[key] : key;
+}
+
+function applyTheme(next) {
+  theme = next === 'light' ? 'light' : 'dark';
+  localStorage.setItem(LS_THEME, theme);
+  document.documentElement.dataset.theme = theme;
+  const btn = $('btnTheme');
+  btn.textContent = theme === 'dark' ? '☀' : '☾';
+  btn.title = t('themeToggle');
+  btn.setAttribute('aria-label', t('themeToggle'));
+  if (latest) drawChart(latest.history);
 }
 
 function applyLang(next) {
-  lang = next === 'en' ? 'en' : 'zh';
+  lang = I18N[next] ? next : 'zh';
   localStorage.setItem(LS_LANG, lang);
-  document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en';
+  document.documentElement.lang = LANG_TAGS[lang] || 'en';
   document.title = t('docTitle');
   document.querySelectorAll('[data-i18n]').forEach((el) => { el.textContent = t(el.dataset.i18n); });
   document.querySelectorAll('[data-i18n-placeholder]').forEach((el) => { el.placeholder = t(el.dataset.i18nPlaceholder); });
   document.querySelectorAll('[data-i18n-title]').forEach((el) => { el.title = t(el.dataset.i18nTitle); });
-  $('btnZh').classList.toggle('active', lang === 'zh');
-  $('btnEn').classList.toggle('active', lang === 'en');
+  $('langSelect').value = lang;
+  applyTheme(theme);
   updateConnBadge(connState);
   if (msgKey) setMessage(t(msgKey) + msgDetail, true, msgKey, msgDetail);
   if (logEntries.length) renderLogs(logEntries);
@@ -267,9 +743,10 @@ function formatRate(v) {
 }
 function formatDuration(sec) {
   sec = Math.max(0, Math.floor(sec || 0));
-  if (sec < 60) return sec + 's';
-  if (sec < 3600) return Math.floor(sec / 60) + 'm ' + (sec % 60) + 's';
-  return Math.floor(sec / 3600) + 'h ' + Math.floor((sec % 3600) / 60) + 'm';
+  const s = t('unitS'), m = t('unitM'), h = t('unitH');
+  if (sec < 60) return sec + s;
+  if (sec < 3600) return Math.floor(sec / 60) + m + ' ' + (sec % 60) + s;
+  return Math.floor(sec / 3600) + h + ' ' + Math.floor((sec % 3600) / 60) + m;
 }
 
 function defaultConfig() {
@@ -450,9 +927,8 @@ function renderRamp(snap) {
     body.appendChild(tr);
   });
   const summary = snap.phase === 'settled' && snap.bestConc > 0
-    ? (lang === 'zh' ? `最优 ${snap.bestConc} 并发 · 峰值 ${formatRate(snap.best)}/s`
-                    : `Best ${snap.bestConc} conc · peak ${formatRate(snap.best)}/s`)
-    : (snap.high > 0 ? `${snap.low}..${snap.high}` : '');
+    ? t('rampBest').replace('{conc}', snap.bestConc).replace('{rate}', formatRate(snap.best))
+    : (snap.high > 0 ? t('rampRange').replace('{low}', snap.low).replace('{high}', snap.high) : '');
   $('mRampSummary').textContent = summary;
 }
 
@@ -470,7 +946,9 @@ function drawChart(history) {
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   ctx.clearRect(0, 0, w, h);
 
-  ctx.strokeStyle = 'rgba(142, 160, 186, 0.16)';
+  const css = getComputedStyle(document.documentElement);
+  const v = (k) => css.getPropertyValue(k).trim();
+  ctx.strokeStyle = v('--chart-grid');
   ctx.lineWidth = 1;
   for (let i = 1; i <= 4; i++) {
     const y = (h / 5) * i;
@@ -484,8 +962,8 @@ function drawChart(history) {
   const point = (i, v) => [i * dx, h - pad - (v / max) * (h - pad * 2)];
 
   const grad = ctx.createLinearGradient(0, 0, 0, h);
-  grad.addColorStop(0, 'rgba(34, 211, 238, 0.32)');
-  grad.addColorStop(1, 'rgba(34, 211, 238, 0.01)');
+  grad.addColorStop(0, v('--chart-fill-top'));
+  grad.addColorStop(1, v('--chart-fill-bottom'));
   ctx.beginPath();
   ctx.moveTo(0, h);
   history.forEach((v, i) => { const [x, y] = point(i, v); ctx.lineTo(x, y); });
@@ -496,16 +974,16 @@ function drawChart(history) {
 
   ctx.beginPath();
   history.forEach((v, i) => { const [x, y] = point(i, v); if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y); });
-  ctx.strokeStyle = '#22d3ee';
+  ctx.strokeStyle = v('--chart-line');
   ctx.lineWidth = 2;
   ctx.stroke();
 
   const last = history[history.length - 1];
   const [lx, ly] = point(history.length - 1, last);
   ctx.beginPath(); ctx.arc(lx, ly, 3.5, 0, Math.PI * 2);
-  ctx.fillStyle = '#34d399'; ctx.fill();
+  ctx.fillStyle = v('--chart-dot'); ctx.fill();
 
-  ctx.fillStyle = '#8ea0ba';
+  ctx.fillStyle = v('--chart-label');
   ctx.font = '11px ui-monospace, Consolas, monospace';
   ctx.fillText(formatRate(max) + '/s', 6, 14);
 }
@@ -592,8 +1070,8 @@ function connectStream() {
 }
 
 function bindUI() {
-  $('btnZh').addEventListener('click', () => applyLang('zh'));
-  $('btnEn').addEventListener('click', () => applyLang('en'));
+  $('langSelect').addEventListener('change', (e) => applyLang(e.target.value));
+  $('btnTheme').addEventListener('click', () => applyTheme(theme === 'dark' ? 'light' : 'dark'));
   $('fMode').addEventListener('change', syncModeControls);
 
   document.querySelectorAll('.config-body input, .config-body select, .config-body textarea')

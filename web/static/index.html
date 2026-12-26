@@ -18,10 +18,15 @@
   <div class="top-actions">
     <span id="connBadge" class="badge badge-muted">连接中…</span>
     <span id="runBadge" class="badge badge-idle">空闲</span>
-    <div class="lang-switch" role="group" aria-label="Language">
-      <button id="btnZh" class="lang-btn active" type="button">中文</button>
-      <button id="btnEn" class="lang-btn" type="button">English</button>
-    </div>
+    <select id="langSelect" class="lang-select" aria-label="Language">
+      <option value="zh">简体中文</option>
+      <option value="en">English</option>
+      <option value="ja">日本語</option>
+      <option value="ru">Русский</option>
+      <option value="zh-TW">繁體中文</option>
+      <option value="es">Español</option>
+    </select>
+    <button id="btnTheme" class="theme-btn" type="button" data-i18n-title="themeToggle" title="切换深色/浅色主题" aria-label="Toggle color theme">☀</button>
   </div>
 </header>
 

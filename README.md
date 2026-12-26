@@ -1,7 +1,7 @@
 # WebBenchmark Web Console / WebBenchmark 网页压测控制台
 
 [![Docker Hub](https://img.shields.io/badge/Docker%20Hub-wc837%2Fwebbenchmark--web-blue?logo=docker)](https://hub.docker.com/r/wc837/webbenchmark-web)
-[![Version](https://img.shields.io/badge/version-0.14.0-brightgreen)](https://hub.docker.com/r/wc837/webbenchmark-web/tags)
+[![Version](https://img.shields.io/badge/version-0.14.1-brightgreen)](https://hub.docker.com/r/wc837/webbenchmark-web/tags)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![中文 / English](https://img.shields.io/badge/docs-%E4%B8%AD%E6%96%87%20%2F%20English-orange)](README.md)
 
@@ -44,7 +44,8 @@
 
 | 特性 | 说明 |
 | --- | --- |
-| **中英文一键切换** | 右上角切换「中文 / EN」，覆盖标题、表单、提示、阶段名、运行状态与日志；语言偏好保存在浏览器本地，刷新后保持 |
+| **六语言一键切换** | 右上角切换简体中文 / English / 日本語 / Русский / 繁體中文 / Español，覆盖标题、表单、提示、阶段名、运行状态与日志；语言偏好保存在浏览器本地 |
+| **浅色 / 深色主题切换** | 顶栏一键切换明暗主题，卡片、表格、曲线与日志配色同步适配；主题偏好本地保存 |
 | **实时运行监控** | 当前 / 平均 / 峰值速率、总下载量、完成请求、失败数（超时与拒绝分桶）、运行时长、并发与爬坡阶段、目标 IP、45 秒速率曲线 |
 | **系统与进程指标** | 进程 CPU、整机繁忙 CPU、软中断 softirq、内存占用、系统负载 |
 | **自动并发爬坡** | 不填线程数时自动从低并发逐级提升，寻找吞吐最高且稳定的并发；自动模式下支持 ± 微调，也可手动指定固定线程数 |
@@ -90,7 +91,7 @@ services:
 docker compose up -d
 ```
 
-> 建议固定版本标签以保证可复现：`wc837/webbenchmark-web:0.14.0`。
+> 建议固定版本标签以保证可复现：`wc837/webbenchmark-web:0.14.1`。
 
 ## Docker Hub 镜像使用说明
 
@@ -99,8 +100,8 @@ docker compose up -d
 | 项目 | 值 |
 | --- | --- |
 | 镜像名 | `wc837/webbenchmark-web` |
-| 可用标签 | `latest`（跟随最新发布）、`0.14.0`（固定版本，推荐生产使用） |
-| 版本摘要 | `sha256:d6ea1639b333b5eade4cc08b5a07594e402510331f2085a5243da3f67d3d7ce2` |
+| 可用标签 | `latest`（跟随最新发布）、`0.14.1`（固定版本，推荐生产使用） |
+| 版本摘要 | `sha256:621538e335580810cd0fb68a2c716f8edf9d2eda2396215c869abd03f7aaf606` |
 | 平台架构 | `linux/amd64` |
 | 默认入口 | `/usr/local/bin/webbenchmark -web`（Web 控制台） |
 | 运行用户 | 非 root（`webbench`，UID 10001） |
@@ -109,20 +110,20 @@ docker compose up -d
 
 ```bash
 # 1. 拉取镜像（推荐固定版本标签）
-docker pull wc837/webbenchmark-web:0.14.0
+docker pull wc837/webbenchmark-web:0.14.1
 
 # 2. 后台启动 Web 控制台
 docker run -d --name webbenchmark-web \
   -p 8080:8080 \
   -e TZ=Asia/Shanghai \
   --restart unless-stopped \
-  wc837/webbenchmark-web:0.14.0
+  wc837/webbenchmark-web:0.14.1
 
 # 3. 确认服务就绪
 curl http://localhost:8080/api/health
 ```
 
-浏览器打开 **http://localhost:8080**；右上角可切换「中文 / EN」。若 8080 已被占用，把 `-p 8080:8080` 改为 `-p 18080:8080` 并访问 `http://localhost:18080`。
+浏览器打开 **http://localhost:8080**；右上角可切换简体中文 / English / 日本語 / Русский / 繁體中文 / Español，并一键切换浅色 / 深色主题。若 8080 已被占用，把 `-p 8080:8080` 改为 `-p 18080:8080` 并访问 `http://localhost:18080`。
 
 ### 常用运维命令
 
@@ -132,18 +133,18 @@ curl http://localhost:8080/api/health
 | 停止 / 启动 / 重启 | `docker stop webbenchmark-web` / `docker start webbenchmark-web` / `docker restart webbenchmark-web` |
 | 删除容器 | `docker rm -f webbenchmark-web` |
 | 升级到最新版本 | `docker pull wc837/webbenchmark-web:latest && docker rm -f webbenchmark-web && docker run -d --name webbenchmark-web -p 8080:8080 wc837/webbenchmark-web:latest` |
-| 修改监听端口 | `docker run -d --name webbenchmark-web -p 18080:18080 -e WB_LISTEN=:18080 wc837/webbenchmark-web:0.14.0` |
-| 以命令行模式运行 | `docker run --rm --network=host --entrypoint="" wc837/webbenchmark-web:0.14.0 /usr/local/bin/webbenchmark -s http://127.0.0.1:8000/ -c 4 -noprobe` |
-| 查看全部参数 | `docker run --rm --entrypoint="" wc837/webbenchmark-web:0.14.0 /usr/local/bin/webbenchmark -h` |
+| 修改监听端口 | `docker run -d --name webbenchmark-web -p 18080:18080 -e WB_LISTEN=:18080 wc837/webbenchmark-web:0.14.1` |
+| 以命令行模式运行 | `docker run --rm --network=host --entrypoint="" wc837/webbenchmark-web:0.14.1 /usr/local/bin/webbenchmark -s http://127.0.0.1:8000/ -c 4 -noprobe` |
+| 查看全部参数 | `docker run --rm --entrypoint="" wc837/webbenchmark-web:0.14.1 /usr/local/bin/webbenchmark -h` |
 
 ### 离线环境部署
 
-无法访问 Docker Hub 时，可从 GitHub Release 下载 `webbenchmark-web-0.14.0-image.tar` 并导入：
+无法访问 Docker Hub 时，可从 GitHub Release 下载 `webbenchmark-web-0.14.1-image.tar` 并导入：
 
 ```bash
-docker load -i webbenchmark-web-0.14.0-image.tar
+docker load -i webbenchmark-web-0.14.1-image.tar
 docker images wc837/webbenchmark-web
-docker run -d --name webbenchmark-web -p 8080:8080 wc837/webbenchmark-web:0.14.0
+docker run -d --name webbenchmark-web -p 8080:8080 wc837/webbenchmark-web:0.14.1
 ```
 
 ### 常见问题
@@ -175,7 +176,7 @@ docker run -d --name webbenchmark-web -p 8080:8080 wc837/webbenchmark-web:0.14.0
   - 高级选项：随机载荷、随机 X-Forwarded-For、伪造代理头、不复用连接、空闲超时、IPv6、接收缓冲、raw 模式、协议探测、自动爬坡参数
   - 按钮：开始测试、停止、恢复默认；配置自动保存在浏览器本地
 - **右侧：实时仪表盘**
-  - 顶部状态条：连接状态、运行状态、运行时间、中英文切换按钮
+  - 顶部状态条：连接状态、运行状态、运行时间、六语言下拉选择与浅色 / 深色主题切换按钮
   - 核心指标卡：当前速率、平均速率、峰值速率、总下载量、完成请求、失败数
   - 实时速率曲线（最近 45 秒）与系统资源指标
   - 自动爬坡步进明细表与运行日志
@@ -273,7 +274,8 @@ docker compose up -d
 
 | Feature | Description |
 | --- | --- |
-| **One-click Chinese / English switch** | Toggle "中文 / EN" in the top-right corner; every title, label, placeholder, hint, phase name, status badge and log message is localized. Preference is stored in the browser |
+| **Six-language switch** | Choose 简体中文 / English / 日本語 / Русский / 繁體中文 / Español in the top-right corner; every title, label, placeholder, hint, phase name, status badge and log message is localized. Preference is stored in the browser |
+| **Light / dark theme** | One-click theme toggle in the top bar; cards, tables, chart and log colors adapt automatically and the choice is saved locally |
 | **Live telemetry** | Current / average / peak throughput, total downloaded bytes, completed requests, failures (timeouts and rejections), elapsed time, concurrency and ramp phase, target IPs, and a 45-second throughput chart |
 | **System & process metrics** | Process CPU, total busy CPU, softirq, memory usage and system load |
 | **Automatic concurrency ramp** | Leave concurrency at 0 to automatically find the highest stable throughput; fine-tune concurrency up/down during auto mode, or set a fixed thread count |
@@ -319,7 +321,7 @@ Then run:
 docker compose up -d
 ```
 
-> Pin the version tag for reproducible deployments: `wc837/webbenchmark-web:0.14.0`.
+> Pin the version tag for reproducible deployments: `wc837/webbenchmark-web:0.14.1`.
 
 ## Docker Hub Image Guide
 
@@ -328,8 +330,8 @@ The official image is published on Docker Hub: **[https://hub.docker.com/r/wc837
 | Item | Value |
 | --- | --- |
 | Image | `wc837/webbenchmark-web` |
-| Tags | `latest` (tracks the newest release), `0.14.0` (pinned version, recommended for production) |
-| Digest | `sha256:d6ea1639b333b5eade4cc08b5a07594e402510331f2085a5243da3f67d3d7ce2` |
+| Tags | `latest` (tracks the newest release), `0.14.1` (pinned version, recommended for production) |
+| Digest | `sha256:621538e335580810cd0fb68a2c716f8edf9d2eda2396215c869abd03f7aaf606` |
 | Platform | `linux/amd64` |
 | Default entrypoint | `/usr/local/bin/webbenchmark -web` (web console) |
 | Runtime user | non-root (`webbench`, UID 10001) |
@@ -338,20 +340,20 @@ The official image is published on Docker Hub: **[https://hub.docker.com/r/wc837
 
 ```bash
 # 1. Pull the image (pinned version recommended)
-docker pull wc837/webbenchmark-web:0.14.0
+docker pull wc837/webbenchmark-web:0.14.1
 
 # 2. Start the web console in the background
 docker run -d --name webbenchmark-web \
   -p 8080:8080 \
   -e TZ=Asia/Shanghai \
   --restart unless-stopped \
-  wc837/webbenchmark-web:0.14.0
+  wc837/webbenchmark-web:0.14.1
 
 # 3. Verify readiness
 curl http://localhost:8080/api/health
 ```
 
-Open **http://localhost:8080** in your browser; switch between **中文 / EN** in the top-right corner. If port 8080 is taken, use `-p 18080:8080` and visit `http://localhost:18080`.
+Open **http://localhost:8080** in your browser; switch between 简体中文 / English / 日本語 / Русский / 繁體中文 / Español and toggle the light / dark theme in the top-right corner. If port 8080 is taken, use `-p 18080:8080` and visit `http://localhost:18080`.
 
 ### Common Operations
 
@@ -361,18 +363,18 @@ Open **http://localhost:8080** in your browser; switch between **中文 / EN** i
 | Stop / start / restart | `docker stop webbenchmark-web` / `docker start webbenchmark-web` / `docker restart webbenchmark-web` |
 | Remove container | `docker rm -f webbenchmark-web` |
 | Upgrade to latest | `docker pull wc837/webbenchmark-web:latest && docker rm -f webbenchmark-web && docker run -d --name webbenchmark-web -p 8080:8080 wc837/webbenchmark-web:latest` |
-| Change listen port | `docker run -d --name webbenchmark-web -p 18080:18080 -e WB_LISTEN=:18080 wc837/webbenchmark-web:0.14.0` |
-| Run CLI mode | `docker run --rm --network=host --entrypoint="" wc837/webbenchmark-web:0.14.0 /usr/local/bin/webbenchmark -s http://127.0.0.1:8000/ -c 4 -noprobe` |
-| List all flags | `docker run --rm --entrypoint="" wc837/webbenchmark-web:0.14.0 /usr/local/bin/webbenchmark -h` |
+| Change listen port | `docker run -d --name webbenchmark-web -p 18080:18080 -e WB_LISTEN=:18080 wc837/webbenchmark-web:0.14.1` |
+| Run CLI mode | `docker run --rm --network=host --entrypoint="" wc837/webbenchmark-web:0.14.1 /usr/local/bin/webbenchmark -s http://127.0.0.1:8000/ -c 4 -noprobe` |
+| List all flags | `docker run --rm --entrypoint="" wc837/webbenchmark-web:0.14.1 /usr/local/bin/webbenchmark -h` |
 
 ### Offline Deployment
 
-When Docker Hub is unreachable, download `webbenchmark-web-0.14.0-image.tar` from the GitHub Release and load it:
+When Docker Hub is unreachable, download `webbenchmark-web-0.14.1-image.tar` from the GitHub Release and load it:
 
 ```bash
-docker load -i webbenchmark-web-0.14.0-image.tar
+docker load -i webbenchmark-web-0.14.1-image.tar
 docker images wc837/webbenchmark-web
-docker run -d --name webbenchmark-web -p 8080:8080 wc837/webbenchmark-web:0.14.0
+docker run -d --name webbenchmark-web -p 8080:8080 wc837/webbenchmark-web:0.14.1
 ```
 
 ### Troubleshooting
@@ -404,7 +406,7 @@ The page has two columns:
   - Advanced: random payload, randomized X-Forwarded-For, proxy header spoofing, no connection reuse, idle timeout, IPv6, receive buffer, raw mode, protocol probe, auto-ramp parameters
   - Actions: Start, Stop, Reset defaults; configuration is auto-saved in browser local storage
 - **Right: Live Dashboard**
-  - Status bar: connection state, running state, elapsed time, language switcher
+  - Status bar: connection state, running state, elapsed time, six-language selector and light / dark theme toggle
   - Metric cards: current / average / peak rate, total download, completed requests, failures
   - 45-second throughput chart and system resource gauges
   - Auto-ramp step table and live log stream
