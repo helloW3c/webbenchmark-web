@@ -20,6 +20,7 @@
 
 | 模块 | 内容 |
 | --- | --- |
+| 多任务标签页 | 浏览器式标签栏：`+` 以当前配置新建独立子进程并行压测，标签显示状态与实时速率，`×` 自动停止并关闭该任务；任务数不限，配置与仪表盘按标签独立 |
 | Web 控制台 | 六语言切换（简中 / 英 / 日 / 俄 / 繁中 / 西，偏好保存在浏览器本地）、配置面板、实时仪表盘、45 秒速率曲线、爬坡步进表、运行日志、JSON/CSV 导出 |
 | 明暗主题 | 顶栏一键切换浅色 / 深色模式，卡片、表格、曲线与日志配色同步适配，偏好本地保存 |
 | 条件停止 | 支持运行时长、到达指定时刻（浏览器本地时间）、总下载量（GB）、进程 CPU、进程内存（MB）、进程内存 / 系统内存（%）、系统内存使用率（%）、整机 CPU、失败请求数共 9 类阈值；OR 逻辑任一达标即停止，默认不启用任何条件，界面与日志以六语言显示停止原因 |
@@ -119,6 +120,7 @@ A containerized Web console built on the [maintell/webBenchmark](https://github.
 
 | Component | Details |
 | --- | --- |
+| Multi-task tabs | Browser-like tab bar: `+` creates an independent worker process with copied config for parallel benchmarking; tabs show status and live rate, `×` stops and closes that task; unlimited tasks, per-tab config and dashboard |
 | Web console | Six-language switch (zh / en / ja / ru / zh-TW / es, saved in browser), configuration panel, live dashboard, 45-second throughput chart, ramp-step table, live logs, JSON/CSV export |
 | Light / dark theme | One-click theme toggle; cards, tables, chart and log colors adapt automatically and the choice is saved locally |
 | Stop conditions | 9 automatic stop thresholds: duration, clock time (browser local time), total download (GB), process CPU, process memory (MB), process/system memory (%), system memory usage (%), system CPU and failed request count; OR logic, none enabled by default, localized stop reason in UI and logs |

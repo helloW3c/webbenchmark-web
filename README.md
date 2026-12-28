@@ -23,7 +23,6 @@
   - [配置项说明](#配置项说明)
   - [REST API](#rest-api)
   - [环境变量与命令行](#环境变量与命令行)
-  - [从源码构建](#从源码构建)
   - [注意事项与许可](#注意事项与许可)
 - [English Documentation](#english-documentation)
   - [Features](#features)
@@ -35,7 +34,6 @@
   - [Configuration Reference](#configuration-reference)
   - [REST API](#rest-api-1)
   - [Environment Variables & CLI](#environment-variables--cli)
-  - [Build from Source](#build-from-source)
   - [Notes & License](#notes--license)
 
 ---
@@ -46,6 +44,7 @@
 
 | 特性 | 说明 |
 | --- | --- |
+| **多任务标签页** | 类浏览器标签栏，点击 `+` 新建独立任务并行压测并复制当前配置；标签显示状态与实时速率，`×` 关闭即自动停止该任务；任务数不限 |
 | **六语言一键切换** | 右上角切换简体中文 / English / 日本語 / Русский / 繁體中文 / Español，覆盖标题、表单、提示、阶段名、运行状态与日志；语言偏好保存在浏览器本地 |
 | **浅色 / 深色主题切换** | 顶栏一键切换明暗主题，卡片、表格、曲线与日志配色同步适配；主题偏好本地保存 |
 | **实时运行监控** | 当前 / 平均 / 峰值速率、总下载量、完成请求、失败数（超时与拒绝分桶）、运行时长、并发与爬坡阶段、45 秒速率曲线 |
@@ -53,7 +52,7 @@
 | **条件停止** | 按时长、指定时刻、总下载量、进程 CPU、进程内存、进程/系统内存比、系统内存、整机 CPU、失败请求数自动结束压测；默认均不启用 |
 | **柠檬闪电图标** | 顶栏与浏览器标签页使用柠檬闪电 SVG 标识，明暗主题下均清晰 |
 | **自动并发爬坡** | 不填线程数时自动从低并发逐级提升，寻找吞吐最高且稳定的并发；自动模式下支持 ± 微调，也可手动指定固定线程数 |
-| **完整压测参数** | HTTP/1.1、HTTP/2、HTTP/3(QUIC)、自定义请求头（支持 `Random<N>` 随机值）、POST 与随机载荷、Referer、自定义 IP、订阅地址、随机 X-Forwarded-For、代理头伪造、连接复用、空闲超时、IPv6、接收缓冲、raw 套接字节流模式、协议探测 |
+| **完整压测参数** | HTTP/1.1·2·3(QUIC)、自定义请求头(`Random<N>`)、POST/随机载荷、Referer、自定义 IP、订阅地址、随机 XFF、代理头伪造、连接复用、超时、IPv6、接收缓冲、raw 模式、协议探测 |
 | **任务控制与导出** | 随时开始 / 停止，自动模式支持并发微调，日志清空，测试结果导出为 JSON / CSV |
 | **单文件轻量镜像** | 多阶段构建，前端资源通过 `go:embed` 编入二进制，运行镜像基于 Alpine，约 18 MB，非 root 用户运行 |
 | **兼容原版能力** | 镜像内二进制完整保留原版 CLI 与分布式 Master / Agent 模式 |
@@ -122,11 +121,7 @@ curl http://localhost:8080/api/health
 
 ### 常用运维命令
 
-| 操作 | 命令 |
-| --- | --- |
-| 查看实时日志 | `docker logs -f webbenchmark-web` |
-| 停止 / 启动 / 重启 | `docker stop webbenchmark-web` / `docker start webbenchmark-web` / `docker restart webbenchmark-web` |
-| 删除容器 | `docker rm -f webbenchmark-web` |
+`docker logs -f webbenchmark-web` 查看日志；`docker stop/start/restart/rm -f webbenchmark-web` 控制容器。
 
 ### 离线环境部署
 
@@ -140,11 +135,9 @@ docker run -d --name webbenchmark-web -p 8080:8080 wc837/webbenchmark-web:0.14.3
 
 ### 常见问题
 
-| 现象 | 原因与处理 |
-| --- | --- |
-| 目标填 `127.0.0.1` 无请求或超时 | 容器内的 `127.0.0.1` 指向容器自身；请改用 `host.docker.internal:<端口>` 或 `--network=host`，详见下节 |
-| 压测吞吐远低于预期 | bridge 模式有 NAT 开销；改用 `--network=host` 并检查宿主机带宽、ulimit 与 conntrack 上限 |
-| 需要 HTTPS 访问 | 容器仅提供 HTTP；在前面加 Nginx / Caddy 反向代理并配置 TLS |
+- 目标填 `127.0.0.1` 无请求：容器内指向自身，改用 `host.docker.internal:<端口>` 或 `--network=host`。
+- 吞吐偏低：bridge 有 NAT 开销，改用 host 网络并检查带宽、ulimit 与 conntrack。
+- 需要 HTTPS：容器仅 HTTP，前置 Nginx / Caddy 反代并配置 TLS。
 
 ## 压测宿主机服务
 
@@ -158,18 +151,10 @@ docker run -d --name webbenchmark-web -p 8080:8080 wc837/webbenchmark-web:0.14.3
 
 ## 界面与功能说明
 
-页面分为左右两栏：
+顶部标签栏管理多个并行任务：点击 `+` 以当前配置新建任务，点击标签切换配置与仪表盘，点击 `×` 自动停止并关闭该任务；顶栏徽章显示当前运行任务总数。页面下方分为左右两栏：
 
-- **左侧：配置面板**
-  - 基本参数：目标地址、运行模式（自动爬坡 / 固定线程数）、协议（HTTP/1.1、HTTP/2、HTTP/3）、Referer、自定义目标 IP、请求头、POST 内容
-  - 高级选项与自动爬坡参数、条件停止（见下节）
-  - 按钮：开始测试、停止、恢复默认；配置自动保存在浏览器本地
-- **右侧：实时仪表盘**
-  - 顶部状态条：连接状态、运行状态、运行时间、六语言下拉选择与浅色 / 深色主题切换按钮
-  - 核心指标卡：当前速率、平均速率、峰值速率、总下载量、完成请求、失败数
-  - 实时速率曲线（最近 45 秒）与系统资源指标
-  - 自动爬坡步进明细表与运行日志
-  - 导出 JSON / CSV、清空日志
+- **左侧：配置面板**：目标地址、并发模式、协议、请求头/POST、高级与爬坡参数、条件停止；开始/停止/恢复默认，配置保存在浏览器本地。
+- **右侧：实时仪表盘**：连接与运行状态、六语言与主题切换、速率指标卡、45 秒曲线、系统资源、爬坡明细、日志与 JSON/CSV 导出。
 
 ## 条件停止
 
@@ -221,6 +206,9 @@ curl -X POST http://localhost:8080/api/start -H 'Content-Type: application/json'
 | 方法 | 路径 | 说明 |
 | --- | --- | --- |
 | `GET` | `/api/health` | 健康检查 |
+| `GET` | `/api/tasks` | 任务列表；`POST` 新建任务（请求体为配置 JSON，返回 `id`） |
+| `DELETE` | `/api/tasks/{id}` | 停止并删除指定任务 |
+| `ANY` | `/api/tasks/{id}/start\|stop\|adjust\|status\|logs/clear\|export` | 单任务操作与导出；`/api/stream` 事件带 `id: {id}` 区分任务 |
 | `GET` | `/api/status` | 获取当前完整快照（JSON） |
 | `GET` | `/api/stream` | SSE 实时事件流，每 0.5 秒推送 `state` 与 `log` 事件 |
 | `POST` | `/api/start` | 启动压测，请求体为配置 JSON |
@@ -237,6 +225,11 @@ curl -X POST http://localhost:8080/api/start \
   -d '{"Target":"http://host.docker.internal:8000/","Concurrency":4,"Protocol":"http1"}'
 
 curl -s http://localhost:8080/api/status | jq '{running, stopReason, bytes, failed}'
+
+# 多任务：新建任务并对 t2 启动压测
+curl -X POST http://localhost:8080/api/tasks
+curl -X POST http://localhost:8080/api/tasks/t2/start -H 'Content-Type: application/json' \
+  -d '{"Target":"http://host.docker.internal:8000/","Concurrency":4,"NoProbe":true}'
 ```
 
 ## 环境变量与命令行
@@ -250,16 +243,11 @@ curl -s http://localhost:8080/api/status | jq '{running, stopReason, bytes, fail
 
 镜像入口为 `/usr/local/bin/webbenchmark`，默认执行 `-web`；覆盖命令即可使用原版 CLI 或分布式模式。
 
-## 从源码构建
-
-本仓库已包含完整源码与前端，直接执行 `docker compose up -d --build` 即可；多阶段构建采用 `golang:1.21-alpine` → `alpine:3.20`，非 root 用户 `webbench` 运行。
-
 ## 注意事项与许可
 
-- **仅对自有或已获明确授权的目标进行压测**。高并发出于性能测试目的，可能使目标服务不可用或触发风控；使用前请阅读[上游授权及免责声明](README.upstream.md)。
-- 容器网络模式会显著影响可测得的吞吐上限；压测公网目标时请留意宿主机带宽与 conntrack 限制。
-- 分布式 Master / Agent 部署说明见[上游完整文档](README.upstream.md)。
-- 本项目基于 [maintell/webBenchmark](https://github.com/maintell/webBenchmark)，遵循 **MIT License**（见 `LICENSE`）。
+- **仅对自有或已获授权的目标压测**；高并发可能使服务不可用或触发风控，详见[上游免责声明](README.upstream.md)。
+- 网络模式影响吞吐上限；压测公网目标时留意宿主机带宽与 conntrack。
+- 分布式 Master / Agent 见[上游文档](README.upstream.md)；本项目基于 [maintell/webBenchmark](https://github.com/maintell/webBenchmark)，遵循 **MIT License**。
 
 ---
 
@@ -269,6 +257,7 @@ curl -s http://localhost:8080/api/status | jq '{running, stopReason, bytes, fail
 
 | Feature | Description |
 | --- | --- |
+| **Multi-task tabs** | Browser-like tab bar: click `+` to create an independent parallel benchmark with copied settings; each tab shows status and live rate, `×` stops and closes that task; unlimited tasks |
 | **Six-language switch** | Choose 简体中文 / English / 日本語 / Русский / 繁體中文 / Español in the top-right corner; every title, label, placeholder, hint, phase name, status badge and log message is localized. Preference is stored in the browser |
 | **Light / dark theme** | One-click theme toggle in the top bar; cards, tables, chart and log colors adapt automatically and the choice is saved locally |
 | **Live telemetry** | Current / average / peak throughput, total downloaded bytes, completed requests, failures (timeouts and rejections), elapsed time, concurrency and ramp phase, target IPs, and a 45-second throughput chart |
@@ -276,7 +265,7 @@ curl -s http://localhost:8080/api/status | jq '{running, stopReason, bytes, fail
 | **Stop conditions** | Auto-stop by duration, clock time, total download, process CPU/memory, process-to-system memory ratio, system memory, system CPU or failed request count; none enabled by default |
 | **Lemon-bolt logo** | Custom lemon + lightning SVG icon in the top bar and browser tab, tuned for both themes |
 | **Automatic concurrency ramp** | Leave concurrency at 0 to automatically find the highest stable throughput; fine-tune concurrency up/down during auto mode, or set a fixed thread count |
-| **Complete benchmark options** | HTTP/1.1, HTTP/2, HTTP/3 (QUIC), custom headers with `Random<N>` values, POST and random payloads, Referer, custom target IPs, subscription URL, randomized X-Forwarded-For, proxy header spoofing, connection reuse, idle timeout, IPv6, receive buffer, raw socket mode, protocol probe |
+| **Complete benchmark options** | HTTP/1.1·2·3 (QUIC), custom headers (`Random<N>`), POST/random payloads, Referer, custom IPs, subscription URL, randomized XFF, proxy spoofing, connection reuse, timeout, IPv6, receive buffer, raw mode, protocol probe |
 | **Control & export** | Start / stop at any time, live concurrency adjustment, clear logs, export results to JSON / CSV |
 | **Small single-binary image** | Multi-stage build, static assets embedded with `go:embed`, Alpine runtime (~18 MB), non-root user |
 | **Original feature parity** | The binary inside the image retains the original CLI and distributed Master / Agent modes |
@@ -345,11 +334,7 @@ Open **http://localhost:8080** in your browser; switch between 简体中文 / En
 
 ### Common Operations
 
-| Task | Command |
-| --- | --- |
-| Follow logs | `docker logs -f webbenchmark-web` |
-| Stop / start / restart | `docker stop webbenchmark-web` / `docker start webbenchmark-web` / `docker restart webbenchmark-web` |
-| Remove container | `docker rm -f webbenchmark-web` |
+`docker logs -f webbenchmark-web` follows logs; `docker stop/start/restart/rm -f webbenchmark-web` controls the container.
 
 ### Offline Deployment
 
@@ -363,11 +348,9 @@ docker run -d --name webbenchmark-web -p 8080:8080 wc837/webbenchmark-web:0.14.3
 
 ### Troubleshooting
 
-| Symptom | Cause & Fix |
-| --- | --- |
-| Target `127.0.0.1` gets no requests / times out | Inside the container `127.0.0.1` is the container itself; use `host.docker.internal:<port>` or `--network=host` (see below) |
-| Throughput far below expected | Bridge mode adds NAT overhead; use `--network=host` and check host bandwidth, ulimit and conntrack limits |
-| HTTPS access required | The container serves HTTP only; put an Nginx / Caddy reverse proxy with TLS in front |
+- Target `127.0.0.1` times out: inside the container it is the container itself; use `host.docker.internal:<port>` or `--network=host`.
+- Low throughput: bridge adds NAT overhead; try host networking and check bandwidth, ulimit and conntrack.
+- HTTPS needed: the container serves HTTP only; put Nginx / Caddy with TLS in front.
 
 ## Benchmarking the Host Machine
 
@@ -381,18 +364,10 @@ A container has its own network namespace: `127.0.0.1` inside the container refe
 
 ## Using the Web UI
 
-The page has two columns:
+The tab bar manages parallel tasks: click `+` to create a task with the current config, select a tab to switch its config and dashboard, and click `×` to stop and close that task. The top badge shows the total running count. Below it are two columns:
 
-- **Left: Configuration**
-  - Basic: target URL, mode (auto ramp / fixed threads), protocol (HTTP/1.1, HTTP/2, HTTP/3), Referer, custom target IPs, headers, POST body
-  - Advanced & auto-ramp parameters, plus Stop Conditions (see below)
-  - Actions: Start, Stop, Reset defaults; configuration is auto-saved in browser local storage
-- **Right: Live Dashboard**
-  - Status bar: connection state, running state, elapsed time, six-language selector and light / dark theme toggle
-  - Metric cards: current / average / peak rate, total download, completed requests, failures
-  - 45-second throughput chart and system resource gauges
-  - Auto-ramp step table and live log stream
-  - Export JSON / CSV, clear logs
+- **Left: Configuration**: target, mode, protocol, headers/POST, advanced & ramp parameters, stop conditions; start/stop/reset, auto-saved in browser local storage.
+- **Right: Live Dashboard**: connection & run status, language & theme switch, rate cards, 45s chart, system metrics, ramp table, logs and JSON/CSV export.
 
 ## Stop Conditions
 
@@ -444,6 +419,9 @@ curl -X POST http://localhost:8080/api/start -H 'Content-Type: application/json'
 | Method | Path | Description |
 | --- | --- | --- |
 | `GET` | `/api/health` | Health check |
+| `GET` | `/api/tasks` | List tasks; `POST` creates one from a config JSON body and returns `id` |
+| `DELETE` | `/api/tasks/{id}` | Stop and remove a task |
+| `ANY` | `/api/tasks/{id}/start\|stop\|adjust\|status\|logs/clear\|export` | Per-task actions and export; `/api/stream` frames include `id: {id}` |
 | `GET` | `/api/status` | Full current snapshot (JSON) |
 | `GET` | `/api/stream` | SSE event stream, pushing `state` and `log` events every 0.5s |
 | `POST` | `/api/start` | Start a benchmark with a config JSON body |
@@ -460,6 +438,11 @@ curl -X POST http://localhost:8080/api/start \
   -d '{"Target":"http://host.docker.internal:8000/","Concurrency":4,"Protocol":"http1"}'
 
 curl -s http://localhost:8080/api/status | jq '{running, stopReason, bytes, failed}'
+
+# Multi-task: create a task, then start t2
+curl -X POST http://localhost:8080/api/tasks
+curl -X POST http://localhost:8080/api/tasks/t2/start -H 'Content-Type: application/json' \
+  -d '{"Target":"http://host.docker.internal:8000/","Concurrency":4,"NoProbe":true}'
 ```
 
 ## Environment Variables & CLI
@@ -473,13 +456,8 @@ curl -s http://localhost:8080/api/status | jq '{running, stopReason, bytes, fail
 
 The entrypoint is `/usr/local/bin/webbenchmark` with a default CMD of `-web`; override the command to use the original CLI or distributed mode.
 
-## Build from Source
-
-This repository contains the full source and web UI: just run `docker compose up -d --build`. The Dockerfile uses two stages (`golang:1.21-alpine` → `alpine:3.20`) and a non-root `webbench` user.
-
 ## Notes & License
 
-- **Only benchmark systems you own or have explicit permission to test.** High concurrency can saturate or disrupt a target and trigger rate-limiting protections; read the [upstream authorization & disclaimer](README.upstream.md) before use.
-- The container network mode significantly affects achievable throughput; watch host bandwidth and conntrack limits when testing external targets.
-- Distributed Master / Agent deployment is documented in the [upstream reference](README.upstream.md).
-- Based on [maintell/webBenchmark](https://github.com/maintell/webBenchmark), licensed under the **MIT License** (see `LICENSE`).
+- **Only benchmark systems you own or are authorized to test**; high concurrency can disrupt a target — see the [upstream disclaimer](README.upstream.md).
+- Network mode affects achievable throughput; watch host bandwidth and conntrack for external targets.
+- Distributed Master / Agent: see [upstream docs](README.upstream.md). Based on [maintell/webBenchmark](https://github.com/maintell/webBenchmark), **MIT License**.

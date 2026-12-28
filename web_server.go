@@ -10,9 +10,11 @@ import (
 	"io/fs"
 	"net/http"
 	"os"
+	"os/signal"
 	"strconv"
 	"strings"
 	"sync"
+	"syscall"
 	"time"
 
 	"github.com/shirou/gopsutil/load"
@@ -534,7 +536,10 @@ func (s *webState) handler() http.Handler {
 	return mux
 }
 
-func runWebServer(listen string) error {
+func runWebServer(listen string, worker bool, parentPID int) error {
+	if !worker {
+		return runMultiTaskWebServer(listen, parentPID)
+	}
 	state := newWebState()
 	guiErrorHook = func(msg string) { state.addLog("error", msg) }
 
@@ -542,6 +547,9 @@ func runWebServer(listen string) error {
 		ticker := time.NewTicker(500 * time.Millisecond)
 		defer ticker.Stop()
 		for range ticker.C {
+			if parentPID > 0 && !workerParentAlive(parentPID) {
+				os.Exit(0)
+			}
 			state.mu.Lock()
 			running := state.running
 			state.mu.Unlock()
@@ -587,6 +595,27 @@ func runWebServer(listen string) error {
 		Handler:           state.handler(),
 		ReadHeaderTimeout: 10 * time.Second,
 	}
-	fmt.Fprintf(os.Stderr, "webBenchmark %s web console listening on %s\n", version, listen)
+	fmt.Fprintf(os.Stderr, "webBenchmark %s worker listening on %s\n", version, listen)
+	return server.ListenAndServe()
+}
+
+func runMultiTaskWebServer(listen string, parentPID int) error {
+	manager := newTaskManager(parentPID)
+	manager.ensureAtLeastOne()
+
+	sigCh := make(chan os.Signal, 1)
+	signal.Notify(sigCh, os.Interrupt, syscall.SIGTERM)
+	go func() {
+		<-sigCh
+		manager.closeAll()
+		os.Exit(0)
+	}()
+
+	server := &http.Server{
+		Addr:              listen,
+		Handler:           manager.handler(),
+		ReadHeaderTimeout: 10 * time.Second,
+	}
+	fmt.Fprintf(os.Stderr, "webBenchmark %s multi-task web console listening on %s\n", version, listen)
 	return server.ListenAndServe()
 }

@@ -97,9 +97,11 @@ var (
 	joinTTLMin        = flag.Int("join-ttl", 30, "join token lifetime in minutes")
 	agentBinaryPath   = flag.String("agent-binary", "", "path to the agent binary used by the ssh installer; defaults to the running executable")
 
-	// Web 控制台模式：Docker 容器默认以 -web 启动，提供中英文网页前端与实时 API。
-	webMode   = flag.Bool("web", false, "start the bilingual web console (REST + SSE)")
-	webListen = flag.String("web-listen", envOr("WB_LISTEN", ":8080"), "listen address for the web console (env: WB_LISTEN)")
+	// Web 控制台模式：Docker 容器默认以 -web 启动，提供多语言、多任务网页前端与实时 API。
+	webMode      = flag.Bool("web", false, "start the multilingual multi-task web console (REST + SSE)")
+	webListen    = flag.String("web-listen", envOr("WB_LISTEN", ":8080"), "listen address for the web console (env: WB_LISTEN)")
+	webWorker    = flag.Bool("web-worker", false, "internal: run a single-task worker process")
+	workerParent = flag.Int("worker-parent", 0, "internal: parent PID for worker cleanup")
 )
 
 func setTargetURL(s string) {
@@ -541,7 +543,7 @@ Examples:
   webBenchmark -join wb1_xxxxx
       run as an agent and join the cluster with the credential printed by the console
   webBenchmark -web -web-listen :8080
-      start the bilingual (Chinese/English) web console used by the Docker image
+      start the multilingual multi-task web console used by the Docker image
 
 `)
 }
@@ -678,7 +680,7 @@ func main() {
 
 	// Web 控制台模式（Docker 默认入口）。
 	if *webMode {
-		if err := runWebServer(*webListen); err != nil {
+		if err := runWebServer(*webListen, *webWorker, *workerParent); err != nil {
 			fmt.Fprintf(os.Stderr, "webBenchmark: %v\n", err)
 			os.Exit(1)
 		}

@@ -81,6 +81,47 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .subtitle { color: var(--muted); font-size: 12px; }
 .top-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 
+.tabbar {
+  display: flex; align-items: center; gap: 10px;
+  padding: 8px 22px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  position: sticky; top: 71px; z-index: 9;
+}
+.tabbar-label { color: var(--muted); font-size: 12px; font-weight: 600; white-space: nowrap; }
+.tab-list { display: flex; align-items: center; gap: 8px; flex: 1; min-width: 0; overflow-x: auto; scrollbar-width: thin; }
+.tab-item {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 6px 8px 6px 10px; border-radius: 9px;
+  border: 1px solid var(--border); background: var(--surface-2);
+  cursor: pointer; white-space: nowrap; flex-shrink: 0;
+  transition: border-color .15s, background .15s;
+}
+.tab-item:hover { border-color: var(--accent); }
+.tab-item.active { border-color: var(--accent); background: var(--primary-card-bg); box-shadow: 0 0 0 1px rgba(59, 130, 246, .22); }
+.tab-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); flex-shrink: 0; }
+.tab-item.running .tab-dot { background: var(--green); box-shadow: 0 0 0 3px rgba(52, 211, 153, .18); animation: tabPulse 1.6s ease-in-out infinite; }
+.tab-item.finished .tab-dot { background: var(--accent-2); }
+.tab-item.error .tab-dot { background: var(--red); }
+@keyframes tabPulse { 0%, 100% { opacity: 1; } 50% { opacity: .45; } }
+.tab-main { display: flex; flex-direction: column; line-height: 1.25; min-width: 0; }
+.tab-title { font-size: 12px; font-weight: 700; }
+.tab-sub { font-size: 10px; color: var(--muted); max-width: 150px; overflow: hidden; text-overflow: ellipsis; }
+.tab-close {
+  width: 20px; height: 20px; border: none; border-radius: 5px;
+  background: transparent; color: var(--muted); cursor: pointer;
+  font-size: 15px; line-height: 1; display: grid; place-items: center;
+}
+.tab-close:hover { background: rgba(248, 113, 113, .16); color: var(--red); }
+.tab-add {
+  display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0;
+  padding: 6px 11px; border-radius: 9px; border: 1px dashed var(--border);
+  background: transparent; color: var(--muted); font-size: 12px; font-weight: 600; cursor: pointer;
+}
+.tab-add:hover { border-color: var(--accent); color: var(--accent); }
+.tab-add-icon { font-size: 16px; line-height: 1; font-weight: 700; }
+.tab-running-count { font-size: 11px; color: var(--green); font-weight: 600; white-space: nowrap; }
+
 .badge { padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; white-space: nowrap; }
 .badge-idle, .badge-muted { background: var(--badge-bg); color: var(--muted); }
 .badge-running { background: rgba(52, 211, 153, .16); color: var(--green); border: 1px solid rgba(52, 211, 153, .35); }

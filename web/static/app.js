@@ -141,6 +141,9 @@ const I18N = {
     msgNeedClock: '已勾选“到达指定时间”，请选择具体时刻',
     msgStopClockPast: '计划停止时间已过，请重新选择',
     msgNeedStopValue: '请为已启用的停止条件填写大于 0 的阈值',
+    tabBarLabel: '任务标签', tabNew: '新建任务', tabClose: '关闭任务', tabName: '任务 {n}',
+    tabNoTarget: '未设置目标', tabRunning: '运行中', tabFinished: '已结束', tabError: '异常',
+    tabsRunning: '{n} 个任务运行中', msgTaskCreated: '已新建任务，配置已复制', msgTaskClosed: '已关闭任务',
     unitS: '秒', unitM: '分', unitH: '时',
   },
   en: {
@@ -283,6 +286,9 @@ const I18N = {
     msgNeedClock: 'Clock time is enabled; please pick a time',
     msgStopClockPast: 'Scheduled stop time has passed; please choose another time',
     msgNeedStopValue: 'Enter a value greater than 0 for every enabled stop condition',
+    tabBarLabel: 'Task tabs', tabNew: 'New task', tabClose: 'Close task', tabName: 'Task {n}',
+    tabNoTarget: 'No target set', tabRunning: 'Running', tabFinished: 'Finished', tabError: 'Error',
+    tabsRunning: '{n} running', msgTaskCreated: 'New task created with copied settings', msgTaskClosed: 'Task closed',
     unitS: 's', unitM: 'm', unitH: 'h',
   },
   ja: {
@@ -425,6 +431,9 @@ const I18N = {
     msgNeedClock: '指定時刻が有効です。時刻を選択してください',
     msgStopClockPast: '停止予定時刻が過ぎています。再選択してください',
     msgNeedStopValue: '有効な停止条件には 0 より大きい値を入力してください',
+    tabBarLabel: 'タブ', tabNew: '新規タスク', tabClose: 'タスクを閉じる', tabName: 'タスク {n}',
+    tabNoTarget: '対象未設定', tabRunning: '実行中', tabFinished: '終了', tabError: '異常',
+    tabsRunning: '{n} 件実行中', msgTaskCreated: '設定をコピーして新規タスクを作成しました', msgTaskClosed: 'タスクを閉じました',
     unitS: '秒', unitM: '分', unitH: '時間',
   },
   ru: {
@@ -567,6 +576,9 @@ const I18N = {
     msgNeedClock: 'Включено заданное время, выберите момент',
     msgStopClockPast: 'Заданное время уже прошло, выберите другое',
     msgNeedStopValue: 'Укажите значение больше 0 для всех включённых условий',
+    tabBarLabel: 'Вкладки', tabNew: 'Новая задача', tabClose: 'Закрыть задачу', tabName: 'Задача {n}',
+    tabNoTarget: 'Цель не задана', tabRunning: 'Выполняется', tabFinished: 'Завершена', tabError: 'Ошибка',
+    tabsRunning: 'Выполняется задач: {n}', msgTaskCreated: 'Новая задача создана с текущими настройками', msgTaskClosed: 'Задача закрыта',
     unitS: 'с', unitM: 'мин', unitH: 'ч',
   },
   'zh-TW': {
@@ -709,6 +721,9 @@ const I18N = {
     msgNeedClock: '已勾選「到達指定時間」，請選擇時刻',
     msgStopClockPast: '預定停止時間已過，請重新選擇',
     msgNeedStopValue: '請為已啟用的停止條件填寫大於 0 的閾值',
+    tabBarLabel: '任務標籤', tabNew: '新增任務', tabClose: '關閉任務', tabName: '任務 {n}',
+    tabNoTarget: '未設定目標', tabRunning: '執行中', tabFinished: '已結束', tabError: '異常',
+    tabsRunning: '{n} 個任務執行中', msgTaskCreated: '已新增任務，設定已複製', msgTaskClosed: '已關閉任務',
     unitS: '秒', unitM: '分', unitH: '時',
   },
   es: {
@@ -851,6 +866,9 @@ const I18N = {
     msgNeedClock: 'La hora programada está activa; elija una hora',
     msgStopClockPast: 'La hora de parada ya pasó; elija otra',
     msgNeedStopValue: 'Introduzca un valor mayor que 0 para cada condición activa',
+    tabBarLabel: 'Pestañas', tabNew: 'Nueva tarea', tabClose: 'Cerrar tarea', tabName: 'Tarea {n}',
+    tabNoTarget: 'Sin destino', tabRunning: 'En curso', tabFinished: 'Finalizada', tabError: 'Error',
+    tabsRunning: '{n} en curso', msgTaskCreated: 'Nueva tarea creada con la configuración copiada', msgTaskClosed: 'Tarea cerrada',
     unitS: 's', unitM: 'min', unitH: 'h',
   },
 };
@@ -859,10 +877,21 @@ const $ = (id) => document.getElementById(id);
 const LS_LANG = 'webbench.lang.v1';
 const LS_CFG = 'webbench.config.v1';
 const LS_THEME = 'webbench.theme.v1';
+const LS_TASKS = 'webbench.tasks.v1';
+const LS_ACTIVE = 'webbench.activeTask.v1';
 const LANG_TAGS = { zh: 'zh-CN', en: 'en', ja: 'ja', ru: 'ru', 'zh-TW': 'zh-TW', es: 'es' };
 
 let lang = I18N[localStorage.getItem(LS_LANG)] ? localStorage.getItem(LS_LANG) : 'zh';
 let theme = localStorage.getItem(LS_THEME) === 'light' ? 'light' : 'dark';
+let taskOrder = [];
+let taskUI = {};
+let activeId = null;
+let taskDrafts = {};
+let savedActiveId = null;
+try { taskDrafts = JSON.parse(localStorage.getItem(LS_TASKS) || '{}') || {}; } catch (e) {}
+try { savedActiveId = localStorage.getItem(LS_ACTIVE); } catch (e) {}
+
+// 以下变量表示当前激活标签的视图状态，切换标签时整体保存/恢复。
 let latest = null;
 let wasRunning = false;
 let lastRunningUI = null;
@@ -872,6 +901,37 @@ let logEntries = [];
 let msgKey = null;
 let msgDetail = '';
 let eventSource = null;
+
+function makeUI(cfg) {
+  return {
+    config: Object.assign(defaultConfig(), cfg || {}),
+    latest: null, summary: null, logs: [],
+    wasRunning: false, lastRunningUI: null, logsInitialized: false,
+    msgKey: null, msgDetail: '',
+  };
+}
+function curUI() { return taskUI[activeId] || null; }
+function persistTasks() {
+  try {
+    const drafts = {};
+    for (const id of taskOrder) if (taskUI[id]) drafts[id] = taskUI[id].config;
+    localStorage.setItem(LS_TASKS, JSON.stringify(drafts));
+    if (activeId) localStorage.setItem(LS_ACTIVE, activeId);
+  } catch (e) {}
+}
+function captureCurrentUI() {
+  const ui = curUI();
+  if (!ui) return;
+  ui.config = collectConfig();
+  ui.latest = latest;
+  ui.logs = logEntries;
+  ui.wasRunning = wasRunning;
+  ui.lastRunningUI = lastRunningUI;
+  ui.logsInitialized = logsInitialized;
+  ui.msgKey = msgKey;
+  ui.msgDetail = msgDetail;
+  persistTasks();
+}
 
 function t(key) {
   const d = I18N[lang];
@@ -906,6 +966,7 @@ function applyLang(next) {
   if (logEntries.length) renderLogs(logEntries);
   syncStopControls();
   if (latest) renderSnapshot(latest);
+  renderTabBar();
 }
 
 function formatBytes(v) {
@@ -1090,7 +1151,201 @@ function syncModeControls() {
 }
 
 function saveConfig() {
+  const ui = curUI();
+  if (ui) ui.config = collectConfig();
   try { localStorage.setItem(LS_CFG, JSON.stringify(collectConfig())); } catch (e) {}
+  persistTasks();
+}
+
+function taskView(ui) {
+  return Object.assign({}, ui && ui.summary, ui && ui.latest);
+}
+
+function taskState(ui) {
+  const s = taskView(ui);
+  if (s.running) return 'running';
+  if (s.stopReason || s.lastError) return 'error';
+  if ((s.bytes || 0) > 0 || (s.requests || 0) > 0 || (s.elapsed || 0) > 0) return 'finished';
+  return 'idle';
+}
+
+function tabSubText(ui) {
+  const s = taskView(ui);
+  if (s.running) return formatRate(s.nowRate) + '/s';
+  const target = (ui && ui.config && ui.config.Target) || s.target || '';
+  return target || t('tabNoTarget');
+}
+
+function updateRunBadge() {
+  let n = 0;
+  for (const id of taskOrder) {
+    const ui = taskUI[id];
+    if (ui && ui.latest && ui.latest.running) n++;
+  }
+  const badge = $('runBadge');
+  if (n > 0) {
+    badge.textContent = t('tabsRunning').replace('{n}', n);
+    badge.className = 'badge badge-running';
+  } else {
+    badge.textContent = t('idle');
+    badge.className = 'badge badge-idle';
+  }
+}
+
+function renderTabBar() {
+  const list = $('tabList');
+  list.innerHTML = '';
+  for (const id of taskOrder) {
+    const ui = taskUI[id] || (taskUI[id] = makeUI(taskDrafts[id]));
+    const idx = taskOrder.indexOf(id) + 1;
+    const item = document.createElement('div');
+    item.className = 'tab-item ' + taskState(ui) + (id === activeId ? ' active' : '');
+    item.dataset.tabId = id;
+    item.setAttribute('role', 'tab');
+    item.title = t('tabName').replace('{n}', idx);
+    const dot = document.createElement('span');
+    dot.className = 'tab-dot';
+    const main = document.createElement('div');
+    main.className = 'tab-main';
+    const title = document.createElement('span');
+    title.className = 'tab-title';
+    title.textContent = t('tabName').replace('{n}', idx);
+    const sub = document.createElement('span');
+    sub.className = 'tab-sub';
+    sub.textContent = tabSubText(ui);
+    main.append(title, sub);
+    const close = document.createElement('button');
+    close.type = 'button';
+    close.className = 'tab-close';
+    close.dataset.closeId = id;
+    close.title = t('tabClose');
+    close.textContent = '×';
+    item.append(dot, main, close);
+    list.appendChild(item);
+  }
+  const add = $('btnNewTab');
+  add.title = t('tabNew');
+  updateRunBadge();
+}
+
+function updateTabBadges() {
+  for (const id of taskOrder) {
+    const el = $('tabList').querySelector('[data-tab-id="' + id + '"]');
+    if (!el) continue;
+    const ui = taskUI[id];
+    el.classList.remove('running', 'finished', 'error', 'idle');
+    el.classList.add(taskState(ui));
+    const sub = el.querySelector('.tab-sub');
+    if (sub) sub.textContent = tabSubText(ui);
+  }
+  updateRunBadge();
+}
+
+function resetDashboard() {
+  $('mNow').textContent = '0';
+  $('mAvg').textContent = '0';
+  $('mPeak').textContent = '0';
+  $('mBytes').textContent = '0 B';
+  $('mRequests').textContent = '0';
+  $('mFailed').textContent = '0';
+  $('mElapsed').textContent = '0s';
+  $('mConc').textContent = '0';
+  $('mBreakdown').textContent = '0 / 0';
+  $('mTarget').textContent = '—';
+  $('mIPs').textContent = '—';
+  $('mProcCPU').textContent = '0%';
+  $('mSysCPU').textContent = '0% / 0%';
+  $('mMem').textContent = '0 MB / 0%';
+  $('mLoad').textContent = '0.00';
+  $('mPhase').textContent = t('idle');
+  $('mStopReason').hidden = true;
+  $('mError').hidden = true;
+  $('mProbe').hidden = true;
+  $('chartEmpty').hidden = false;
+  $('rampPanel').hidden = true;
+  drawChart([]);
+}
+
+function activateTask(id) {
+  if (!taskUI[id]) return;
+  if (activeId && activeId !== id) captureCurrentUI();
+  activeId = id;
+  const ui = taskUI[id];
+  latest = ui.latest;
+  logEntries = ui.logs;
+  wasRunning = ui.wasRunning;
+  lastRunningUI = ui.lastRunningUI;
+  logsInitialized = ui.logsInitialized;
+  msgKey = ui.msgKey;
+  msgDetail = ui.msgDetail;
+  fillConfig(ui.config);
+  if (msgKey) setMessage(t(msgKey) + msgDetail, true, msgKey, msgDetail);
+  else setMessage('', true);
+  if (latest && typeof latest.procCPU === 'number') {
+    setRunningUI(!!latest.running);
+    renderLogs(logEntries);
+    renderSnapshot(latest);
+  } else {
+    latest = null;
+    resetDashboard();
+    setRunningUI(false);
+    syncStopControls();
+    api('/api/tasks/' + encodeURIComponent(id) + '/status').then((snap) => {
+      if (activeId !== id || !snap) return;
+      taskUI[id].latest = snap;
+      if (!taskUI[id].logsInitialized) taskUI[id].logs = snap.logs || [];
+      latest = snap;
+      renderSnapshot(snap);
+      updateTabBadges();
+    }).catch(() => {});
+  }
+  persistTasks();
+  renderTabBar();
+}
+
+async function newTask() {
+  captureCurrentUI();
+  const cfg = collectConfig();
+  try {
+    const res = await api('/api/tasks', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(cfg),
+    });
+    const id = res.id;
+    taskUI[id] = makeUI(cfg);
+    if (!taskOrder.includes(id)) taskOrder.push(id);
+    activateTask(id);
+    setMessage(t('msgTaskCreated'), true, 'msgTaskCreated');
+  } catch (err) {
+    setMessage(t('msgStartFailed') + err.message, false, 'msgStartFailed', err.message);
+  }
+}
+
+async function closeTask(id) {
+  const idx = taskOrder.indexOf(id);
+  if (idx < 0) return;
+  try {
+    await api('/api/tasks/' + encodeURIComponent(id), { method: 'DELETE' });
+  } catch (err) {
+    setMessage(t('msgStartFailed') + err.message, false, 'msgStartFailed', err.message);
+    return;
+  }
+  delete taskUI[id];
+  taskOrder.splice(idx, 1);
+  let next = activeId === id ? (taskOrder[Math.min(idx, taskOrder.length - 1)] || null) : activeId;
+  if (!next) {
+    try {
+      const res = await api('/api/tasks', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}',
+      });
+      taskUI[res.id] = makeUI(defaultConfig());
+      taskOrder.push(res.id);
+      next = res.id;
+    } catch (e) { return; }
+  }
+  if (activeId === id) activeId = null;
+  if (next) activateTask(next);
+  else renderTabBar();
+  setMessage(t('msgTaskClosed'), true, 'msgTaskClosed');
 }
 
 function setMessage(text, ok, key, detail) {
@@ -1257,23 +1512,13 @@ function drawChart(history) {
 }
 
 function renderStatus(snap) {
-  const badge = $('runBadge');
-  if (snap.running) {
-    badge.textContent = t('running');
-    badge.className = 'badge badge-running';
-  } else if (wasRunning) {
-    badge.textContent = t('finished');
-    badge.className = 'badge badge-idle';
-  } else {
-    badge.textContent = t('idle');
-    badge.className = 'badge badge-idle';
-  }
   wasRunning = snap.running;
   if (lastRunningUI !== snap.running) {
     lastRunningUI = snap.running;
     setRunningUI(snap.running);
   }
   syncStopControls();
+  updateRunBadge();
 }
 
 function renderSnapshot(snap) {
@@ -1341,10 +1586,61 @@ function connectStream() {
   eventSource = new EventSource('/api/stream');
   eventSource.onopen = () => updateConnBadge('connected');
   eventSource.onerror = () => updateConnBadge('reconnecting');
-  eventSource.addEventListener('snapshot', (e) => renderSnapshot(JSON.parse(e.data)));
-  eventSource.addEventListener('state', (e) => renderSnapshot(JSON.parse(e.data)));
-  eventSource.addEventListener('log', (e) => appendLog(JSON.parse(e.data)));
-  eventSource.addEventListener('logs', (e) => renderLogs(JSON.parse(e.data)));
+  eventSource.addEventListener('tasks', (e) => {
+    const payload = JSON.parse(e.data);
+    const incoming = payload.tasks || [];
+    const newOrder = incoming.map((x) => x.id);
+    for (const s of incoming) {
+      if (!taskUI[s.id]) taskUI[s.id] = makeUI(taskDrafts[s.id] || s.config);
+      const ui = taskUI[s.id];
+      ui.summary = s;
+    }
+    for (const id of Object.keys(taskUI)) if (!newOrder.includes(id)) delete taskUI[id];
+    taskOrder = newOrder;
+    if (!activeId || !taskUI[activeId]) {
+      const preferred = (savedActiveId && taskUI[savedActiveId]) ? savedActiveId : taskOrder[0];
+      activeId = null;
+      activateTask(preferred);
+    } else {
+      renderTabBar();
+    }
+    persistTasks();
+  });
+  const dispatch = (e, handler) => {
+    const id = e.lastEventId;
+    if (!id || !taskUI[id]) {
+      if (activeId) handler(activeId, e);
+      return;
+    }
+    handler(id, e);
+  };
+  const onSnap = (e) => dispatch(e, (id, ev) => {
+    const snap = JSON.parse(ev.data);
+    const ui = taskUI[id];
+    ui.latest = snap;
+    if (!ui.logsInitialized) {
+      ui.logs = snap.logs || [];
+      ui.logsInitialized = true;
+      if (id === activeId) renderLogs(ui.logs);
+    }
+    if (id === activeId) renderSnapshot(snap);
+    updateTabBadges();
+  });
+  eventSource.addEventListener('snapshot', onSnap);
+  eventSource.addEventListener('state', onSnap);
+  eventSource.addEventListener('log', (e) => dispatch(e, (id, ev) => {
+    const ui = taskUI[id];
+    const entry = JSON.parse(ev.data);
+    ui.logs.push(entry);
+    if (ui.logs.length > 300) ui.logs = ui.logs.slice(-300);
+    if (id === activeId) appendLog(entry);
+    updateTabBadges();
+  }));
+  eventSource.addEventListener('logs', (e) => dispatch(e, (id, ev) => {
+    const ui = taskUI[id];
+    ui.logs = JSON.parse(ev.data) || [];
+    if (id === activeId) renderLogs(ui.logs);
+  }));
 }
 
 function bindUI() {
@@ -1356,6 +1652,18 @@ function bindUI() {
   document.querySelectorAll('.config-body input, .config-body select, .config-body textarea')
     .forEach((el) => el.addEventListener('change', saveConfig));
 
+  $('btnNewTab').addEventListener('click', newTask);
+  $('tabList').addEventListener('click', (e) => {
+    const closeBtn = e.target.closest('.tab-close');
+    if (closeBtn) {
+      e.stopPropagation();
+      closeTask(closeBtn.dataset.closeId);
+      return;
+    }
+    const item = e.target.closest('.tab-item');
+    if (item && item.dataset.tabId !== activeId) activateTask(item.dataset.tabId);
+  });
+
   $('btnReset').addEventListener('click', () => {
     if (latest && latest.running) return;
     fillConfig(defaultConfig());
@@ -1364,6 +1672,7 @@ function bindUI() {
   });
 
   $('btnStart').addEventListener('click', async () => {
+    if (!activeId) return;
     const cfg = collectConfig();
     if (!cfg.Target && !cfg.SubscribeURL) {
       setMessage(t('msgNeedTarget'), false, 'msgNeedTarget');
@@ -1383,7 +1692,9 @@ function bindUI() {
     saveConfig();
     setMessage('', true);
     try {
-      await api('/api/start', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(cfg) });
+      await api('/api/tasks/' + encodeURIComponent(activeId) + '/start', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(cfg),
+      });
       setMessage(t('msgStarted'), true, 'msgStarted');
     } catch (err) {
       setMessage(t('msgStartFailed') + err.message, false, 'msgStartFailed', err.message);
@@ -1391,8 +1702,9 @@ function bindUI() {
   });
 
   $('btnStop').addEventListener('click', async () => {
+    if (!activeId) return;
     try {
-      await api('/api/stop', { method: 'POST' });
+      await api('/api/tasks/' + encodeURIComponent(activeId) + '/stop', { method: 'POST' });
       setMessage(t('msgStopped'), true, 'msgStopped');
     } catch (err) {
       setMessage(t('msgStopFailed') + err.message, false, 'msgStopFailed', err.message);
@@ -1400,9 +1712,12 @@ function bindUI() {
   });
 
   const adjust = async (factor, label) => {
+    if (!activeId) return;
     try {
-      await api('/api/adjust', { method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ factor, label }) });
+      await api('/api/tasks/' + encodeURIComponent(activeId) + '/adjust', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ factor, label }),
+      });
     } catch (err) {
       setMessage(t('msgAdjustFailed') + err.message, false, 'msgAdjustFailed', err.message);
     }
@@ -1410,16 +1725,26 @@ function bindUI() {
   $('btnDown').addEventListener('click', () => adjust(0.8, 'web -20%'));
   $('btnUp').addEventListener('click', () => adjust(1.25, 'web +25%'));
 
-  $('btnClearLogs').addEventListener('click', () => api('/api/logs/clear', { method: 'POST' }).catch(() => {}));
-  $('btnExportJson').addEventListener('click', () => { window.location.href = '/api/export?format=json'; });
-  $('btnExportCsv').addEventListener('click', () => { window.location.href = '/api/export?format=csv'; });
+  $('btnClearLogs').addEventListener('click', () => {
+    if (!activeId) return;
+    const ui = curUI();
+    if (ui) { ui.logs = []; ui.logsInitialized = true; }
+    renderLogs([]);
+    api('/api/tasks/' + encodeURIComponent(activeId) + '/logs/clear', { method: 'POST' }).catch(() => {});
+  });
+  $('btnExportJson').addEventListener('click', () => {
+    if (activeId) window.location.href = '/api/tasks/' + encodeURIComponent(activeId) + '/export?format=json';
+  });
+  $('btnExportCsv').addEventListener('click', () => {
+    if (activeId) window.location.href = '/api/tasks/' + encodeURIComponent(activeId) + '/export?format=csv';
+  });
   window.addEventListener('resize', () => { if (latest) drawChart(latest.history); });
 }
 
 function init() {
   let saved = null;
   try { saved = JSON.parse(localStorage.getItem(LS_CFG) || 'null'); } catch (e) {}
-  fillConfig(saved);
+  fillConfig(saved || defaultConfig());
   applyLang(lang);
   bindUI();
   connectStream();
