@@ -13,7 +13,7 @@
 
 - **版本号**：`0.14.2-web`（对应上游 `0.14`）
 - **镜像地址**：`wc837/webbenchmark-web:latest`、`wc837/webbenchmark-web:0.14.2`
-- **镜像摘要**：`sha256:621538e335580810cd0fb68a2c716f8edf9d2eda2396215c869abd03f7aaf606`
+- **镜像摘要**：`sha256:ed9be1349ba04d2e3e1424399653b67d36648bd515fd98864b6e6f4021d6c964`
 - **许可证**：MIT（见 `LICENSE`）
 
 ### 本次新增
@@ -111,7 +111,7 @@ A containerized Web console built on the [maintell/webBenchmark](https://github.
 
 - **Version**: `0.14.2-web` (upstream `0.14`)
 - **Image**: `wc837/webbenchmark-web:latest`, `wc837/webbenchmark-web:0.14.2`
-- **Image digest**: `sha256:621538e335580810cd0fb68a2c716f8edf9d2eda2396215c869abd03f7aaf606`
+- **Image digest**: `sha256:ed9be1349ba04d2e3e1424399653b67d36648bd515fd98864b6e6f4021d6c964`
 - **License**: MIT (see `LICENSE`)
 
 ### What's New
