@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="WebBenchmark Lemon Bolt">
+  <defs>
+    <linearGradient id="wb-lemon" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FEF08A"/>
+      <stop offset="0.5" stop-color="#FACC15"/>
+      <stop offset="1" stop-color="#EA580C"/>
+    </linearGradient>
+    <linearGradient id="wb-leaf" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#4ADE80"/>
+      <stop offset="1" stop-color="#15803D"/>
+    </linearGradient>
+    <linearGradient id="wb-bolt" x1="0" y1="0" x2="0.4" y2="1">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="0.55" stop-color="#E0F2FE"/>
+      <stop offset="1" stop-color="#38BDF8"/>
+    </linearGradient>
+  </defs>
+  <g transform="rotate(-25 32 34)">
+    <path d="M5 34 C9 21 19 15 32 15 C45 15 55 21 59 34 C55 47 45 53 32 53 C19 53 9 47 5 34 Z"
+          fill="url(#wb-lemon)" stroke="#B45309" stroke-width="2.2" stroke-linejoin="round"/>
+    <path d="M15 26 C21 20 28 18 35 18" fill="none" stroke="#FEF9C3" stroke-width="2.6"
+          stroke-linecap="round" opacity="0.85"/>
+    <circle cx="44" cy="42" r="1.2" fill="#D97706" opacity="0.45"/>
+    <circle cx="21" cy="43" r="1" fill="#D97706" opacity="0.4"/>
+  </g>
+  <path d="M44 16 C47 8 55 5 59 8 C57 16 51 19 44 16 Z"
+        fill="url(#wb-leaf)" stroke="#15803D" stroke-width="1.5" stroke-linejoin="round"/>
+  <path d="M47 15 L56 9" fill="none" stroke="#166534" stroke-width="1.1" opacity="0.7"/>
+  <path d="M37 12 L21 33 L30 33 L27 51 L44 28 L34 28 L39 12 Z"
+        fill="url(#wb-bolt)" stroke="#0C4A6E" stroke-width="2.2" stroke-linejoin="round"/>
+</svg>

@@ -22,7 +22,8 @@
 | --- | --- |
 | Web 控制台 | 六语言切换（简中 / 英 / 日 / 俄 / 繁中 / 西，偏好保存在浏览器本地）、配置面板、实时仪表盘、45 秒速率曲线、爬坡步进表、运行日志、JSON/CSV 导出 |
 | 明暗主题 | 顶栏一键切换浅色 / 深色模式，卡片、表格、曲线与日志配色同步适配，偏好本地保存 |
-| 条件停止 | 支持运行时长、到达指定时刻（浏览器本地时间）、总下载量（GB）、进程 CPU、进程内存（MB）、进程内存 / 系统内存（%）、系统内存使用率（%）、整机 CPU、失败请求数共 9 类阈值；OR 逻辑任一达标即停止，可选 CPU / 内存持续确认秒数防抖，界面与日志以六语言显示停止原因 |
+| 条件停止 | 支持运行时长、到达指定时刻（浏览器本地时间）、总下载量（GB）、进程 CPU、进程内存（MB）、进程内存 / 系统内存（%）、系统内存使用率（%）、整机 CPU、失败请求数共 9 类阈值；OR 逻辑任一达标即停止，默认不启用任何条件，界面与日志以六语言显示停止原因 |
+| 柠檬闪电图标 | 项目新增柠檬闪电 SVG 标识，用于顶栏与浏览器标签页 |
 | 后端服务 | `web_server.go` 提供 REST + SSE（每 0.5 秒推送快照与日志）、任务启停、自动爬坡并发微调、日志清空与结果导出 |
 | 容器化 | 多阶段 `Dockerfile`（`golang:1.21-alpine` → `alpine:3.20`）、`docker-compose.yml`、`.dockerignore`；非 root 用户运行、内置 CA 证书与时区数据 |
 | 上游兼容 | 完整保留原版 CLI、HTTP/1.1·2·3、自动并发爬坡、自定义请求头与分布式 Master/Agent 能力 |
@@ -120,7 +121,8 @@ A containerized Web console built on the [maintell/webBenchmark](https://github.
 | --- | --- |
 | Web console | Six-language switch (zh / en / ja / ru / zh-TW / es, saved in browser), configuration panel, live dashboard, 45-second throughput chart, ramp-step table, live logs, JSON/CSV export |
 | Light / dark theme | One-click theme toggle; cards, tables, chart and log colors adapt automatically and the choice is saved locally |
-| Stop conditions | 9 automatic stop thresholds: duration, clock time (browser local time), total download (GB), process CPU, process memory (MB), process/system memory (%), system memory usage (%), system CPU and failed request count; OR logic, optional continuous hold seconds for CPU/memory, localized stop reason in UI and logs |
+| Stop conditions | 9 automatic stop thresholds: duration, clock time (browser local time), total download (GB), process CPU, process memory (MB), process/system memory (%), system memory usage (%), system CPU and failed request count; OR logic, none enabled by default, localized stop reason in UI and logs |
+| Lemon-bolt logo | Custom lemon + lightning SVG icon used in the top bar and browser tab |
 | Web backend | `web_server.go` with REST + SSE (0.5s snapshots & log events), start/stop, concurrency fine-tuning during auto ramp, log clearing, result export |
 | Containerization | Multi-stage `Dockerfile` (`golang:1.21-alpine` → `alpine:3.20`), `docker-compose.yml`, `.dockerignore`; non-root user, CA certificates and tzdata included |
 | Upstream parity | Full original CLI, HTTP/1.1·2·3, automatic concurrency ramp, custom headers, and distributed Master/Agent support |

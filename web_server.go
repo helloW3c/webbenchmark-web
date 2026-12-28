@@ -103,7 +103,6 @@ type webState struct {
 	prevCPU     cpuSample
 	havePrevCPU bool
 	self        procStat
-	stopHolds   map[string]time.Time
 	stopReason  *stopHit
 }
 
@@ -114,7 +113,6 @@ func newWebState() *webState {
 		logs:        make([]webLogEntry, 0, 64),
 		history:     make([]float64, 0, 90),
 		self:        selfProcess(),
-		stopHolds:   make(map[string]time.Time),
 	}
 }
 
@@ -300,7 +298,6 @@ func (s *webState) start(cfg guiConfig) error {
 	s.targetIPs = ""
 	s.cancel = cancel
 	s.lastResult = nil
-	s.stopHolds = make(map[string]time.Time)
 	s.stopReason = nil
 	snap := s.snapshotLocked()
 	s.mu.Unlock()
@@ -567,7 +564,7 @@ func runWebServer(listen string) error {
 			var hit *stopHit
 			var cancel context.CancelFunc
 			if state.config.Stop.count() > 0 {
-				hit = evaluateStopConditions(state.config.Stop, snap, state.stopHolds, now)
+				hit = evaluateStopConditions(state.config.Stop, snap, now)
 				if hit != nil {
 					state.stopReason = hit
 					snap.StopReason = hit

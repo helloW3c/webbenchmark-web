@@ -73,10 +73,9 @@ button, input, select, textarea { font: inherit; color: inherit; }
 }
 .brand { display: flex; align-items: center; gap: 12px; }
 .logo {
-  width: 40px; height: 40px; border-radius: 10px;
-  display: grid; place-items: center;
-  background: linear-gradient(135deg, #2563eb, #06b6d4);
-  font-weight: 800; letter-spacing: 0.5px; color: #fff;
+  width: 42px; height: 42px; flex-shrink: 0;
+  display: block; object-fit: contain;
+  filter: drop-shadow(0 2px 4px rgba(234, 88, 12, .22));
 }
 .topbar h1 { margin: 0; font-size: 18px; font-weight: 700; }
 .subtitle { color: var(--muted); font-size: 12px; }

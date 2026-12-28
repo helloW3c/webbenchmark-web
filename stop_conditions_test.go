@@ -24,6 +24,7 @@ func TestEvaluateStopConditions(t *testing.T) {
 		snap webSnapshot
 		key  string
 	}{
+		{"none enabled by default", stopConditions{}, base, ""},
 		{"duration not reached", stopConditions{MaxDurationSec: 60}, base, ""},
 		{"duration reached", stopConditions{MaxDurationSec: 10}, base, "duration"},
 		{"clock not reached", stopConditions{StopAtEpochMs: now.UnixMilli() + 1000}, base, ""},
@@ -41,7 +42,7 @@ func TestEvaluateStopConditions(t *testing.T) {
 
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
-			hit := evaluateStopConditions(tc.cond, tc.snap, map[string]time.Time{}, now)
+			hit := evaluateStopConditions(tc.cond, tc.snap, now)
 			if tc.key == "" {
 				if hit != nil {
 					t.Fatalf("expected no hit, got %+v", hit)
@@ -55,40 +56,14 @@ func TestEvaluateStopConditions(t *testing.T) {
 	}
 }
 
-func TestEvaluateStopConditionsHold(t *testing.T) {
-	now := time.Unix(1_700_000_000, 0)
-	cond := stopConditions{MaxProcCPUPct: 80, HoldSec: 2}
-	holds := map[string]time.Time{}
-	over := webSnapshot{ProcCPU: 95}
-	under := webSnapshot{ProcCPU: 30}
-
-	if hit := evaluateStopConditions(cond, over, holds, now); hit != nil {
-		t.Fatalf("first tick should not trigger, got %+v", hit)
-	}
-	if hit := evaluateStopConditions(cond, over, holds, now.Add(1*time.Second)); hit != nil {
-		t.Fatalf("1s should not trigger, got %+v", hit)
-	}
-	if hit := evaluateStopConditions(cond, under, holds, now.Add(1500*time.Millisecond)); hit != nil {
-		t.Fatalf("drop below threshold should clear hold, got %+v", hit)
-	}
-	if hit := evaluateStopConditions(cond, over, holds, now.Add(2*time.Second)); hit != nil {
-		t.Fatalf("hold restarted, should not trigger, got %+v", hit)
-	}
-	hit := evaluateStopConditions(cond, over, holds, now.Add(4*time.Second))
-	if hit == nil || hit.Key != "procCPU" {
-		t.Fatalf("expected procCPU hit after 2 continuous seconds, got %+v", hit)
-	}
-}
-
 func TestStopConditionsValidate(t *testing.T) {
 	now := time.Unix(1_700_000_000, 0)
-	if err := (stopConditions{MaxFailed: 10, MaxDurationSec: 60, HoldSec: 3}).validate(now); err != nil {
+	if err := (stopConditions{MaxFailed: 10, MaxDurationSec: 60}).validate(now); err != nil {
 		t.Fatalf("valid config rejected: %v", err)
 	}
 	bad := []stopConditions{
 		{MaxDurationSec: -1},
 		{MaxSysMemPct: 101},
-		{HoldSec: 61},
 		{StopAtEpochMs: now.UnixMilli() - 60_000},
 	}
 	for _, c := range bad {

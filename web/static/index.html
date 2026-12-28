@@ -4,12 +4,13 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>WebBenchmark · 网页服务器性能测试</title>
+  <link rel="icon" href="/lemon-bolt.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/style.css">
 </head>
 <body>
 <header class="topbar">
   <div class="brand">
-    <div class="logo">WB</div>
+    <img class="logo" src="/lemon-bolt.svg" alt="WebBenchmark" data-i18n-title="appTitle" title="网页服务器性能测试">
     <div>
       <h1 data-i18n="appTitle">网页服务器性能测试</h1>
       <div class="subtitle" data-i18n="appSubtitle">基于 maintell/webBenchmark 核心引擎 · Docker Web 控制台</div>
@@ -205,11 +206,7 @@
               <div class="stop-input"><input id="sFailedVal" type="number" min="1" max="100000000" value="100" data-stop-val="sFailed" disabled><span data-i18n="stopTimes">次</span></div>
             </div>
           </div>
-          <div class="field">
-            <label for="sHold" data-i18n="stopHold" data-i18n-title="stopHoldTip" title="0 表示首次超阈值即停止；大于 0 需连续超标该秒数才触发">CPU / 内存持续确认 (秒)</label>
-            <input id="sHold" type="number" min="0" max="60" step="0.5" value="0">
-          </div>
-          <div class="stop-note" data-i18n="stopNote">多个条件同时启用时，任一达标即停止并结束测试；不勾选则不启用。</div>
+          <div class="stop-note" data-i18n="stopNote">多个条件同时启用时，任一达标即停止并结束测试；默认不启用任何条件。</div>
         </div>
       </details>
 

@@ -50,7 +50,8 @@
 | **浅色 / 深色主题切换** | 顶栏一键切换明暗主题，卡片、表格、曲线与日志配色同步适配；主题偏好本地保存 |
 | **实时运行监控** | 当前 / 平均 / 峰值速率、总下载量、完成请求、失败数（超时与拒绝分桶）、运行时长、并发与爬坡阶段、45 秒速率曲线 |
 | **系统与进程指标** | 进程 CPU、整机繁忙 CPU、软中断 softirq、内存占用、系统负载 |
-| **条件停止** | 按时长、指定时刻、总下载量、进程 CPU、进程内存、进程/系统内存比、系统内存、整机 CPU、失败请求数自动结束压测 |
+| **条件停止** | 按时长、指定时刻、总下载量、进程 CPU、进程内存、进程/系统内存比、系统内存、整机 CPU、失败请求数自动结束压测；默认均不启用 |
+| **柠檬闪电图标** | 顶栏与浏览器标签页使用柠檬闪电 SVG 标识，明暗主题下均清晰 |
 | **自动并发爬坡** | 不填线程数时自动从低并发逐级提升，寻找吞吐最高且稳定的并发；自动模式下支持 ± 微调，也可手动指定固定线程数 |
 | **完整压测参数** | HTTP/1.1、HTTP/2、HTTP/3(QUIC)、自定义请求头（支持 `Random<N>` 随机值）、POST 与随机载荷、Referer、自定义 IP、订阅地址、随机 X-Forwarded-For、代理头伪造、连接复用、空闲超时、IPv6、接收缓冲、raw 套接字节流模式、协议探测 |
 | **任务控制与导出** | 随时开始 / 停止，自动模式支持并发微调，日志清空，测试结果导出为 JSON / CSV |
@@ -186,11 +187,11 @@ docker run -d --name webbenchmark-web -p 8080:8080 wc837/webbenchmark-web:0.14.2
 | 整机 CPU | `MaxSysCPUPct` | 整机繁忙 CPU 百分比（%） |
 | 失败请求数 | `MaxFailed` | 累计失败请求数 |
 
-CPU / 内存类条件支持「持续确认（秒）」`HoldSec`：`0` 为首次超阈值即停止；大于 `0` 时需连续超标该秒数才触发，避免瞬时抖动误停。
+所有条件默认均不勾选，任一达标立即触发。
 
 ```bash
 curl -X POST http://localhost:8080/api/start -H 'Content-Type: application/json' \
-  -d '{"Target":"http://host.docker.internal:8000/","Concurrency":4,"Stop":{"MaxDurationSec":300,"MaxDownloadGB":2,"MaxFailed":100,"HoldSec":3}}'
+  -d '{"Target":"http://host.docker.internal:8000/","Concurrency":4,"Stop":{"MaxDurationSec":300,"MaxDownloadGB":2,"MaxFailed":100}}'
 ```
 
 ## 配置项说明
@@ -272,7 +273,8 @@ curl -s http://localhost:8080/api/status | jq '{running, stopReason, bytes, fail
 | **Light / dark theme** | One-click theme toggle in the top bar; cards, tables, chart and log colors adapt automatically and the choice is saved locally |
 | **Live telemetry** | Current / average / peak throughput, total downloaded bytes, completed requests, failures (timeouts and rejections), elapsed time, concurrency and ramp phase, target IPs, and a 45-second throughput chart |
 | **System & process metrics** | Process CPU, total busy CPU, softirq, memory usage and system load |
-| **Stop conditions** | Auto-stop by duration, clock time, total download, process CPU/memory, process-to-system memory ratio, system memory, system CPU or failed request count |
+| **Stop conditions** | Auto-stop by duration, clock time, total download, process CPU/memory, process-to-system memory ratio, system memory, system CPU or failed request count; none enabled by default |
+| **Lemon-bolt logo** | Custom lemon + lightning SVG icon in the top bar and browser tab, tuned for both themes |
 | **Automatic concurrency ramp** | Leave concurrency at 0 to automatically find the highest stable throughput; fine-tune concurrency up/down during auto mode, or set a fixed thread count |
 | **Complete benchmark options** | HTTP/1.1, HTTP/2, HTTP/3 (QUIC), custom headers with `Random<N>` values, POST and random payloads, Referer, custom target IPs, subscription URL, randomized X-Forwarded-For, proxy header spoofing, connection reuse, idle timeout, IPv6, receive buffer, raw socket mode, protocol probe |
 | **Control & export** | Start / stop at any time, live concurrency adjustment, clear logs, export results to JSON / CSV |
@@ -408,11 +410,11 @@ Enable any combination of automatic stop thresholds in the **Stop Conditions** s
 | System CPU | `MaxSysCPUPct` | Whole-machine busy CPU % |
 | Failed requests | `MaxFailed` | Cumulative failed request count |
 
-CPU / memory conditions support **HoldSec** (continuous confirmation in seconds): `0` stops on the first breach; `>0` requires the threshold to be exceeded continuously for that many seconds to avoid false triggers.
+No condition is enabled by default; any reached threshold triggers immediately.
 
 ```bash
 curl -X POST http://localhost:8080/api/start -H 'Content-Type: application/json' \
-  -d '{"Target":"http://host.docker.internal:8000/","Concurrency":4,"Stop":{"MaxDurationSec":300,"MaxDownloadGB":2,"MaxFailed":100,"HoldSec":3}}'
+  -d '{"Target":"http://host.docker.internal:8000/","Concurrency":4,"Stop":{"MaxDurationSec":300,"MaxDownloadGB":2,"MaxFailed":100}}'
 ```
 
 ## Configuration Reference

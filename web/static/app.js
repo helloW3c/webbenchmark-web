@@ -123,9 +123,7 @@ const I18N = {
     stopSysMemPct: '系统内存使用率达到',
     stopSysCPU: '整机 CPU 达到',
     stopFailed: '失败请求达到',
-    stopHold: 'CPU / 内存持续确认 (秒)',
-    stopHoldTip: '0 表示首次超阈值即停止；大于 0 需连续超标该秒数才触发',
-    stopNote: '多个条件同时启用时，任一达标即停止并结束测试；不勾选则不启用。',
+    stopNote: '多个条件同时启用时，任一达标即停止并结束测试；默认不启用任何条件。',
     stopLocalTime: '本地时间',
     stopClockTip: '若当前已过该时刻，自动按次日计算',
     stopSec: '秒', stopGB: 'GB', stopMB: 'MB', stopPct: '%', stopTimes: '次',
@@ -267,9 +265,7 @@ const I18N = {
     stopSysMemPct: 'System memory usage reaches',
     stopSysCPU: 'System CPU reaches',
     stopFailed: 'Failed requests reach',
-    stopHold: 'CPU / memory hold time (s)',
-    stopHoldTip: '0 stops on first breach; >0 requires the threshold to hold continuously for that many seconds',
-    stopNote: 'When multiple conditions are enabled, any one match stops the test. Unchecked conditions are ignored.',
+    stopNote: 'When multiple conditions are enabled, any one match stops the test. None are enabled by default.',
     stopLocalTime: 'local time',
     stopClockTip: 'If the time has already passed today, tomorrow is used automatically',
     stopSec: 's', stopGB: 'GB', stopMB: 'MB', stopPct: '%', stopTimes: 'reqs',
@@ -411,9 +407,7 @@ const I18N = {
     stopSysMemPct: 'システムメモリ使用率が到達',
     stopSysCPU: 'システム全体 CPU が到達',
     stopFailed: '失敗リクエスト数が到達',
-    stopHold: 'CPU / メモリ継続確認 (秒)',
-    stopHoldTip: '0 は閾値超過で即停止、正数はその秒数連続して超過した場合に停止',
-    stopNote: '複数条件を有効にした場合、いずれか一つでも達成すると停止します。チェックなしの条件は無効です。',
+    stopNote: '複数条件を有効にした場合、いずれか一つでも達成すると停止します。初期状態ではすべて無効です。',
     stopLocalTime: 'ローカル時刻',
     stopClockTip: '本日すでに過ぎた時刻の場合は自動的に翌日として扱います',
     stopSec: '秒', stopGB: 'GB', stopMB: 'MB', stopPct: '%', stopTimes: '件',
@@ -555,9 +549,7 @@ const I18N = {
     stopSysMemPct: 'Использование ОЗУ достигнет',
     stopSysCPU: 'CPU всей системы достигнет',
     stopFailed: 'Ошибочных запросов достигнет',
-    stopHold: 'Удержание порога CPU / памяти (с)',
-    stopHoldTip: '0 — остановка при первом превышении; >0 — требуется непрерывное превышение указанное число секунд',
-    stopNote: 'При включении нескольких условий остановка происходит при выполнении любого из них. Неотмеченные условия игнорируются.',
+    stopNote: 'При включении нескольких условий остановка происходит при выполнении любого из них. По умолчанию все условия отключены.',
     stopLocalTime: 'местное время',
     stopClockTip: 'Если время уже прошло сегодня, автоматически используется завтрашний день',
     stopSec: 'с', stopGB: 'ГБ', stopMB: 'МБ', stopPct: '%', stopTimes: 'запр.',
@@ -699,9 +691,7 @@ const I18N = {
     stopSysMemPct: '系統記憶體使用率達到',
     stopSysCPU: '整機 CPU 達到',
     stopFailed: '失敗請求達到',
-    stopHold: 'CPU / 記憶體持續確認 (秒)',
-    stopHoldTip: '0 表示首次超閾值即停止；大於 0 需連續超標該秒數才觸發',
-    stopNote: '多個條件同時啟用時，任一達標即停止並結束測試；未勾選則不啟用。',
+    stopNote: '多個條件同時啟用時，任一達標即停止並結束測試；預設不啟用任何條件。',
     stopLocalTime: '本地時間',
     stopClockTip: '若目前已過該時刻，自動以次日計算',
     stopSec: '秒', stopGB: 'GB', stopMB: 'MB', stopPct: '%', stopTimes: '次',
@@ -843,9 +833,7 @@ const I18N = {
     stopSysMemPct: 'Uso de memoria del sistema alcanza',
     stopSysCPU: 'CPU del sistema alcanza',
     stopFailed: 'Solicitudes fallidas alcanzan',
-    stopHold: 'Mantenimiento de umbral CPU / memoria (s)',
-    stopHoldTip: '0 detiene al primer rebasamiento; >0 exige mantener el umbral durante esos segundos',
-    stopNote: 'Si se activan varias condiciones, cualquiera que se cumpla detiene la prueba. Las desmarcadas se ignoran.',
+    stopNote: 'Si se activan varias condiciones, cualquiera que se cumpla detiene la prueba. Ninguna está activada por defecto.',
     stopLocalTime: 'hora local',
     stopClockTip: 'Si la hora ya pasó hoy, se aplica automáticamente al día siguiente',
     stopSec: 's', stopGB: 'GB', stopMB: 'MB', stopPct: '%', stopTimes: 'solic.',
@@ -946,7 +934,7 @@ function defaultStop() {
   return {
     MaxDurationSec: 0, StopAtEpochMs: 0, StopAtClock: '',
     MaxDownloadGB: 0, MaxProcCPUPct: 0, MaxProcMemMB: 0, MaxProcMemPct: 0,
-    MaxSysMemPct: 0, MaxSysCPUPct: 0, MaxFailed: 0, HoldSec: 0,
+    MaxSysMemPct: 0, MaxSysCPUPct: 0, MaxFailed: 0,
   };
 }
 
@@ -964,7 +952,6 @@ const STOP_ROWS = [
 
 function collectStop() {
   const s = defaultStop();
-  s.HoldSec = Math.min(60, Math.max(0, parseFloat($('sHold').value) || 0));
   for (const [chk, inp, field, kind] of STOP_ROWS) {
     if (!$(chk).checked) continue;
     if (kind === 'clock') {
@@ -1003,7 +990,6 @@ function fillStop(s) {
     }
     $(chk).checked = enabled;
   }
-  $('sHold').value = c.HoldSec || 0;
   syncStopControls();
 }
 
@@ -1017,7 +1003,6 @@ function syncStopControls() {
     const row = $(chk).closest('.stop-row');
     if (row) row.classList.toggle('active', on);
   }
-  $('sHold').disabled = running;
   $('stopSummary').textContent = count > 0 ? t('stopEnabledHint').replace('{n}', count) : t('stopNone');
 }
 
