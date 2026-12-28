@@ -1,7 +1,7 @@
 # WebBenchmark Web Console / WebBenchmark 网页压测控制台
 
 [![Docker Hub](https://img.shields.io/badge/Docker%20Hub-wc837%2Fwebbenchmark--web-blue?logo=docker)](https://hub.docker.com/r/wc837/webbenchmark-web)
-[![Version](https://img.shields.io/badge/version-0.14.3-brightgreen)](https://hub.docker.com/r/wc837/webbenchmark-web/tags)
+[![Version](https://img.shields.io/badge/version-0.14.4-brightgreen)](https://hub.docker.com/r/wc837/webbenchmark-web/tags)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![中文 / English](https://img.shields.io/badge/docs-%E4%B8%AD%E6%96%87%20%2F%20English-orange)](README.md)
 
@@ -94,7 +94,7 @@ services:
 docker compose up -d
 ```
 
-> 建议固定版本标签以保证可复现：`wc837/webbenchmark-web:0.14.3`。
+> 建议固定版本标签以保证可复现：`wc837/webbenchmark-web:0.14.4`。
 
 ## Docker Hub 镜像使用说明
 
@@ -103,17 +103,17 @@ docker compose up -d
 | 项目 | 值 |
 | --- | --- |
 | 镜像名 | `wc837/webbenchmark-web` |
-| 可用标签 | `latest`（跟随最新发布）、`0.14.3`（固定版本，推荐生产使用） |
-| 版本摘要 | `sha256:eb4dcc4dd444fcd2ed169eabb51f9d32657f324d7283d8698dd276a7baf99ecf` |
+| 可用标签 | `latest`（跟随最新发布）、`0.14.4`（固定版本，推荐生产使用） |
+| 版本摘要 | `sha256:30f16b91720884f3e0eb352fc476ba59102bb7d2d5d1920dd6553953ae0f7b7e` |
 | 平台架构 | `linux/amd64` |
 
 ### 拉取与启动
 
 ```bash
-docker pull wc837/webbenchmark-web:0.14.3
+docker pull wc837/webbenchmark-web:0.14.4
 docker run -d --name webbenchmark-web \
   -p 8080:8080 -e TZ=Asia/Shanghai --restart unless-stopped \
-  wc837/webbenchmark-web:0.14.3
+  wc837/webbenchmark-web:0.14.4
 curl http://localhost:8080/api/health
 ```
 
@@ -125,12 +125,12 @@ curl http://localhost:8080/api/health
 
 ### 离线环境部署
 
-无法访问 Docker Hub 时，可从 GitHub Release 下载 `webbenchmark-web-0.14.3-image.tar` 并导入：
+无法访问 Docker Hub 时，可从 GitHub Release 下载 `webbenchmark-web-0.14.4-image.tar` 并导入：
 
 ```bash
-docker load -i webbenchmark-web-0.14.3-image.tar
+docker load -i webbenchmark-web-0.14.4-image.tar
 docker images wc837/webbenchmark-web
-docker run -d --name webbenchmark-web -p 8080:8080 wc837/webbenchmark-web:0.14.3
+docker run -d --name webbenchmark-web -p 8080:8080 wc837/webbenchmark-web:0.14.4
 ```
 
 ### 常见问题
@@ -151,7 +151,7 @@ docker run -d --name webbenchmark-web -p 8080:8080 wc837/webbenchmark-web:0.14.3
 
 ## 界面与功能说明
 
-顶部标签栏管理多个并行任务：点击 `+` 以当前配置新建任务，点击标签切换配置与仪表盘，点击 `×` 自动停止并关闭该任务；顶栏徽章显示当前运行任务总数。页面下方分为左右两栏：
+顶部标签栏管理多个并行任务：点击 `+` 以当前配置新建任务，点击标签切换配置与仪表盘，点击 `×` 自动停止并关闭该任务；顶栏徽章显示当前运行任务总数。每个任务由父进程分配独立端口并运行在独立子进程中，配置、指标、曲线、日志与导出互不干扰；切换标签不会中断实时数据，刷新页面后标签列表与配置自动恢复。页面下方分为左右两栏：
 
 - **左侧：配置面板**：目标地址、并发模式、协议、请求头/POST、高级与爬坡参数、条件停止；开始/停止/恢复默认，配置保存在浏览器本地。
 - **右侧：实时仪表盘**：连接与运行状态、六语言与主题切换、速率指标卡、45 秒曲线、系统资源、爬坡明细、日志与 JSON/CSV 导出。
@@ -307,7 +307,7 @@ Then run:
 docker compose up -d
 ```
 
-> Pin the version tag for reproducible deployments: `wc837/webbenchmark-web:0.14.3`.
+> Pin the version tag for reproducible deployments: `wc837/webbenchmark-web:0.14.4`.
 
 ## Docker Hub Image Guide
 
@@ -316,17 +316,17 @@ The official image is published on Docker Hub: **[https://hub.docker.com/r/wc837
 | Item | Value |
 | --- | --- |
 | Image | `wc837/webbenchmark-web` |
-| Tags | `latest` (tracks the newest release), `0.14.3` (pinned version, recommended for production) |
-| Digest | `sha256:eb4dcc4dd444fcd2ed169eabb51f9d32657f324d7283d8698dd276a7baf99ecf` |
+| Tags | `latest` (tracks the newest release), `0.14.4` (pinned version, recommended for production) |
+| Digest | `sha256:30f16b91720884f3e0eb352fc476ba59102bb7d2d5d1920dd6553953ae0f7b7e` |
 | Platform | `linux/amd64` |
 
 ### Pull & Run
 
 ```bash
-docker pull wc837/webbenchmark-web:0.14.3
+docker pull wc837/webbenchmark-web:0.14.4
 docker run -d --name webbenchmark-web \
   -p 8080:8080 -e TZ=Asia/Shanghai --restart unless-stopped \
-  wc837/webbenchmark-web:0.14.3
+  wc837/webbenchmark-web:0.14.4
 curl http://localhost:8080/api/health
 ```
 
@@ -338,12 +338,12 @@ Open **http://localhost:8080** in your browser; switch between 简体中文 / En
 
 ### Offline Deployment
 
-When Docker Hub is unreachable, download `webbenchmark-web-0.14.3-image.tar` from the GitHub Release and load it:
+When Docker Hub is unreachable, download `webbenchmark-web-0.14.4-image.tar` from the GitHub Release and load it:
 
 ```bash
-docker load -i webbenchmark-web-0.14.3-image.tar
+docker load -i webbenchmark-web-0.14.4-image.tar
 docker images wc837/webbenchmark-web
-docker run -d --name webbenchmark-web -p 8080:8080 wc837/webbenchmark-web:0.14.3
+docker run -d --name webbenchmark-web -p 8080:8080 wc837/webbenchmark-web:0.14.4
 ```
 
 ### Troubleshooting
@@ -364,7 +364,7 @@ A container has its own network namespace: `127.0.0.1` inside the container refe
 
 ## Using the Web UI
 
-The tab bar manages parallel tasks: click `+` to create a task with the current config, select a tab to switch its config and dashboard, and click `×` to stop and close that task. The top badge shows the total running count. Below it are two columns:
+The tab bar manages parallel tasks: click `+` to create a task with the current config, select a tab to switch its config and dashboard, and click `×` to stop and close that task. The top badge shows the total running count. Each task gets its own loopback port and runs in an isolated child process, with independent config, metrics, chart, logs and export; switching tabs never interrupts live data, and reloading restores the tab list and configs. Below it are two columns:
 
 - **Left: Configuration**: target, mode, protocol, headers/POST, advanced & ramp parameters, stop conditions; start/stop/reset, auto-saved in browser local storage.
 - **Right: Live Dashboard**: connection & run status, language & theme switch, rate cards, 45s chart, system metrics, ramp table, logs and JSON/CSV export.
