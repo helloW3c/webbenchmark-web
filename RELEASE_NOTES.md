@@ -1,4 +1,4 @@
-# Release 0.14.2-web / 发布说明
+# Release 0.14.3-web / 发布说明
 
 > 本文件可直接用作 GitHub Release 正文；中文在前，English 在后。
 > This file is ready to paste as the GitHub Release body — Chinese first, English follows.
@@ -9,11 +9,11 @@
 
 ### 发布概览
 
-基于 [maintell/webBenchmark](https://github.com/maintell/webBenchmark) v0.14 核心压测引擎的容器化 Web 控制台，支持**六语言（简体中文 / English / 日本語 / Русский / 繁體中文 / Español）与明暗主题**。本版本 `0.14.2` 新增**条件停止**：可按时长、指定时刻、总下载量、进程/整机 CPU、进程/系统内存与失败请求数自动结束压测。解压源码包后可直接 `docker compose up -d` 启动，也可直接拉取 Docker Hub 镜像运行。
+基于 [maintell/webBenchmark](https://github.com/maintell/webBenchmark) v0.14 核心压测引擎的容器化 Web 控制台，支持**六语言（简体中文 / English / 日本語 / Русский / 繁體中文 / Español）与明暗主题**。本版本 `0.14.3` 优化了**条件停止**（移除持续确认选项、默认不启用任何条件），并新增**柠檬闪电图标**。条件停止可按时长、指定时刻、总下载量、进程/整机 CPU、进程/系统内存与失败请求数自动结束压测。解压源码包后可直接 `docker compose up -d` 启动，也可直接拉取 Docker Hub 镜像运行。
 
-- **版本号**：`0.14.2-web`（对应上游 `0.14`）
-- **镜像地址**：`wc837/webbenchmark-web:latest`、`wc837/webbenchmark-web:0.14.2`
-- **镜像摘要**：`sha256:ed9be1349ba04d2e3e1424399653b67d36648bd515fd98864b6e6f4021d6c964`
+- **版本号**：`0.14.3-web`（对应上游 `0.14`）
+- **镜像地址**：`wc837/webbenchmark-web:latest`、`wc837/webbenchmark-web:0.14.3`
+- **镜像摘要**：`sha256:eb4dcc4dd444fcd2ed169eabb51f9d32657f324d7283d8698dd276a7baf99ecf`
 - **许可证**：MIT（见 `LICENSE`）
 
 ### 本次新增
@@ -34,7 +34,7 @@
 **方式一：直接拉取 Docker Hub 镜像**
 
 ```bash
-docker run -d --name webbenchmark-web -p 8080:8080 wc837/webbenchmark-web:0.14.2
+docker run -d --name webbenchmark-web -p 8080:8080 wc837/webbenchmark-web:0.14.3
 ```
 
 浏览器打开 `http://localhost:8080`。
@@ -42,16 +42,16 @@ docker run -d --name webbenchmark-web -p 8080:8080 wc837/webbenchmark-web:0.14.2
 **方式二：解压源码包后用 compose 构建**
 
 ```bash
-tar -xzf webbenchmark-docker-0.14.2.tar.gz
-cd webbenchmark-docker-0.14.2
+tar -xzf webbenchmark-docker-0.14.3.tar.gz
+cd webbenchmark-docker-0.14.3
 docker compose up -d --build
 ```
 
 **方式三：离线加载镜像包**
 
 ```bash
-docker load -i webbenchmark-web-0.14.2-image.tar
-docker run -d --name webbenchmark-web -p 8080:8080 wc837/webbenchmark-web:0.14.2
+docker load -i webbenchmark-web-0.14.3-image.tar
+docker run -d --name webbenchmark-web -p 8080:8080 wc837/webbenchmark-web:0.14.3
 ```
 
 > 压测宿主机上的服务时，目标地址填 `http://host.docker.internal:<端口>/`，或在 `docker run` 中使用 `--network=host`。
@@ -60,9 +60,9 @@ docker run -d --name webbenchmark-web -p 8080:8080 wc837/webbenchmark-web:0.14.2
 
 | 文件 | 说明 |
 | --- | --- |
-| `webbenchmark-docker-0.14.2.tar.gz` | 完整源码 + 前端 + Docker 配置 + 双语文档（Linux/macOS） |
-| `webbenchmark-docker-0.14.2.zip` | 同上（Windows 友好） |
-| `webbenchmark-web-0.14.2-image.tar` | `docker save` 导出的离线镜像，可 `docker load` 直接运行 |
+| `webbenchmark-docker-0.14.3.tar.gz` | 完整源码 + 前端 + Docker 配置 + 双语文档（Linux/macOS） |
+| `webbenchmark-docker-0.14.3.zip` | 同上（Windows 友好） |
+| `webbenchmark-web-0.14.3-image.tar` | `docker save` 导出的离线镜像，可 `docker load` 直接运行 |
 | `SHA256SUMS.txt` | 上述文件与文档的 SHA256 校验和 |
 
 校验：
@@ -83,22 +83,22 @@ sha256sum -c SHA256SUMS.txt
    ```bash
    git init
    git add .
-   git commit -m "Release 0.14.2-web: six-language web console with light/dark theme"
+   git commit -m "Release 0.14.3-web: six-language web console with light/dark theme"
    git branch -M main
    git remote add origin https://github.com/<你的用户名>/<仓库名>.git
    git push -u origin main
    ```
-2. 进入仓库 **Releases → Draft a new release**，Tag 填 `v0.14.2-web`，标题填 `0.14.2-web — 六语言 Web 压测控制台 · 明暗主题 · 条件停止 / Six-language Web Console with Themes & Stop Conditions`，正文粘贴本 `RELEASE_NOTES.md`。
-3. 上传 `webbenchmark-docker-0.14.2.tar.gz`、`webbenchmark-docker-0.14.2.zip`、`SHA256SUMS.txt`（可选附离线镜像 tar）并发布。
+2. 进入仓库 **Releases → Draft a new release**，Tag 填 `v0.14.3-web`，标题填 `0.14.3-web — 六语言 Web 压测控制台 · 明暗主题 · 条件停止 / Six-language Web Console with Themes & Stop Conditions`，正文粘贴本 `RELEASE_NOTES.md`。
+3. 上传 `webbenchmark-docker-0.14.3.tar.gz`、`webbenchmark-docker-0.14.3.zip`、`SHA256SUMS.txt`（可选附离线镜像 tar）并发布。
 
 命令行方式（已安装并登录 [gh](https://cli.github.com/) 时）：
 
 ```bash
-gh release create v0.14.2-web \
-  --title "0.14.2-web — 六语言 Web 压测控制台 · 明暗主题 · 条件停止 / Six-language Web Console with Themes & Stop Conditions" \
+gh release create v0.14.3-web \
+  --title "0.14.3-web — 六语言 Web 压测控制台 · 明暗主题 · 条件停止 / Six-language Web Console with Themes & Stop Conditions" \
   --notes-file RELEASE_NOTES.md \
-  webbenchmark-docker-0.14.2.tar.gz \
-  webbenchmark-docker-0.14.2.zip \
+  webbenchmark-docker-0.14.3.tar.gz \
+  webbenchmark-docker-0.14.3.zip \
   SHA256SUMS.txt
 ```
 
@@ -108,11 +108,11 @@ gh release create v0.14.2-web \
 
 ### Overview
 
-A containerized Web console built on the [maintell/webBenchmark](https://github.com/maintell/webBenchmark) v0.14 core engine, with **six languages (简体中文 / English / 日本語 / Русский / 繁體中文 / Español) and light / dark themes**. Version `0.14.2` adds **Stop Conditions**: automatically end a benchmark by duration, clock time, total download, process/system CPU, process/system memory or failed request count. Extract the source archive and run `docker compose up -d`, or pull the ready-made image from Docker Hub.
+A containerized Web console built on the [maintell/webBenchmark](https://github.com/maintell/webBenchmark) v0.14 core engine, with **six languages (简体中文 / English / 日本語 / Русский / 繁體中文 / Español) and light / dark themes**. Version `0.14.3` refines **Stop Conditions** (removes the hold-time option, all conditions off by default) and adds a **lemon-bolt logo**. Stop Conditions can automatically end a benchmark by duration, clock time, total download, process/system CPU, process/system memory or failed request count. Extract the source archive and run `docker compose up -d`, or pull the ready-made image from Docker Hub.
 
-- **Version**: `0.14.2-web` (upstream `0.14`)
-- **Image**: `wc837/webbenchmark-web:latest`, `wc837/webbenchmark-web:0.14.2`
-- **Image digest**: `sha256:ed9be1349ba04d2e3e1424399653b67d36648bd515fd98864b6e6f4021d6c964`
+- **Version**: `0.14.3-web` (upstream `0.14`)
+- **Image**: `wc837/webbenchmark-web:latest`, `wc837/webbenchmark-web:0.14.3`
+- **Image digest**: `sha256:eb4dcc4dd444fcd2ed169eabb51f9d32657f324d7283d8698dd276a7baf99ecf`
 - **License**: MIT (see `LICENSE`)
 
 ### What's New
@@ -133,7 +133,7 @@ A containerized Web console built on the [maintell/webBenchmark](https://github.
 **Option 1: Pull from Docker Hub**
 
 ```bash
-docker run -d --name webbenchmark-web -p 8080:8080 wc837/webbenchmark-web:0.14.2
+docker run -d --name webbenchmark-web -p 8080:8080 wc837/webbenchmark-web:0.14.3
 ```
 
 Open `http://localhost:8080` in your browser.
@@ -141,16 +141,16 @@ Open `http://localhost:8080` in your browser.
 **Option 2: Extract source archive and build with compose**
 
 ```bash
-tar -xzf webbenchmark-docker-0.14.2.tar.gz
-cd webbenchmark-docker-0.14.2
+tar -xzf webbenchmark-docker-0.14.3.tar.gz
+cd webbenchmark-docker-0.14.3
 docker compose up -d --build
 ```
 
 **Option 3: Load the offline image**
 
 ```bash
-docker load -i webbenchmark-web-0.14.2-image.tar
-docker run -d --name webbenchmark-web -p 8080:8080 wc837/webbenchmark-web:0.14.2
+docker load -i webbenchmark-web-0.14.3-image.tar
+docker run -d --name webbenchmark-web -p 8080:8080 wc837/webbenchmark-web:0.14.3
 ```
 
 > To benchmark a service on the host machine, use `http://host.docker.internal:<port>/` as the target, or run the container with `--network=host`.
@@ -159,9 +159,9 @@ docker run -d --name webbenchmark-web -p 8080:8080 wc837/webbenchmark-web:0.14.2
 
 | File | Description |
 | --- | --- |
-| `webbenchmark-docker-0.14.2.tar.gz` | Full source, web UI, Docker files and bilingual docs (Linux/macOS) |
-| `webbenchmark-docker-0.14.2.zip` | Same contents (Windows-friendly) |
-| `webbenchmark-web-0.14.2-image.tar` | Offline image exported with `docker save` |
+| `webbenchmark-docker-0.14.3.tar.gz` | Full source, web UI, Docker files and bilingual docs (Linux/macOS) |
+| `webbenchmark-docker-0.14.3.zip` | Same contents (Windows-friendly) |
+| `webbenchmark-web-0.14.3-image.tar` | Offline image exported with `docker save` |
 | `SHA256SUMS.txt` | SHA256 checksums for all assets and docs |
 
 Verify with:
@@ -182,21 +182,21 @@ sha256sum -c SHA256SUMS.txt
    ```bash
    git init
    git add .
-   git commit -m "Release 0.14.2-web: six-language web console with light/dark theme"
+   git commit -m "Release 0.14.3-web: six-language web console with light/dark theme"
    git branch -M main
    git remote add origin https://github.com/<your-username>/<repo>.git
    git push -u origin main
    ```
-2. Go to **Releases → Draft a new release**, set tag `v0.14.2-web`, title `0.14.2-web — Six-language Web Benchmark Console with Themes & Stop Conditions`, and paste this `RELEASE_NOTES.md` as the body.
-3. Attach `webbenchmark-docker-0.14.2.tar.gz`, `webbenchmark-docker-0.14.2.zip`, and `SHA256SUMS.txt` (optionally the offline image tar), then publish.
+2. Go to **Releases → Draft a new release**, set tag `v0.14.3-web`, title `0.14.3-web — Six-language Web Benchmark Console with Themes & Stop Conditions`, and paste this `RELEASE_NOTES.md` as the body.
+3. Attach `webbenchmark-docker-0.14.3.tar.gz`, `webbenchmark-docker-0.14.3.zip`, and `SHA256SUMS.txt` (optionally the offline image tar), then publish.
 
 Or via [gh](https://cli.github.com/) CLI:
 
 ```bash
-gh release create v0.14.2-web \
-  --title "0.14.2-web — Six-language Web Benchmark Console with Themes & Stop Conditions" \
+gh release create v0.14.3-web \
+  --title "0.14.3-web — Six-language Web Benchmark Console with Themes & Stop Conditions" \
   --notes-file RELEASE_NOTES.md \
-  webbenchmark-docker-0.14.2.tar.gz \
-  webbenchmark-docker-0.14.2.zip \
+  webbenchmark-docker-0.14.3.tar.gz \
+  webbenchmark-docker-0.14.3.zip \
   SHA256SUMS.txt
 ```
