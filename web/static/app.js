@@ -111,6 +111,38 @@ const I18N = {
     themeDark: '深色模式',
     rampBest: '最优 {conc} 并发 · 峰值 {rate}/s',
     rampRange: '{low}..{high}',
+    groupStop: '条件停止',
+    stopEnabledHint: '已启用 {n} 项',
+    stopNone: '未启用',
+    stopDuration: '运行时长达到',
+    stopClock: '到达指定时间',
+    stopDownload: '总下载量达到',
+    stopProcCPU: '进程 CPU 达到',
+    stopProcMemMB: '进程内存达到',
+    stopProcMemPct: '进程内存 / 系统内存达到',
+    stopSysMemPct: '系统内存使用率达到',
+    stopSysCPU: '整机 CPU 达到',
+    stopFailed: '失败请求达到',
+    stopHold: 'CPU / 内存持续确认 (秒)',
+    stopHoldTip: '0 表示首次超阈值即停止；大于 0 需连续超标该秒数才触发',
+    stopNote: '多个条件同时启用时，任一达标即停止并结束测试；不勾选则不启用。',
+    stopLocalTime: '本地时间',
+    stopClockTip: '若当前已过该时刻，自动按次日计算',
+    stopSec: '秒', stopGB: 'GB', stopMB: 'MB', stopPct: '%', stopTimes: '次',
+    stopReasonTitle: '条件触发停止',
+    stopTrigger_duration: '运行时长达到 {detail}',
+    stopTrigger_clock: '到达设定时间 {detail}',
+    stopTrigger_download: '总下载量达到 {detail}',
+    stopTrigger_procCPU: '进程 CPU 达到 {detail}',
+    stopTrigger_procMemMB: '进程内存达到 {detail}',
+    stopTrigger_procMemPct: '进程内存 / 系统内存达到 {detail}',
+    stopTrigger_sysMemPct: '系统内存使用率达到 {detail}',
+    stopTrigger_sysCPU: '整机 CPU 达到 {detail}',
+    stopTrigger_failed: '失败请求达到 {detail}',
+    logStopTriggered: '已触发条件停止',
+    msgNeedClock: '已勾选“到达指定时间”，请选择具体时刻',
+    msgStopClockPast: '计划停止时间已过，请重新选择',
+    msgNeedStopValue: '请为已启用的停止条件填写大于 0 的阈值',
     unitS: '秒', unitM: '分', unitH: '时',
   },
   en: {
@@ -223,6 +255,38 @@ const I18N = {
     themeDark: 'Dark mode',
     rampBest: 'Best {conc} conc · peak {rate}/s',
     rampRange: '{low}..{high}',
+    groupStop: 'Stop Conditions',
+    stopEnabledHint: '{n} active',
+    stopNone: 'None',
+    stopDuration: 'Duration reaches',
+    stopClock: 'At clock time',
+    stopDownload: 'Total download reaches',
+    stopProcCPU: 'Process CPU reaches',
+    stopProcMemMB: 'Process memory reaches',
+    stopProcMemPct: 'Process / system memory reaches',
+    stopSysMemPct: 'System memory usage reaches',
+    stopSysCPU: 'System CPU reaches',
+    stopFailed: 'Failed requests reach',
+    stopHold: 'CPU / memory hold time (s)',
+    stopHoldTip: '0 stops on first breach; >0 requires the threshold to hold continuously for that many seconds',
+    stopNote: 'When multiple conditions are enabled, any one match stops the test. Unchecked conditions are ignored.',
+    stopLocalTime: 'local time',
+    stopClockTip: 'If the time has already passed today, tomorrow is used automatically',
+    stopSec: 's', stopGB: 'GB', stopMB: 'MB', stopPct: '%', stopTimes: 'reqs',
+    stopReasonTitle: 'Stopped by condition',
+    stopTrigger_duration: 'Duration reached {detail}',
+    stopTrigger_clock: 'Reached scheduled time {detail}',
+    stopTrigger_download: 'Total download reached {detail}',
+    stopTrigger_procCPU: 'Process CPU reached {detail}',
+    stopTrigger_procMemMB: 'Process memory reached {detail}',
+    stopTrigger_procMemPct: 'Process / system memory reached {detail}',
+    stopTrigger_sysMemPct: 'System memory usage reached {detail}',
+    stopTrigger_sysCPU: 'System CPU reached {detail}',
+    stopTrigger_failed: 'Failed requests reached {detail}',
+    logStopTriggered: 'Stop condition triggered',
+    msgNeedClock: 'Clock time is enabled; please pick a time',
+    msgStopClockPast: 'Scheduled stop time has passed; please choose another time',
+    msgNeedStopValue: 'Enter a value greater than 0 for every enabled stop condition',
     unitS: 's', unitM: 'm', unitH: 'h',
   },
   ja: {
@@ -335,6 +399,38 @@ const I18N = {
     themeDark: 'ダークモード',
     rampBest: '最適 {conc} 並列 · ピーク {rate}/s',
     rampRange: '{low}..{high}',
+    groupStop: '停止条件',
+    stopEnabledHint: '{n} 件有効',
+    stopNone: '未設定',
+    stopDuration: '実行時間が到達',
+    stopClock: '指定時刻に到達',
+    stopDownload: '総ダウンロード量が到達',
+    stopProcCPU: 'プロセス CPU が到達',
+    stopProcMemMB: 'プロセスメモリが到達',
+    stopProcMemPct: 'プロセス / システムメモリ比が到達',
+    stopSysMemPct: 'システムメモリ使用率が到達',
+    stopSysCPU: 'システム全体 CPU が到達',
+    stopFailed: '失敗リクエスト数が到達',
+    stopHold: 'CPU / メモリ継続確認 (秒)',
+    stopHoldTip: '0 は閾値超過で即停止、正数はその秒数連続して超過した場合に停止',
+    stopNote: '複数条件を有効にした場合、いずれか一つでも達成すると停止します。チェックなしの条件は無効です。',
+    stopLocalTime: 'ローカル時刻',
+    stopClockTip: '本日すでに過ぎた時刻の場合は自動的に翌日として扱います',
+    stopSec: '秒', stopGB: 'GB', stopMB: 'MB', stopPct: '%', stopTimes: '件',
+    stopReasonTitle: '条件により停止',
+    stopTrigger_duration: '実行時間 {detail} に到達',
+    stopTrigger_clock: '指定時刻 {detail} に到達',
+    stopTrigger_download: '総ダウンロード量 {detail} に到達',
+    stopTrigger_procCPU: 'プロセス CPU {detail} に到達',
+    stopTrigger_procMemMB: 'プロセスメモリ {detail} に到達',
+    stopTrigger_procMemPct: 'プロセス / システムメモリ比 {detail} に到達',
+    stopTrigger_sysMemPct: 'システムメモリ使用率 {detail} に到達',
+    stopTrigger_sysCPU: 'システム CPU {detail} に到達',
+    stopTrigger_failed: '失敗リクエスト {detail} 件に到達',
+    logStopTriggered: '停止条件が発動',
+    msgNeedClock: '指定時刻が有効です。時刻を選択してください',
+    msgStopClockPast: '停止予定時刻が過ぎています。再選択してください',
+    msgNeedStopValue: '有効な停止条件には 0 より大きい値を入力してください',
     unitS: '秒', unitM: '分', unitH: '時間',
   },
   ru: {
@@ -447,6 +543,38 @@ const I18N = {
     themeDark: 'Тёмная тема',
     rampBest: 'Лучший режим: {conc} потоков · пик {rate}/s',
     rampRange: '{low}..{high}',
+    groupStop: 'Условия остановки',
+    stopEnabledHint: 'Активно: {n}',
+    stopNone: 'Нет',
+    stopDuration: 'Длительность достигнет',
+    stopClock: 'В заданное время',
+    stopDownload: 'Общий объём загрузки достигнет',
+    stopProcCPU: 'CPU процесса достигнет',
+    stopProcMemMB: 'Память процесса достигнет',
+    stopProcMemPct: 'Память процесса / системы достигнет',
+    stopSysMemPct: 'Использование ОЗУ достигнет',
+    stopSysCPU: 'CPU всей системы достигнет',
+    stopFailed: 'Ошибочных запросов достигнет',
+    stopHold: 'Удержание порога CPU / памяти (с)',
+    stopHoldTip: '0 — остановка при первом превышении; >0 — требуется непрерывное превышение указанное число секунд',
+    stopNote: 'При включении нескольких условий остановка происходит при выполнении любого из них. Неотмеченные условия игнорируются.',
+    stopLocalTime: 'местное время',
+    stopClockTip: 'Если время уже прошло сегодня, автоматически используется завтрашний день',
+    stopSec: 'с', stopGB: 'ГБ', stopMB: 'МБ', stopPct: '%', stopTimes: 'запр.',
+    stopReasonTitle: 'Остановлено по условию',
+    stopTrigger_duration: 'Длительность достигла {detail}',
+    stopTrigger_clock: 'Наступило заданное время {detail}',
+    stopTrigger_download: 'Общий объём загрузки достиг {detail}',
+    stopTrigger_procCPU: 'CPU процесса достиг {detail}',
+    stopTrigger_procMemMB: 'Память процесса достигла {detail}',
+    stopTrigger_procMemPct: 'Память процесса / системы достигла {detail}',
+    stopTrigger_sysMemPct: 'Использование ОЗУ достигло {detail}',
+    stopTrigger_sysCPU: 'CPU системы достиг {detail}',
+    stopTrigger_failed: 'Ошибочных запросов достигло {detail}',
+    logStopTriggered: 'Сработало условие остановки',
+    msgNeedClock: 'Включено заданное время, выберите момент',
+    msgStopClockPast: 'Заданное время уже прошло, выберите другое',
+    msgNeedStopValue: 'Укажите значение больше 0 для всех включённых условий',
     unitS: 'с', unitM: 'мин', unitH: 'ч',
   },
   'zh-TW': {
@@ -559,6 +687,38 @@ const I18N = {
     themeDark: '深色模式',
     rampBest: '最佳 {conc} 並行 · 峰值 {rate}/s',
     rampRange: '{low}..{high}',
+    groupStop: '條件停止',
+    stopEnabledHint: '已啟用 {n} 項',
+    stopNone: '未啟用',
+    stopDuration: '執行時長達到',
+    stopClock: '到達指定時間',
+    stopDownload: '總下載量達到',
+    stopProcCPU: '行程 CPU 達到',
+    stopProcMemMB: '行程記憶體達到',
+    stopProcMemPct: '行程記憶體 / 系統記憶體達到',
+    stopSysMemPct: '系統記憶體使用率達到',
+    stopSysCPU: '整機 CPU 達到',
+    stopFailed: '失敗請求達到',
+    stopHold: 'CPU / 記憶體持續確認 (秒)',
+    stopHoldTip: '0 表示首次超閾值即停止；大於 0 需連續超標該秒數才觸發',
+    stopNote: '多個條件同時啟用時，任一達標即停止並結束測試；未勾選則不啟用。',
+    stopLocalTime: '本地時間',
+    stopClockTip: '若目前已過該時刻，自動以次日計算',
+    stopSec: '秒', stopGB: 'GB', stopMB: 'MB', stopPct: '%', stopTimes: '次',
+    stopReasonTitle: '條件觸發停止',
+    stopTrigger_duration: '執行時長達到 {detail}',
+    stopTrigger_clock: '到達設定時間 {detail}',
+    stopTrigger_download: '總下載量達到 {detail}',
+    stopTrigger_procCPU: '行程 CPU 達到 {detail}',
+    stopTrigger_procMemMB: '行程記憶體達到 {detail}',
+    stopTrigger_procMemPct: '行程 / 系統記憶體達到 {detail}',
+    stopTrigger_sysMemPct: '系統記憶體使用率達到 {detail}',
+    stopTrigger_sysCPU: '整機 CPU 達到 {detail}',
+    stopTrigger_failed: '失敗請求達到 {detail}',
+    logStopTriggered: '已觸發條件停止',
+    msgNeedClock: '已勾選「到達指定時間」，請選擇時刻',
+    msgStopClockPast: '預定停止時間已過，請重新選擇',
+    msgNeedStopValue: '請為已啟用的停止條件填寫大於 0 的閾值',
     unitS: '秒', unitM: '分', unitH: '時',
   },
   es: {
@@ -671,6 +831,38 @@ const I18N = {
     themeDark: 'Modo oscuro',
     rampBest: 'Mejor: {conc} conc. · pico {rate}/s',
     rampRange: '{low}..{high}',
+    groupStop: 'Condiciones de parada',
+    stopEnabledHint: '{n} activas',
+    stopNone: 'Ninguna',
+    stopDuration: 'Duración alcanza',
+    stopClock: 'A la hora indicada',
+    stopDownload: 'Descarga total alcanza',
+    stopProcCPU: 'CPU del proceso alcanza',
+    stopProcMemMB: 'Memoria del proceso alcanza',
+    stopProcMemPct: 'Memoria del proceso / sistema alcanza',
+    stopSysMemPct: 'Uso de memoria del sistema alcanza',
+    stopSysCPU: 'CPU del sistema alcanza',
+    stopFailed: 'Solicitudes fallidas alcanzan',
+    stopHold: 'Mantenimiento de umbral CPU / memoria (s)',
+    stopHoldTip: '0 detiene al primer rebasamiento; >0 exige mantener el umbral durante esos segundos',
+    stopNote: 'Si se activan varias condiciones, cualquiera que se cumpla detiene la prueba. Las desmarcadas se ignoran.',
+    stopLocalTime: 'hora local',
+    stopClockTip: 'Si la hora ya pasó hoy, se aplica automáticamente al día siguiente',
+    stopSec: 's', stopGB: 'GB', stopMB: 'MB', stopPct: '%', stopTimes: 'solic.',
+    stopReasonTitle: 'Detenido por condición',
+    stopTrigger_duration: 'Duración alcanzada: {detail}',
+    stopTrigger_clock: 'Hora programada alcanzada: {detail}',
+    stopTrigger_download: 'Descarga total alcanzada: {detail}',
+    stopTrigger_procCPU: 'CPU del proceso alcanzada: {detail}',
+    stopTrigger_procMemMB: 'Memoria del proceso alcanzada: {detail}',
+    stopTrigger_procMemPct: 'Memoria proceso / sistema alcanzada: {detail}',
+    stopTrigger_sysMemPct: 'Uso de memoria del sistema alcanzado: {detail}',
+    stopTrigger_sysCPU: 'CPU del sistema alcanzada: {detail}',
+    stopTrigger_failed: 'Solicitudes fallidas alcanzadas: {detail}',
+    logStopTriggered: 'Condición de parada activada',
+    msgNeedClock: 'La hora programada está activa; elija una hora',
+    msgStopClockPast: 'La hora de parada ya pasó; elija otra',
+    msgNeedStopValue: 'Introduzca un valor mayor que 0 para cada condición activa',
     unitS: 's', unitM: 'min', unitH: 'h',
   },
 };
@@ -724,6 +916,7 @@ function applyLang(next) {
   updateConnBadge(connState);
   if (msgKey) setMessage(t(msgKey) + msgDetail, true, msgKey, msgDetail);
   if (logEntries.length) renderLogs(logEntries);
+  syncStopControls();
   if (latest) renderSnapshot(latest);
 }
 
@@ -749,6 +942,85 @@ function formatDuration(sec) {
   return Math.floor(sec / 3600) + h + ' ' + Math.floor((sec % 3600) / 60) + m;
 }
 
+function defaultStop() {
+  return {
+    MaxDurationSec: 0, StopAtEpochMs: 0, StopAtClock: '',
+    MaxDownloadGB: 0, MaxProcCPUPct: 0, MaxProcMemMB: 0, MaxProcMemPct: 0,
+    MaxSysMemPct: 0, MaxSysCPUPct: 0, MaxFailed: 0, HoldSec: 0,
+  };
+}
+
+const STOP_ROWS = [
+  ['sDuration', 'sDurationVal', 'MaxDurationSec', 'int'],
+  ['sClock', 'sClockVal', 'StopAtEpochMs', 'clock'],
+  ['sDownload', 'sDownloadVal', 'MaxDownloadGB', 'float'],
+  ['sProcCPU', 'sProcCPUVal', 'MaxProcCPUPct', 'float'],
+  ['sProcMemMB', 'sProcMemMBVal', 'MaxProcMemMB', 'float'],
+  ['sProcMemPct', 'sProcMemPctVal', 'MaxProcMemPct', 'float'],
+  ['sSysMemPct', 'sSysMemPctVal', 'MaxSysMemPct', 'float'],
+  ['sSysCPU', 'sSysCPUVal', 'MaxSysCPUPct', 'float'],
+  ['sFailed', 'sFailedVal', 'MaxFailed', 'int'],
+];
+
+function collectStop() {
+  const s = defaultStop();
+  s.HoldSec = Math.min(60, Math.max(0, parseFloat($('sHold').value) || 0));
+  for (const [chk, inp, field, kind] of STOP_ROWS) {
+    if (!$(chk).checked) continue;
+    if (kind === 'clock') {
+      const val = $(inp).value;
+      if (!val) continue;
+      const [hh, mm] = val.split(':').map(Number);
+      const d = new Date();
+      d.setHours(hh, mm, 0, 0);
+      if (d.getTime() <= Date.now()) d.setDate(d.getDate() + 1);
+      s.StopAtEpochMs = d.getTime();
+      s.StopAtClock = val;
+    } else if (kind === 'int') {
+      s[field] = Math.max(0, Math.floor(parseFloat($(inp).value) || 0));
+    } else {
+      s[field] = Math.max(0, parseFloat($(inp).value) || 0);
+    }
+  }
+  return s;
+}
+
+function fillStop(s) {
+  const c = Object.assign(defaultStop(), s || {});
+  for (const [chk, inp, field, kind] of STOP_ROWS) {
+    let enabled = false;
+    if (kind === 'clock') {
+      if (c.StopAtEpochMs > 0) {
+        const d = new Date(c.StopAtEpochMs);
+        const hh = String(d.getHours()).padStart(2, '0');
+        const mm = String(d.getMinutes()).padStart(2, '0');
+        $(inp).value = c.StopAtClock || (hh + ':' + mm);
+        enabled = true;
+      }
+    } else {
+      const val = c[field] || 0;
+      if (val > 0) { $(inp).value = val; enabled = true; }
+    }
+    $(chk).checked = enabled;
+  }
+  $('sHold').value = c.HoldSec || 0;
+  syncStopControls();
+}
+
+function syncStopControls() {
+  const running = !!(latest && latest.running);
+  let count = 0;
+  for (const [chk, inp] of STOP_ROWS) {
+    const on = $(chk).checked;
+    if (on) count++;
+    $(inp).disabled = running || !on;
+    const row = $(chk).closest('.stop-row');
+    if (row) row.classList.toggle('active', on);
+  }
+  $('sHold').disabled = running;
+  $('stopSummary').textContent = count > 0 ? t('stopEnabledHint').replace('{n}', count) : t('stopNone');
+}
+
 function defaultConfig() {
   return {
     Target: '', Referer: '', CustomIPs: '', HeadersText: '', PostContent: '',
@@ -758,6 +1030,7 @@ function defaultConfig() {
     RawMode: false, NoProbe: false, DetectLocation: false,
     TimeoutSec: 30, RecvBuf: 0,
     RampStep: 1.5, RampGain: 0.10, RampRefineGain: 0.03, RampWindow: 4, RampDuel: true,
+    Stop: defaultStop(),
   };
 }
 
@@ -789,6 +1062,7 @@ function collectConfig() {
     RampRefineGain: parseFloat($('fRampRefine').value) || 0.03,
     RampWindow: parseInt($('fRampWindow').value, 10) || 4,
     RampDuel: $('fRampDuel').checked,
+    Stop: collectStop(),
   };
 }
 
@@ -821,6 +1095,7 @@ function fillConfig(cfg) {
   $('fRampRefine').value = c.RampRefineGain;
   $('fRampWindow').value = c.RampWindow;
   $('fRampDuel').checked = !!c.RampDuel;
+  fillStop(c.Stop);
   syncModeControls();
 }
 
@@ -863,6 +1138,14 @@ function localizeLog(text) {
   if (text === 'benchmark finished') return t('logFinished');
   if (text === 'stop requested') return t('logStopRequested');
   if (text.startsWith('concurrency adjusted (')) return t('logAdjusted') + text.slice(21);
+  if (text.startsWith('stop triggered: ')) {
+    const rest = text.slice(16);
+    const idx = rest.indexOf(' | ');
+    const key = idx < 0 ? rest : rest.slice(0, idx);
+    const detail = idx < 0 ? '' : rest.slice(idx + 3);
+    const tpl = t('stopTrigger_' + key);
+    return t('logStopTriggered') + ': ' + (tpl === ('stopTrigger_' + key) ? rest : tpl.replace('{detail}', detail));
+  }
   return text;
 }
 
@@ -881,7 +1164,7 @@ function appendLog(entry, store) {
   time.textContent = entry.time || '';
   const lvl = document.createElement('span');
   lvl.className = 'log-level ' + (entry.level || 'info');
-  lvl.textContent = entry.level === 'error' ? 'ERR' : 'INFO';
+  lvl.textContent = entry.level === 'error' ? 'ERR' : entry.level === 'warn' ? 'WARN' : 'INFO';
   const txt = document.createElement('span');
   txt.className = 'log-text';
   txt.textContent = localizeLog(entry.text);
@@ -1005,6 +1288,7 @@ function renderStatus(snap) {
     lastRunningUI = snap.running;
     setRunningUI(snap.running);
   }
+  syncStopControls();
 }
 
 function renderSnapshot(snap) {
@@ -1037,6 +1321,15 @@ function renderSnapshot(snap) {
   if (snap.phase === phaseKey) phaseText = snap.phase || t('idle');
   if (snap.note) phaseText += ' (' + snap.note + ')';
   $('mPhase').textContent = snap.running ? phaseText : t('idle');
+
+  const reason = snap.stopReason;
+  const reasonEl = $('mStopReason');
+  reasonEl.hidden = !reason;
+  if (reason) {
+    const tpl = t('stopTrigger_' + reason.key);
+    reasonEl.textContent = t('stopReasonTitle') + '：' +
+      (tpl === ('stopTrigger_' + reason.key) ? reason.key + ' ' + reason.detail : tpl.replace('{detail}', reason.detail));
+  }
 
   $('mError').hidden = !snap.lastError;
   $('mError').textContent = snap.lastError || '';
@@ -1073,6 +1366,7 @@ function bindUI() {
   $('langSelect').addEventListener('change', (e) => applyLang(e.target.value));
   $('btnTheme').addEventListener('click', () => applyTheme(theme === 'dark' ? 'light' : 'dark'));
   $('fMode').addEventListener('change', syncModeControls);
+  $('stopGroup').addEventListener('change', syncStopControls);
 
   document.querySelectorAll('.config-body input, .config-body select, .config-body textarea')
     .forEach((el) => el.addEventListener('change', saveConfig));
@@ -1089,6 +1383,17 @@ function bindUI() {
     if (!cfg.Target && !cfg.SubscribeURL) {
       setMessage(t('msgNeedTarget'), false, 'msgNeedTarget');
       return;
+    }
+    if ($('sClock').checked && !$('sClockVal').value) {
+      setMessage(t('msgNeedClock'), false, 'msgNeedClock');
+      return;
+    }
+    for (const [chk, inp] of STOP_ROWS) {
+      if (!$(chk).checked || inp.id === 'sClockVal') continue;
+      if (!(parseFloat($(inp).value) > 0)) {
+        setMessage(t('msgNeedStopValue'), false, 'msgNeedStopValue');
+        return;
+      }
     }
     saveConfig();
     setMessage('', true);

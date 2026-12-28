@@ -45,42 +45,45 @@ type webRampStep struct {
 }
 
 type webSnapshot struct {
-	Running     bool          `json:"running"`
-	StartedAt   string        `json:"startedAt"`
-	Elapsed     float64       `json:"elapsed"`
-	NowRate     float64       `json:"nowRate"`
-	AvgRate     float64       `json:"avgRate"`
-	PeakRate    float64       `json:"peakRate"`
-	Bytes       uint64        `json:"bytes"`
-	Requests    uint64        `json:"requests"`
-	RawSent     uint64        `json:"rawSent"`
-	RawMode     bool          `json:"rawMode"`
-	Failed      uint64        `json:"failed"`
-	TimedOut    uint64        `json:"timedOut"`
-	Rejected    uint64        `json:"rejected"`
-	Concurrency int           `json:"concurrency"`
-	IsAuto      bool          `json:"isAuto"`
-	Phase       string        `json:"phase"`
-	Note        string        `json:"note"`
-	Best        float64       `json:"best"`
-	BestConc    int           `json:"bestConc"`
-	Low         int           `json:"low"`
-	High        int           `json:"high"`
-	Steps       []webRampStep `json:"steps"`
-	Target      string        `json:"target"`
-	TargetIPs   string        `json:"targetIPs"`
-	ProbeReport string        `json:"probeReport"`
-	LastError   string        `json:"lastError"`
-	ProcCPU     float64       `json:"procCPU"`
-	BusyCPU     float64       `json:"busyCPU"`
-	SoftIRQ     float64       `json:"softIRQ"`
-	RSSMB       float64       `json:"rssMB"`
-	SysMemPct   float64       `json:"sysMemPct"`
-	Load1       float64       `json:"load1"`
-	History     []float64     `json:"history"`
-	Logs        []webLogEntry `json:"logs"`
-	Config      guiConfig     `json:"config"`
-	CanAdjust   bool          `json:"canAdjust"`
+	Running     bool           `json:"running"`
+	StartedAt   string         `json:"startedAt"`
+	Elapsed     float64        `json:"elapsed"`
+	NowRate     float64        `json:"nowRate"`
+	AvgRate     float64        `json:"avgRate"`
+	PeakRate    float64        `json:"peakRate"`
+	Bytes       uint64         `json:"bytes"`
+	Requests    uint64         `json:"requests"`
+	RawSent     uint64         `json:"rawSent"`
+	RawMode     bool           `json:"rawMode"`
+	Failed      uint64         `json:"failed"`
+	TimedOut    uint64         `json:"timedOut"`
+	Rejected    uint64         `json:"rejected"`
+	Concurrency int            `json:"concurrency"`
+	IsAuto      bool           `json:"isAuto"`
+	Phase       string         `json:"phase"`
+	Note        string         `json:"note"`
+	Best        float64        `json:"best"`
+	BestConc    int            `json:"bestConc"`
+	Low         int            `json:"low"`
+	High        int            `json:"high"`
+	Steps       []webRampStep  `json:"steps"`
+	Target      string         `json:"target"`
+	TargetIPs   string         `json:"targetIPs"`
+	ProbeReport string         `json:"probeReport"`
+	LastError   string         `json:"lastError"`
+	ProcCPU     float64        `json:"procCPU"`
+	BusyCPU     float64        `json:"busyCPU"`
+	SoftIRQ     float64        `json:"softIRQ"`
+	RSSMB       float64        `json:"rssMB"`
+	ProcMemPct  float64        `json:"procMemPct"`
+	SysMemPct   float64        `json:"sysMemPct"`
+	Load1       float64        `json:"load1"`
+	History     []float64      `json:"history"`
+	Logs        []webLogEntry  `json:"logs"`
+	Config      guiConfig      `json:"config"`
+	StopConfig  stopConditions `json:"stopConfig"`
+	StopReason  *stopHit       `json:"stopReason"`
+	CanAdjust   bool           `json:"canAdjust"`
 }
 
 type webState struct {
@@ -100,6 +103,8 @@ type webState struct {
 	prevCPU     cpuSample
 	havePrevCPU bool
 	self        procStat
+	stopHolds   map[string]time.Time
+	stopReason  *stopHit
 }
 
 func newWebState() *webState {
@@ -109,6 +114,7 @@ func newWebState() *webState {
 		logs:        make([]webLogEntry, 0, 64),
 		history:     make([]float64, 0, 90),
 		self:        selfProcess(),
+		stopHolds:   make(map[string]time.Time),
 	}
 }
 
@@ -205,9 +211,12 @@ func (s *webState) snapshotLocked() webSnapshot {
 	if procCPU < 0 {
 		procCPU = 0
 	}
-	var sysMem float64
+	var sysMem, procMemPct float64
 	if ms, err := mem.VirtualMemory(); err == nil && ms != nil {
 		sysMem = ms.UsedPercent
+		if ms.Total > 0 {
+			procMemPct = rssMB / (float64(ms.Total) / (1 << 20)) * 100
+		}
 	}
 	var load1 float64
 	if ls, err := load.Avg(); err == nil && ls != nil {
@@ -257,11 +266,14 @@ func (s *webState) snapshotLocked() webSnapshot {
 		BusyCPU:     busy,
 		SoftIRQ:     soft,
 		RSSMB:       rssMB,
+		ProcMemPct:  procMemPct,
 		SysMemPct:   sysMem,
 		Load1:       load1,
 		History:     hist,
 		Logs:        logs,
 		Config:      s.config,
+		StopConfig:  s.config.Stop,
+		StopReason:  s.stopReason,
 		CanAdjust:   view.isAuto && s.running && activeRamp.Load() != nil,
 	}
 }
@@ -288,6 +300,8 @@ func (s *webState) start(cfg guiConfig) error {
 	s.targetIPs = ""
 	s.cancel = cancel
 	s.lastResult = nil
+	s.stopHolds = make(map[string]time.Time)
+	s.stopReason = nil
 	snap := s.snapshotLocked()
 	s.mu.Unlock()
 
@@ -306,9 +320,15 @@ func (s *webState) start(cfg guiConfig) error {
 	go func() {
 		err := runLocalBenchmark(ctx, cancel, false)
 		s.mu.Lock()
+		finalElapsed := time.Since(s.started).Seconds()
 		s.running = false
 		s.cancel = nil
 		final := s.snapshotLocked()
+		final.Elapsed = finalElapsed
+		final.StartedAt = s.started.UTC().Format(time.RFC3339)
+		if finalElapsed > 0 && final.AvgRate == 0 {
+			final.AvgRate = float64(final.Bytes) / finalElapsed
+		}
 		s.lastResult = &final
 		s.mu.Unlock()
 		if err != nil {
@@ -544,8 +564,24 @@ func runWebServer(listen string) error {
 				state.history = append([]float64(nil), state.history[len(state.history)-90:]...)
 			}
 			snap := state.snapshotLocked()
+			var hit *stopHit
+			var cancel context.CancelFunc
+			if state.config.Stop.count() > 0 {
+				hit = evaluateStopConditions(state.config.Stop, snap, state.stopHolds, now)
+				if hit != nil {
+					state.stopReason = hit
+					snap.StopReason = hit
+					cancel = state.cancel
+				}
+			}
 			state.mu.Unlock()
 			state.broadcast("snapshot", snap)
+			if hit != nil {
+				state.addLog("warn", fmt.Sprintf("stop triggered: %s | %s", hit.Key, hit.Detail))
+				if cancel != nil {
+					cancel()
+				}
+			}
 		}
 	}()
 

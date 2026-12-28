@@ -30,14 +30,14 @@ func getProbeReport() string {
 
 // guiConfig 保存图形界面里的全部可编辑参数。
 type guiConfig struct {
-	Target         string
-	Referer        string
-	CustomIPs      string
-	HeadersText    string
-	PostContent    string
-	SubscribeURL   string
-	CountryCode    string
-	DNSServer      string
+	Target       string
+	Referer      string
+	CustomIPs    string
+	HeadersText  string
+	PostContent  string
+	SubscribeURL string
+	CountryCode  string
+	DNSServer    string
 
 	Concurrency    int // 0 表示自动爬坡
 	Protocol       string
@@ -58,6 +58,9 @@ type guiConfig struct {
 	RampRefineGain float64
 	RampWindow     int
 	RampDuel       bool
+
+	// 条件停止：任一启用的阈值达标即自动结束压测
+	Stop stopConditions `json:"stop"`
 
 	// 托盘与窗口行为
 	CloseToTray    bool
@@ -179,6 +182,9 @@ func applyGUIConfig(cfg guiConfig) error {
 	}
 	if cfg.RawMode && cfg.Protocol != "http1" {
 		return fmt.Errorf("原始吞吐模式仅支持 HTTP/1.1，请切换协议或关闭该选项")
+	}
+	if err := cfg.Stop.validate(time.Now()); err != nil {
+		return err
 	}
 	if *subscribe == "" {
 		target, err := resolveTarget()

@@ -1,13 +1,13 @@
 # WebBenchmark Web Console / WebBenchmark 网页压测控制台
 
 [![Docker Hub](https://img.shields.io/badge/Docker%20Hub-wc837%2Fwebbenchmark--web-blue?logo=docker)](https://hub.docker.com/r/wc837/webbenchmark-web)
-[![Version](https://img.shields.io/badge/version-0.14.1-brightgreen)](https://hub.docker.com/r/wc837/webbenchmark-web/tags)
+[![Version](https://img.shields.io/badge/version-0.14.2-brightgreen)](https://hub.docker.com/r/wc837/webbenchmark-web/tags)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![中文 / English](https://img.shields.io/badge/docs-%E4%B8%AD%E6%96%87%20%2F%20English-orange)](README.md)
 
-> 基于 [maintell/webBenchmark](https://github.com/maintell/webBenchmark) v0.14 核心压测引擎构建的容器化 Web 压测工具：带**中英文双语网页前端**、实时指标仪表盘、自动并发爬坡与 REST/SSE 接口。
+> 基于 [maintell/webBenchmark](https://github.com/maintell/webBenchmark) v0.14 核心引擎的容器化 Web 压测工具：**六语言网页前端**、明暗主题、实时指标、自动并发爬坡、条件停止与 REST/SSE 接口。
 >
-> A containerized web benchmarking console built on the [maintell/webBenchmark](https://github.com/maintell/webBenchmark) v0.14 core engine, featuring a **bilingual Chinese / English web UI**, live dashboard, automatic concurrency ramp-up, and REST/SSE APIs.
+> A containerized web benchmarking console on the [maintell/webBenchmark](https://github.com/maintell/webBenchmark) v0.14 core engine: **six-language web UI**, light/dark themes, live telemetry, auto ramp-up, stop conditions and REST/SSE APIs.
 
 ---
 
@@ -19,6 +19,7 @@
   - [Docker Hub 镜像使用说明](#docker-hub-镜像使用说明)
   - [压测宿主机服务](#压测宿主机服务)
   - [界面与功能说明](#界面与功能说明)
+  - [条件停止](#条件停止)
   - [配置项说明](#配置项说明)
   - [REST API](#rest-api)
   - [环境变量与命令行](#环境变量与命令行)
@@ -30,6 +31,7 @@
   - [Docker Hub Image Guide](#docker-hub-image-guide)
   - [Benchmarking the Host Machine](#benchmarking-the-host-machine)
   - [Using the Web UI](#using-the-web-ui)
+  - [Stop Conditions](#stop-conditions)
   - [Configuration Reference](#configuration-reference)
   - [REST API](#rest-api-1)
   - [Environment Variables & CLI](#environment-variables--cli)
@@ -46,8 +48,9 @@
 | --- | --- |
 | **六语言一键切换** | 右上角切换简体中文 / English / 日本語 / Русский / 繁體中文 / Español，覆盖标题、表单、提示、阶段名、运行状态与日志；语言偏好保存在浏览器本地 |
 | **浅色 / 深色主题切换** | 顶栏一键切换明暗主题，卡片、表格、曲线与日志配色同步适配；主题偏好本地保存 |
-| **实时运行监控** | 当前 / 平均 / 峰值速率、总下载量、完成请求、失败数（超时与拒绝分桶）、运行时长、并发与爬坡阶段、目标 IP、45 秒速率曲线 |
+| **实时运行监控** | 当前 / 平均 / 峰值速率、总下载量、完成请求、失败数（超时与拒绝分桶）、运行时长、并发与爬坡阶段、45 秒速率曲线 |
 | **系统与进程指标** | 进程 CPU、整机繁忙 CPU、软中断 softirq、内存占用、系统负载 |
+| **条件停止** | 按时长、指定时刻、总下载量、进程 CPU、进程内存、进程/系统内存比、系统内存、整机 CPU、失败请求数自动结束压测 |
 | **自动并发爬坡** | 不填线程数时自动从低并发逐级提升，寻找吞吐最高且稳定的并发；自动模式下支持 ± 微调，也可手动指定固定线程数 |
 | **完整压测参数** | HTTP/1.1、HTTP/2、HTTP/3(QUIC)、自定义请求头（支持 `Random<N>` 随机值）、POST 与随机载荷、Referer、自定义 IP、订阅地址、随机 X-Forwarded-For、代理头伪造、连接复用、空闲超时、IPv6、接收缓冲、raw 套接字节流模式、协议探测 |
 | **任务控制与导出** | 随时开始 / 停止，自动模式支持并发微调，日志清空，测试结果导出为 JSON / CSV |
@@ -91,7 +94,7 @@ services:
 docker compose up -d
 ```
 
-> 建议固定版本标签以保证可复现：`wc837/webbenchmark-web:0.14.1`。
+> 建议固定版本标签以保证可复现：`wc837/webbenchmark-web:0.14.2`。
 
 ## Docker Hub 镜像使用说明
 
@@ -100,26 +103,17 @@ docker compose up -d
 | 项目 | 值 |
 | --- | --- |
 | 镜像名 | `wc837/webbenchmark-web` |
-| 可用标签 | `latest`（跟随最新发布）、`0.14.1`（固定版本，推荐生产使用） |
+| 可用标签 | `latest`（跟随最新发布）、`0.14.2`（固定版本，推荐生产使用） |
 | 版本摘要 | `sha256:621538e335580810cd0fb68a2c716f8edf9d2eda2396215c869abd03f7aaf606` |
 | 平台架构 | `linux/amd64` |
-| 默认入口 | `/usr/local/bin/webbenchmark -web`（Web 控制台） |
-| 运行用户 | 非 root（`webbench`，UID 10001） |
 
 ### 拉取与启动
 
 ```bash
-# 1. 拉取镜像（推荐固定版本标签）
-docker pull wc837/webbenchmark-web:0.14.1
-
-# 2. 后台启动 Web 控制台
+docker pull wc837/webbenchmark-web:0.14.2
 docker run -d --name webbenchmark-web \
-  -p 8080:8080 \
-  -e TZ=Asia/Shanghai \
-  --restart unless-stopped \
-  wc837/webbenchmark-web:0.14.1
-
-# 3. 确认服务就绪
+  -p 8080:8080 -e TZ=Asia/Shanghai --restart unless-stopped \
+  wc837/webbenchmark-web:0.14.2
 curl http://localhost:8080/api/health
 ```
 
@@ -132,29 +126,23 @@ curl http://localhost:8080/api/health
 | 查看实时日志 | `docker logs -f webbenchmark-web` |
 | 停止 / 启动 / 重启 | `docker stop webbenchmark-web` / `docker start webbenchmark-web` / `docker restart webbenchmark-web` |
 | 删除容器 | `docker rm -f webbenchmark-web` |
-| 升级到最新版本 | `docker pull wc837/webbenchmark-web:latest && docker rm -f webbenchmark-web && docker run -d --name webbenchmark-web -p 8080:8080 wc837/webbenchmark-web:latest` |
-| 修改监听端口 | `docker run -d --name webbenchmark-web -p 18080:18080 -e WB_LISTEN=:18080 wc837/webbenchmark-web:0.14.1` |
-| 以命令行模式运行 | `docker run --rm --network=host --entrypoint="" wc837/webbenchmark-web:0.14.1 /usr/local/bin/webbenchmark -s http://127.0.0.1:8000/ -c 4 -noprobe` |
-| 查看全部参数 | `docker run --rm --entrypoint="" wc837/webbenchmark-web:0.14.1 /usr/local/bin/webbenchmark -h` |
 
 ### 离线环境部署
 
-无法访问 Docker Hub 时，可从 GitHub Release 下载 `webbenchmark-web-0.14.1-image.tar` 并导入：
+无法访问 Docker Hub 时，可从 GitHub Release 下载 `webbenchmark-web-0.14.2-image.tar` 并导入：
 
 ```bash
-docker load -i webbenchmark-web-0.14.1-image.tar
+docker load -i webbenchmark-web-0.14.2-image.tar
 docker images wc837/webbenchmark-web
-docker run -d --name webbenchmark-web -p 8080:8080 wc837/webbenchmark-web:0.14.1
+docker run -d --name webbenchmark-web -p 8080:8080 wc837/webbenchmark-web:0.14.2
 ```
 
 ### 常见问题
 
 | 现象 | 原因与处理 |
 | --- | --- |
-| 浏览器打不开页面 | 检查容器是否运行 `docker ps`、端口是否被占用（换 `-p 18080:8080`）、防火墙是否放行 |
-| 目标填 `127.0.0.1` 无请求或超时 | 容器内的 `127.0.0.1` 指向容器自身；请改用 `host.docker.internal:<端口>` 或使用 `--network=host`，详见下节 |
+| 目标填 `127.0.0.1` 无请求或超时 | 容器内的 `127.0.0.1` 指向容器自身；请改用 `host.docker.internal:<端口>` 或 `--network=host`，详见下节 |
 | 压测吞吐远低于预期 | bridge 模式有 NAT 开销；改用 `--network=host` 并检查宿主机带宽、ulimit 与 conntrack 上限 |
-| 拉取报 `rate limit exceeded` | Docker Hub 匿名拉取限流，执行 `docker login` 后重试，或使用离线镜像包 |
 | 需要 HTTPS 访问 | 容器仅提供 HTTP；在前面加 Nginx / Caddy 反向代理并配置 TLS |
 
 ## 压测宿主机服务
@@ -163,9 +151,9 @@ docker run -d --name webbenchmark-web -p 8080:8080 wc837/webbenchmark-web:0.14.1
 
 | 方式 | 命令示例 | 目标地址写法 | 适用场景 |
 | --- | --- | --- | --- |
-| `host.docker.internal`（推荐） | `docker run -d -p 8080:8080 --add-host=host.docker.internal:host-gateway wc837/webbenchmark-web:latest` | `http://host.docker.internal:8000/` | Linux / macOS / Windows 通用，隔离性较好 |
-| host 网络 | `docker run -d --network=host -e WB_LISTEN=:8080 wc837/webbenchmark-web:latest` | `http://127.0.0.1:8000/` | 追求最大吞吐、避免 NAT 开销；此时无需 `-p` |
-| 共享 Docker 网络 | 与目标服务加入同一个自定义网络 | `http://服务名:端口/` | 目标服务也在容器中运行 |
+| `host.docker.internal`（推荐） | 加 `--add-host=host.docker.internal:host-gateway` | `http://host.docker.internal:8000/` | Linux / macOS / Windows 通用，隔离性较好 |
+| host 网络 | `--network=host`（无需 `-p`） | `http://127.0.0.1:8000/` | 最大吞吐、避免 NAT 开销 |
+| 共享 Docker 网络 | 与目标服务加入同一自定义网络 | `http://服务名:端口/` | 目标也在容器中运行 |
 
 ## 界面与功能说明
 
@@ -173,7 +161,7 @@ docker run -d --name webbenchmark-web -p 8080:8080 wc837/webbenchmark-web:0.14.1
 
 - **左侧：配置面板**
   - 基本参数：目标地址、运行模式（自动爬坡 / 固定线程数）、协议（HTTP/1.1、HTTP/2、HTTP/3）、Referer、自定义目标 IP、请求头、POST 内容
-  - 高级选项：随机载荷、随机 X-Forwarded-For、伪造代理头、不复用连接、空闲超时、IPv6、接收缓冲、raw 模式、协议探测、自动爬坡参数
+  - 高级选项与自动爬坡参数、条件停止（见下节）
   - 按钮：开始测试、停止、恢复默认；配置自动保存在浏览器本地
 - **右侧：实时仪表盘**
   - 顶部状态条：连接状态、运行状态、运行时间、六语言下拉选择与浅色 / 深色主题切换按钮
@@ -181,6 +169,29 @@ docker run -d --name webbenchmark-web -p 8080:8080 wc837/webbenchmark-web:0.14.1
   - 实时速率曲线（最近 45 秒）与系统资源指标
   - 自动爬坡步进明细表与运行日志
   - 导出 JSON / CSV、清空日志
+
+## 条件停止
+
+配置面板「条件停止」可勾选任意组合的自动停止阈值，**多个条件同时启用时任一达标即停止并结束测试**（不勾选则不启用）。触发后日志记录原因，仪表盘显示停止原因横幅，最终结果仍可导出 JSON / CSV。
+
+| 条件 | 字段 | 说明 |
+| --- | --- | --- |
+| 运行时长 | `MaxDurationSec` | 秒 |
+| 到达指定时间 | `StopAtEpochMs` / `StopAtClock` | 浏览器本地时间的 Unix 毫秒；所选时刻已过时自动顺延次日 |
+| 总下载量 | `MaxDownloadGB` | GB（1 GB = 1024³ 字节） |
+| 进程 CPU | `MaxProcCPUPct` | 进程 CPU 占比（%），多核可超过 100 |
+| 进程内存 | `MaxProcMemMB` | 进程 RSS（MB） |
+| 进程内存 / 系统内存 | `MaxProcMemPct` | 进程 RSS 占系统总内存百分比（%） |
+| 系统内存使用率 | `MaxSysMemPct` | 系统内存已用百分比（%） |
+| 整机 CPU | `MaxSysCPUPct` | 整机繁忙 CPU 百分比（%） |
+| 失败请求数 | `MaxFailed` | 累计失败请求数 |
+
+CPU / 内存类条件支持「持续确认（秒）」`HoldSec`：`0` 为首次超阈值即停止；大于 `0` 时需连续超标该秒数才触发，避免瞬时抖动误停。
+
+```bash
+curl -X POST http://localhost:8080/api/start -H 'Content-Type: application/json' \
+  -d '{"Target":"http://host.docker.internal:8000/","Concurrency":4,"Stop":{"MaxDurationSec":300,"MaxDownloadGB":2,"MaxFailed":100,"HoldSec":3}}'
+```
 
 ## 配置项说明
 
@@ -224,8 +235,7 @@ curl -X POST http://localhost:8080/api/start \
   -H 'Content-Type: application/json' \
   -d '{"Target":"http://host.docker.internal:8000/","Concurrency":4,"Protocol":"http1"}'
 
-curl -s http://localhost:8080/api/status | jq '{running, nowRate, avgRate, peakRate, requests, failed}'
-curl -X POST http://localhost:8080/api/stop
+curl -s http://localhost:8080/api/status | jq '{running, stopReason, bytes, failed}'
 ```
 
 ## 环境变量与命令行
@@ -237,16 +247,7 @@ curl -X POST http://localhost:8080/api/stop
 | `-web` | 镜像默认 CMD | 启动 Web 控制台 |
 | `-h` | — | 查看完整命令行帮助 |
 
-镜像入口为 `/usr/local/bin/webbenchmark`，默认执行 `-web`。也可覆盖命令使用原版 CLI 或分布式模式：
-
-```bash
-# 命令行压测
-docker run --rm --network=host wc837/webbenchmark-web:latest \
-  -s http://127.0.0.1:8000/ -c 4 -noprobe
-
-# 查看全部参数
-docker run --rm --entrypoint="" wc837/webbenchmark-web:latest /usr/local/bin/webbenchmark -h
-```
+镜像入口为 `/usr/local/bin/webbenchmark`，默认执行 `-web`；覆盖命令即可使用原版 CLI 或分布式模式。
 
 ## 从源码构建
 
@@ -271,6 +272,7 @@ docker run --rm --entrypoint="" wc837/webbenchmark-web:latest /usr/local/bin/web
 | **Light / dark theme** | One-click theme toggle in the top bar; cards, tables, chart and log colors adapt automatically and the choice is saved locally |
 | **Live telemetry** | Current / average / peak throughput, total downloaded bytes, completed requests, failures (timeouts and rejections), elapsed time, concurrency and ramp phase, target IPs, and a 45-second throughput chart |
 | **System & process metrics** | Process CPU, total busy CPU, softirq, memory usage and system load |
+| **Stop conditions** | Auto-stop by duration, clock time, total download, process CPU/memory, process-to-system memory ratio, system memory, system CPU or failed request count |
 | **Automatic concurrency ramp** | Leave concurrency at 0 to automatically find the highest stable throughput; fine-tune concurrency up/down during auto mode, or set a fixed thread count |
 | **Complete benchmark options** | HTTP/1.1, HTTP/2, HTTP/3 (QUIC), custom headers with `Random<N>` values, POST and random payloads, Referer, custom target IPs, subscription URL, randomized X-Forwarded-For, proxy header spoofing, connection reuse, idle timeout, IPv6, receive buffer, raw socket mode, protocol probe |
 | **Control & export** | Start / stop at any time, live concurrency adjustment, clear logs, export results to JSON / CSV |
@@ -314,7 +316,7 @@ Then run:
 docker compose up -d
 ```
 
-> Pin the version tag for reproducible deployments: `wc837/webbenchmark-web:0.14.1`.
+> Pin the version tag for reproducible deployments: `wc837/webbenchmark-web:0.14.2`.
 
 ## Docker Hub Image Guide
 
@@ -323,26 +325,17 @@ The official image is published on Docker Hub: **[https://hub.docker.com/r/wc837
 | Item | Value |
 | --- | --- |
 | Image | `wc837/webbenchmark-web` |
-| Tags | `latest` (tracks the newest release), `0.14.1` (pinned version, recommended for production) |
+| Tags | `latest` (tracks the newest release), `0.14.2` (pinned version, recommended for production) |
 | Digest | `sha256:621538e335580810cd0fb68a2c716f8edf9d2eda2396215c869abd03f7aaf606` |
 | Platform | `linux/amd64` |
-| Default entrypoint | `/usr/local/bin/webbenchmark -web` (web console) |
-| Runtime user | non-root (`webbench`, UID 10001) |
 
 ### Pull & Run
 
 ```bash
-# 1. Pull the image (pinned version recommended)
-docker pull wc837/webbenchmark-web:0.14.1
-
-# 2. Start the web console in the background
+docker pull wc837/webbenchmark-web:0.14.2
 docker run -d --name webbenchmark-web \
-  -p 8080:8080 \
-  -e TZ=Asia/Shanghai \
-  --restart unless-stopped \
-  wc837/webbenchmark-web:0.14.1
-
-# 3. Verify readiness
+  -p 8080:8080 -e TZ=Asia/Shanghai --restart unless-stopped \
+  wc837/webbenchmark-web:0.14.2
 curl http://localhost:8080/api/health
 ```
 
@@ -355,29 +348,23 @@ Open **http://localhost:8080** in your browser; switch between 简体中文 / En
 | Follow logs | `docker logs -f webbenchmark-web` |
 | Stop / start / restart | `docker stop webbenchmark-web` / `docker start webbenchmark-web` / `docker restart webbenchmark-web` |
 | Remove container | `docker rm -f webbenchmark-web` |
-| Upgrade to latest | `docker pull wc837/webbenchmark-web:latest && docker rm -f webbenchmark-web && docker run -d --name webbenchmark-web -p 8080:8080 wc837/webbenchmark-web:latest` |
-| Change listen port | `docker run -d --name webbenchmark-web -p 18080:18080 -e WB_LISTEN=:18080 wc837/webbenchmark-web:0.14.1` |
-| Run CLI mode | `docker run --rm --network=host --entrypoint="" wc837/webbenchmark-web:0.14.1 /usr/local/bin/webbenchmark -s http://127.0.0.1:8000/ -c 4 -noprobe` |
-| List all flags | `docker run --rm --entrypoint="" wc837/webbenchmark-web:0.14.1 /usr/local/bin/webbenchmark -h` |
 
 ### Offline Deployment
 
-When Docker Hub is unreachable, download `webbenchmark-web-0.14.1-image.tar` from the GitHub Release and load it:
+When Docker Hub is unreachable, download `webbenchmark-web-0.14.2-image.tar` from the GitHub Release and load it:
 
 ```bash
-docker load -i webbenchmark-web-0.14.1-image.tar
+docker load -i webbenchmark-web-0.14.2-image.tar
 docker images wc837/webbenchmark-web
-docker run -d --name webbenchmark-web -p 8080:8080 wc837/webbenchmark-web:0.14.1
+docker run -d --name webbenchmark-web -p 8080:8080 wc837/webbenchmark-web:0.14.2
 ```
 
 ### Troubleshooting
 
 | Symptom | Cause & Fix |
 | --- | --- |
-| Page will not open | Check `docker ps`, verify the port is not in use (try `-p 18080:8080`), and confirm firewall rules |
 | Target `127.0.0.1` gets no requests / times out | Inside the container `127.0.0.1` is the container itself; use `host.docker.internal:<port>` or `--network=host` (see below) |
 | Throughput far below expected | Bridge mode adds NAT overhead; use `--network=host` and check host bandwidth, ulimit and conntrack limits |
-| `rate limit exceeded` on pull | Docker Hub anonymous pull limit; run `docker login` and retry, or use the offline image archive |
 | HTTPS access required | The container serves HTTP only; put an Nginx / Caddy reverse proxy with TLS in front |
 
 ## Benchmarking the Host Machine
@@ -386,8 +373,8 @@ A container has its own network namespace: `127.0.0.1` inside the container refe
 
 | Mode | Example command | Target URL | Notes |
 | --- | --- | --- | --- |
-| `host.docker.internal` (recommended) | `docker run -d -p 8080:8080 --add-host=host.docker.internal:host-gateway wc837/webbenchmark-web:latest` | `http://host.docker.internal:8000/` | Works on Linux / macOS / Windows, keeps isolation |
-| Host network | `docker run -d --network=host -e WB_LISTEN=:8080 wc837/webbenchmark-web:latest` | `http://127.0.0.1:8000/` | Maximum throughput, no NAT overhead; omit `-p` |
+| `host.docker.internal` (recommended) | Add `--add-host=host.docker.internal:host-gateway` | `http://host.docker.internal:8000/` | Works on Linux / macOS / Windows, keeps isolation |
+| Host network | `--network=host` (omit `-p`) | `http://127.0.0.1:8000/` | Maximum throughput, no NAT overhead |
 | Shared Docker network | Attach both containers to the same custom network | `http://service_name:port/` | When the target also runs in a container |
 
 ## Using the Web UI
@@ -396,7 +383,7 @@ The page has two columns:
 
 - **Left: Configuration**
   - Basic: target URL, mode (auto ramp / fixed threads), protocol (HTTP/1.1, HTTP/2, HTTP/3), Referer, custom target IPs, headers, POST body
-  - Advanced: random payload, randomized X-Forwarded-For, proxy header spoofing, no connection reuse, idle timeout, IPv6, receive buffer, raw mode, protocol probe, auto-ramp parameters
+  - Advanced & auto-ramp parameters, plus Stop Conditions (see below)
   - Actions: Start, Stop, Reset defaults; configuration is auto-saved in browser local storage
 - **Right: Live Dashboard**
   - Status bar: connection state, running state, elapsed time, six-language selector and light / dark theme toggle
@@ -404,6 +391,29 @@ The page has two columns:
   - 45-second throughput chart and system resource gauges
   - Auto-ramp step table and live log stream
   - Export JSON / CSV, clear logs
+
+## Stop Conditions
+
+Enable any combination of automatic stop thresholds in the **Stop Conditions** section. **OR logic: when multiple conditions are enabled, the first one reached stops and ends the test.** Unchecked conditions are ignored. The reason is logged and shown as a banner on the dashboard; final results remain exportable as JSON / CSV.
+
+| Condition | Field | Notes |
+| --- | --- | --- |
+| Duration | `MaxDurationSec` | Seconds |
+| Clock time | `StopAtEpochMs` / `StopAtClock` | Unix ms from the browser's local time; if already passed today, tomorrow is used |
+| Total download | `MaxDownloadGB` | GB (1 GB = 1024³ bytes) |
+| Process CPU | `MaxProcCPUPct` | Process CPU %, can exceed 100 on multi-core |
+| Process memory | `MaxProcMemMB` | Process RSS (MB) |
+| Process / system memory | `MaxProcMemPct` | RSS as % of total system memory |
+| System memory usage | `MaxSysMemPct` | System memory used % |
+| System CPU | `MaxSysCPUPct` | Whole-machine busy CPU % |
+| Failed requests | `MaxFailed` | Cumulative failed request count |
+
+CPU / memory conditions support **HoldSec** (continuous confirmation in seconds): `0` stops on the first breach; `>0` requires the threshold to be exceeded continuously for that many seconds to avoid false triggers.
+
+```bash
+curl -X POST http://localhost:8080/api/start -H 'Content-Type: application/json' \
+  -d '{"Target":"http://host.docker.internal:8000/","Concurrency":4,"Stop":{"MaxDurationSec":300,"MaxDownloadGB":2,"MaxFailed":100,"HoldSec":3}}'
+```
 
 ## Configuration Reference
 
@@ -447,8 +457,7 @@ curl -X POST http://localhost:8080/api/start \
   -H 'Content-Type: application/json' \
   -d '{"Target":"http://host.docker.internal:8000/","Concurrency":4,"Protocol":"http1"}'
 
-curl -s http://localhost:8080/api/status | jq '{running, nowRate, avgRate, peakRate, requests, failed}'
-curl -X POST http://localhost:8080/api/stop
+curl -s http://localhost:8080/api/status | jq '{running, stopReason, bytes, failed}'
 ```
 
 ## Environment Variables & CLI
@@ -460,16 +469,7 @@ curl -X POST http://localhost:8080/api/stop
 | `-web` | image default CMD | Start the web console |
 | `-h` | — | Print full CLI help |
 
-The entrypoint is `/usr/local/bin/webbenchmark` with a default CMD of `-web`. Override the command to use the original CLI or distributed mode:
-
-```bash
-# CLI benchmark
-docker run --rm --network=host wc837/webbenchmark-web:latest \
-  -s http://127.0.0.1:8000/ -c 4 -noprobe
-
-# Full flag list
-docker run --rm --entrypoint="" wc837/webbenchmark-web:latest /usr/local/bin/webbenchmark -h
-```
+The entrypoint is `/usr/local/bin/webbenchmark` with a default CMD of `-web`; override the command to use the original CLI or distributed mode.
 
 ## Build from Source
 

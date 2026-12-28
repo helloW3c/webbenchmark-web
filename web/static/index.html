@@ -164,6 +164,55 @@
         </div>
       </details>
 
+      <details class="group" open id="stopGroup">
+        <summary><span data-i18n="groupStop">条件停止</span><span id="stopSummary" class="hint"></span></summary>
+        <div class="group-body">
+          <div class="stop-list">
+            <div class="stop-row">
+              <label class="check"><input id="sDuration" type="checkbox"><span data-i18n="stopDuration">运行时长达到</span></label>
+              <div class="stop-input"><input id="sDurationVal" type="number" min="1" max="2592000" value="60" data-stop-val="sDuration" disabled><span data-i18n="stopSec">秒</span></div>
+            </div>
+            <div class="stop-row">
+              <label class="check"><input id="sClock" type="checkbox"><span data-i18n="stopClock">到达指定时间</span></label>
+              <div class="stop-input"><input id="sClockVal" type="time" data-stop-val="sClock" disabled><span data-i18n="stopLocalTime" data-i18n-title="stopClockTip" title="若当前已过该时刻，自动按次日计算">本地时间</span></div>
+            </div>
+            <div class="stop-row">
+              <label class="check"><input id="sDownload" type="checkbox"><span data-i18n="stopDownload">总下载量达到</span></label>
+              <div class="stop-input"><input id="sDownloadVal" type="number" min="0.001" max="1000000" step="0.1" value="1" data-stop-val="sDownload" disabled><span data-i18n="stopGB">GB</span></div>
+            </div>
+            <div class="stop-row">
+              <label class="check"><input id="sProcCPU" type="checkbox"><span data-i18n="stopProcCPU">进程 CPU 达到</span></label>
+              <div class="stop-input"><input id="sProcCPUVal" type="number" min="0.1" max="10000" step="0.1" value="80" data-stop-val="sProcCPU" disabled><span data-i18n="stopPct">%</span></div>
+            </div>
+            <div class="stop-row">
+              <label class="check"><input id="sProcMemMB" type="checkbox"><span data-i18n="stopProcMemMB">进程内存达到</span></label>
+              <div class="stop-input"><input id="sProcMemMBVal" type="number" min="1" max="1048576" value="512" data-stop-val="sProcMemMB" disabled><span data-i18n="stopMB">MB</span></div>
+            </div>
+            <div class="stop-row">
+              <label class="check"><input id="sProcMemPct" type="checkbox"><span data-i18n="stopProcMemPct">进程内存 / 系统内存达到</span></label>
+              <div class="stop-input"><input id="sProcMemPctVal" type="number" min="0.1" max="100" step="0.1" value="10" data-stop-val="sProcMemPct" disabled><span data-i18n="stopPct">%</span></div>
+            </div>
+            <div class="stop-row">
+              <label class="check"><input id="sSysMemPct" type="checkbox"><span data-i18n="stopSysMemPct">系统内存使用率达到</span></label>
+              <div class="stop-input"><input id="sSysMemPctVal" type="number" min="0.1" max="100" step="0.1" value="85" data-stop-val="sSysMemPct" disabled><span data-i18n="stopPct">%</span></div>
+            </div>
+            <div class="stop-row">
+              <label class="check"><input id="sSysCPU" type="checkbox"><span data-i18n="stopSysCPU">整机 CPU 达到</span></label>
+              <div class="stop-input"><input id="sSysCPUVal" type="number" min="0.1" max="100" step="0.1" value="90" data-stop-val="sSysCPU" disabled><span data-i18n="stopPct">%</span></div>
+            </div>
+            <div class="stop-row">
+              <label class="check"><input id="sFailed" type="checkbox"><span data-i18n="stopFailed">失败请求达到</span></label>
+              <div class="stop-input"><input id="sFailedVal" type="number" min="1" max="100000000" value="100" data-stop-val="sFailed" disabled><span data-i18n="stopTimes">次</span></div>
+            </div>
+          </div>
+          <div class="field">
+            <label for="sHold" data-i18n="stopHold" data-i18n-title="stopHoldTip" title="0 表示首次超阈值即停止；大于 0 需连续超标该秒数才触发">CPU / 内存持续确认 (秒)</label>
+            <input id="sHold" type="number" min="0" max="60" step="0.5" value="0">
+          </div>
+          <div class="stop-note" data-i18n="stopNote">多个条件同时启用时，任一达标即停止并结束测试；不勾选则不启用。</div>
+        </div>
+      </details>
+
       <div class="action-bar">
         <button id="btnStart" class="btn btn-primary" type="button" data-i18n="start">开始测试</button>
         <button id="btnStop" class="btn btn-danger" type="button" disabled data-i18n="stop">停止测试</button>
@@ -225,6 +274,7 @@
         <div class="stat"><span data-i18n="memory">进程内存 / 系统内存</span><strong id="mMem">0 MB / 0%</strong></div>
         <div class="stat"><span data-i18n="loadAvg">系统负载 (1m)</span><strong id="mLoad">0.00</strong></div>
       </div>
+      <div id="mStopReason" class="stop-reason-line" hidden></div>
       <div id="mError" class="error-line" hidden></div>
       <div id="mProbe" class="probe-line" hidden></div>
     </div>
