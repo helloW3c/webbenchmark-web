@@ -1,7 +1,7 @@
 # WebBenchmark Web Console / WebBenchmark 网页压测控制台
 
 [![Docker Hub](https://img.shields.io/badge/Docker%20Hub-wc837%2Fwebbenchmark--web-blue?logo=docker)](https://hub.docker.com/r/wc837/webbenchmark-web)
-[![Version](https://img.shields.io/badge/version-0.14.4-brightgreen)](https://hub.docker.com/r/wc837/webbenchmark-web/tags)
+[![Version](https://img.shields.io/badge/version-0.14.5-brightgreen)](https://hub.docker.com/r/wc837/webbenchmark-web/tags)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![中文 / English](https://img.shields.io/badge/docs-%E4%B8%AD%E6%96%87%20%2F%20English-orange)](README.md)
 
@@ -98,7 +98,7 @@ services:
 docker compose up -d
 ```
 
-> 建议固定版本标签以保证可复现：`wc837/webbenchmark-web:0.14.4`。
+> 建议固定版本标签以保证可复现：`wc837/webbenchmark-web:0.14.5`。
 
 ## Docker Hub 镜像使用说明
 
@@ -107,17 +107,17 @@ docker compose up -d
 | 项目 | 值 |
 | --- | --- |
 | 镜像名 | `wc837/webbenchmark-web` |
-| 可用标签 | `latest`（跟随最新发布）、`0.14.4`（固定版本，推荐生产使用） |
-| 版本摘要 | `sha256:30f16b91720884f3e0eb352fc476ba59102bb7d2d5d1920dd6553953ae0f7b7e` |
+| 可用标签 | `latest`（跟随最新发布）、`0.14.5`（固定版本，推荐生产使用） |
+| 版本摘要 | `sha256:cece78775893a2be99ef26fb3da2b107eb22f80db5d824e5f43180074a11a7c5` |
 | 平台架构 | `linux/amd64` |
 
 ### 拉取与启动
 
 ```bash
-docker pull wc837/webbenchmark-web:0.14.4
+docker pull wc837/webbenchmark-web:0.14.5
 docker run -d --name webbenchmark-web \
   -p 8080:8080 -e TZ=Asia/Shanghai --restart unless-stopped \
-  wc837/webbenchmark-web:0.14.4
+  wc837/webbenchmark-web:0.14.5
 curl http://localhost:8080/api/health
 ```
 
@@ -129,12 +129,12 @@ curl http://localhost:8080/api/health
 
 ### 离线环境部署
 
-无法访问 Docker Hub 时，可从 GitHub Release 下载 `webbenchmark-web-0.14.4-image.tar` 并导入：
+无法访问 Docker Hub 时，可从 GitHub Release 下载 `webbenchmark-web-0.14.5-image.tar` 并导入：
 
 ```bash
-docker load -i webbenchmark-web-0.14.4-image.tar
+docker load -i webbenchmark-web-0.14.5-image.tar
 docker images wc837/webbenchmark-web
-docker run -d --name webbenchmark-web -p 8080:8080 wc837/webbenchmark-web:0.14.4
+docker run -d --name webbenchmark-web -p 8080:8080 wc837/webbenchmark-web:0.14.5
 ```
 
 ### 常见问题
@@ -268,6 +268,7 @@ curl -X POST http://localhost:8080/api/tasks/t2/start -H 'Content-Type: applicat
 - **仅对自有或已获授权的目标压测**；高并发可能使服务不可用或触发风控，详见[上游免责声明](README.upstream.md)。
 - 网络模式影响吞吐上限；压测公网目标时留意宿主机带宽与 conntrack。
 - 分布式 Master / Agent 见[上游文档](README.upstream.md)；本项目基于 [maintell/webBenchmark](https://github.com/maintell/webBenchmark)，遵循 **MIT License**。
+- 完整需求规格、交互规则、接口契约与验收标准见[需求规格说明书](REQUIREMENTS.md)。
 
 ---
 
@@ -329,7 +330,7 @@ Then run:
 docker compose up -d
 ```
 
-> Pin the version tag for reproducible deployments: `wc837/webbenchmark-web:0.14.4`.
+> Pin the version tag for reproducible deployments: `wc837/webbenchmark-web:0.14.5`.
 
 ## Docker Hub Image Guide
 
@@ -338,17 +339,17 @@ The official image is published on Docker Hub: **[https://hub.docker.com/r/wc837
 | Item | Value |
 | --- | --- |
 | Image | `wc837/webbenchmark-web` |
-| Tags | `latest` (tracks the newest release), `0.14.4` (pinned version, recommended for production) |
-| Digest | `sha256:30f16b91720884f3e0eb352fc476ba59102bb7d2d5d1920dd6553953ae0f7b7e` |
+| Tags | `latest` (tracks the newest release), `0.14.5` (pinned version, recommended for production) |
+| Digest | `sha256:cece78775893a2be99ef26fb3da2b107eb22f80db5d824e5f43180074a11a7c5` |
 | Platform | `linux/amd64` |
 
 ### Pull & Run
 
 ```bash
-docker pull wc837/webbenchmark-web:0.14.4
+docker pull wc837/webbenchmark-web:0.14.5
 docker run -d --name webbenchmark-web \
   -p 8080:8080 -e TZ=Asia/Shanghai --restart unless-stopped \
-  wc837/webbenchmark-web:0.14.4
+  wc837/webbenchmark-web:0.14.5
 curl http://localhost:8080/api/health
 ```
 
@@ -360,12 +361,12 @@ Open **http://localhost:8080** in your browser; switch between 简体中文 / En
 
 ### Offline Deployment
 
-When Docker Hub is unreachable, download `webbenchmark-web-0.14.4-image.tar` from the GitHub Release and load it:
+When Docker Hub is unreachable, download `webbenchmark-web-0.14.5-image.tar` from the GitHub Release and load it:
 
 ```bash
-docker load -i webbenchmark-web-0.14.4-image.tar
+docker load -i webbenchmark-web-0.14.5-image.tar
 docker images wc837/webbenchmark-web
-docker run -d --name webbenchmark-web -p 8080:8080 wc837/webbenchmark-web:0.14.4
+docker run -d --name webbenchmark-web -p 8080:8080 wc837/webbenchmark-web:0.14.5
 ```
 
 ### Troubleshooting
@@ -499,3 +500,4 @@ The entrypoint is `/usr/local/bin/webbenchmark` with a default CMD of `-web`; ov
 - **Only benchmark systems you own or are authorized to test**; high concurrency can disrupt a target — see the [upstream disclaimer](README.upstream.md).
 - Network mode affects achievable throughput; watch host bandwidth and conntrack for external targets.
 - Distributed Master / Agent: see [upstream docs](README.upstream.md). Based on [maintell/webBenchmark](https://github.com/maintell/webBenchmark), **MIT License**.
+- Full functional requirements, interaction rules, API contract and acceptance criteria: see [REQUIREMENTS.md](REQUIREMENTS.md).
