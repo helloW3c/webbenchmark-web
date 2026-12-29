@@ -296,38 +296,55 @@ tbody tr:hover { background: var(--row-hover); }
 .overview-tab .tab-dot { background: var(--amber); }
 .overview-tab .tab-title { color: var(--accent-2); }
 
-.hostbar {
-  display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
-  padding: 7px 22px; background: var(--surface-2);
-  border-bottom: 1px solid var(--border);
+.host-picker { position: relative; }
+.host-picker-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.host-picker-label { color: var(--muted); font-size: 12px; font-weight: 700; white-space: nowrap; }
+.host-picker-trigger {
+  display: inline-flex; align-items: center; gap: 8px; min-width: 120px;
+  padding: 6px 10px; border-radius: 8px; border: 1px solid var(--border);
+  background: var(--input-bg); color: var(--text); font-size: 12px; font-weight: 600; cursor: pointer;
 }
-.host-label { color: var(--muted); font-size: 12px; font-weight: 700; white-space: nowrap; }
-.host-list { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; flex: 1; min-width: 0; }
+.host-picker-trigger:hover, .host-picker-trigger[aria-expanded="true"] { border-color: var(--accent); }
+.host-caret { color: var(--muted); font-size: 10px; margin-left: auto; }
+.host-popup {
+  position: absolute; left: 0; right: 0; bottom: calc(100% + 6px); z-index: 30;
+  background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, .28); padding: 10px;
+}
+.host-popup-actions {
+  display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+  padding-bottom: 8px; margin-bottom: 8px; border-bottom: 1px solid var(--border);
+}
+.host-popup-actions .hint { margin-left: auto; font-size: 11px; }
+.host-list { display: flex; flex-direction: column; gap: 4px; max-height: 210px; overflow-y: auto; }
 .host-chip {
-  display: inline-flex; align-items: center; gap: 6px;
-  padding: 4px 9px; border-radius: 999px; border: 1px solid var(--border);
-  background: var(--surface); font-size: 12px; cursor: pointer; user-select: none;
+  display: flex; align-items: center; gap: 7px;
+  padding: 6px 9px; border-radius: 7px; border: 1px solid var(--border);
+  background: var(--surface-2); font-size: 12px; cursor: pointer; user-select: none;
 }
 .host-chip.checked { border-color: var(--accent); background: var(--primary-card-bg); }
 .host-chip input { accent-color: var(--accent); width: 13px; height: 13px; margin: 0; }
-.host-chip .host-online { color: var(--green); }
-.host-chip .host-offline { color: var(--muted); }
-.host-actions { display: flex; align-items: center; gap: 6px; margin-left: auto; }
+.host-chip .host-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.host-chip .host-online { color: var(--green); margin-left: auto; }
+.host-chip .host-offline { color: var(--muted); margin-left: auto; }
 .btn-xs { padding: 3px 8px; font-size: 11px; font-weight: 600; }
 
 .overview-view, .settings-view {
   display: flex; flex-direction: column; gap: 16px;
   padding: 16px 22px 28px; max-width: 1680px; margin: 0 auto;
 }
-.table-controls { display: flex; align-items: center; gap: 7px; font-size: 12px; color: var(--muted); }
+.table-controls { display: flex; align-items: center; gap: 7px; font-size: 12px; color: var(--muted); flex-wrap: wrap; }
 .table-controls select {
   background: var(--input-bg); border: 1px solid var(--border); border-radius: 7px;
   padding: 4px 8px; font-size: 12px; outline: none; cursor: pointer;
 }
 .table-controls select:focus { border-color: var(--accent); }
+.control-sep { width: 1px; height: 16px; background: var(--border); }
 .overview-table th, .overview-table td { text-align: left; padding: 7px 10px; }
-.overview-table th:nth-child(n+5):nth-child(-n+16),
-.overview-table td:nth-child(n+5):nth-child(-n+16) { text-align: right; }
+.overview-table th:nth-child(n+6):nth-child(-n+17),
+.overview-table td:nth-child(n+6):nth-child(-n+17) { text-align: right; }
+.overview-table .col-check, .overview-table td:first-child { width: 34px; text-align: center; }
+.overview-table input[type="checkbox"] { accent-color: var(--accent); width: 14px; height: 14px; cursor: pointer; }
 .overview-table .col-target { max-width: 180px; overflow: hidden; text-overflow: ellipsis; }
 .table-wrap { max-height: none; }
 .table-empty { padding: 24px; text-align: center; color: var(--muted); font-size: 13px; }
@@ -388,5 +405,4 @@ tbody tr:hover { background: var(--row-hover); }
   .card-value { font-size: 22px; }
   .settings-grid { grid-template-columns: 1fr; padding: 12px; }
   .overview-view, .settings-view { padding: 12px; }
-  .hostbar { padding: 7px 12px; }
 }

@@ -175,7 +175,7 @@ const I18N = {
     actionStop: '停止',
     actionClose: '关闭',
     localHost: '本机',
-    hostSelect: '选择主机',
+    hostSelect: '目标主机',
     hostAll: '全选',
     hostInvert: '反选',
     hostSummary: '已选 {n}/{total} 台',
@@ -197,7 +197,7 @@ const I18N = {
     clientGenOk: '分享码已生成，可复制给服务端',
     clientGenFail: '生成失败：',
     serverSettings: '服务端设置',
-    serverDesc: '将其他客户端生成的分享码粘贴到下方，一行一个服务器；提交后可在「选择主机」中勾选并远程下发任务。',
+    serverDesc: '将其他客户端生成的分享码粘贴到下方，一行一个服务器；提交后可在「目标主机」中勾选并远程下发任务。',
     serverCodesLabel: '服务器分享码（一行一个）',
     saveServers: '提交服务器',
     serverSaved: '已保存 {n} 台服务器',
@@ -209,6 +209,18 @@ const I18N = {
     msgRemoteReceived: '收到远程任务：{host}',
     msgPasswordTooLong: '密码不能超过 16 位',
     msgPortInvalid: '请输入 1-65535 的端口',
+    hostPicked: '本机 +{n} 台',
+    localTask: '本地任务',
+    remoteTask: '远程任务（{host}）',
+    tabLocalName: '本地任务 {n}',
+    tabRemoteName: '远程任务 {n}',
+    pauseSelected: '暂停选中',
+    pauseAll: '暂停所有',
+    msgPausedSelected: '已暂停 {n} 个任务',
+    msgPausedAll: '已暂停所有运行中的任务（{n} 个）',
+    msgNoTasksSelected: '请先勾选要暂停的任务',
+    checkAllTasks: '全选当前页任务',
+    selectedTasks: '已选 {n} 个',
   },
   en: {
     docTitle: 'WebBenchmark · Web Server Performance Test',
@@ -384,7 +396,7 @@ const I18N = {
     actionStop: 'Stop',
     actionClose: 'Close',
     localHost: 'Local',
-    hostSelect: 'Select hosts',
+    hostSelect: 'Target hosts',
     hostAll: 'Select all',
     hostInvert: 'Invert',
     hostSummary: '{n}/{total} selected',
@@ -418,6 +430,18 @@ const I18N = {
     msgRemoteReceived: 'Remote task received: {host}',
     msgPasswordTooLong: 'Password must be 0-16 characters',
     msgPortInvalid: 'Enter a port between 1 and 65535',
+    hostPicked: 'Local +{n}',
+    localTask: 'Local task',
+    remoteTask: 'Remote task ({host})',
+    tabLocalName: 'Local task {n}',
+    tabRemoteName: 'Remote task {n}',
+    pauseSelected: 'Stop selected',
+    pauseAll: 'Stop all',
+    msgPausedSelected: 'Stopped {n} task(s)',
+    msgPausedAll: 'Stopped all running tasks ({n})',
+    msgNoTasksSelected: 'Select tasks to stop first',
+    checkAllTasks: 'Select all tasks on this page',
+    selectedTasks: '{n} selected',
   },
   ja: {
     docTitle: 'WebBenchmark · Webサーバー性能試験',
@@ -593,7 +617,7 @@ const I18N = {
     actionStop: '停止',
     actionClose: '閉じる',
     localHost: 'ローカル',
-    hostSelect: 'ホスト選択',
+    hostSelect: '対象ホスト',
     hostAll: 'すべて選択',
     hostInvert: '反転選択',
     hostSummary: '{n}/{total} 台選択',
@@ -627,6 +651,18 @@ const I18N = {
     msgRemoteReceived: 'リモートタスクを受信：{host}',
     msgPasswordTooLong: 'パスワードは16文字以内',
     msgPortInvalid: '1〜65535 のポートを入力',
+    hostPicked: 'ローカル +{n} 台',
+    localTask: 'ローカルタスク',
+    remoteTask: 'リモートタスク（{host}）',
+    tabLocalName: 'ローカルタスク {n}',
+    tabRemoteName: 'リモートタスク {n}',
+    pauseSelected: '選択を停止',
+    pauseAll: 'すべて停止',
+    msgPausedSelected: '{n} 件のタスクを停止しました',
+    msgPausedAll: '実行中の全タスクを停止しました（{n} 件）',
+    msgNoTasksSelected: '停止するタスクを選択してください',
+    checkAllTasks: 'このページの全タスクを選択',
+    selectedTasks: '{n} 件選択',
   },
   ru: {
     docTitle: 'WebBenchmark · Тест производительности веб-сервера',
@@ -802,7 +838,7 @@ const I18N = {
     actionStop: 'Остановить',
     actionClose: 'Закрыть',
     localHost: 'Локальный',
-    hostSelect: 'Выбор хостов',
+    hostSelect: 'Целевые хосты',
     hostAll: 'Выбрать все',
     hostInvert: 'Инвертировать',
     hostSummary: 'Выбрано {n}/{total}',
@@ -836,6 +872,18 @@ const I18N = {
     msgRemoteReceived: 'Получена удалённая задача: {host}',
     msgPasswordTooLong: 'Пароль не длиннее 16 символов',
     msgPortInvalid: 'Укажите порт 1–65535',
+    hostPicked: 'Локальный +{n}',
+    localTask: 'Локальная задача',
+    remoteTask: 'Удалённая задача ({host})',
+    tabLocalName: 'Локальная задача {n}',
+    tabRemoteName: 'Удалённая задача {n}',
+    pauseSelected: 'Остановить выбранные',
+    pauseAll: 'Остановить все',
+    msgPausedSelected: 'Остановлено задач: {n}',
+    msgPausedAll: 'Остановлены все активные задачи ({n})',
+    msgNoTasksSelected: 'Сначала выберите задачи',
+    checkAllTasks: 'Выбрать все задачи на странице',
+    selectedTasks: 'Выбрано: {n}',
   },
   'zh-TW': {
     docTitle: 'WebBenchmark · 網頁伺服器效能測試',
@@ -1011,7 +1059,7 @@ const I18N = {
     actionStop: '停止',
     actionClose: '關閉',
     localHost: '本機',
-    hostSelect: '選擇主機',
+    hostSelect: '目標主機',
     hostAll: '全選',
     hostInvert: '反選',
     hostSummary: '已選 {n}/{total} 台',
@@ -1033,7 +1081,7 @@ const I18N = {
     clientGenOk: '分享碼已產生，可複製給伺服器',
     clientGenFail: '產生失敗：',
     serverSettings: '伺服器設定',
-    serverDesc: '將其他客戶端產生的分享碼貼上，一行一台伺服器；送出後可在「選擇主機」勾選並遠端下發任務。',
+    serverDesc: '將其他客戶端產生的分享碼貼上，一行一台伺服器；送出後可在「目標主機」勾選並遠端下發任務。',
     serverCodesLabel: '伺服器分享碼（一行一台）',
     saveServers: '提交伺服器',
     serverSaved: '已儲存 {n} 台伺服器',
@@ -1045,6 +1093,18 @@ const I18N = {
     msgRemoteReceived: '收到遠端任務：{host}',
     msgPasswordTooLong: '密碼不能超過 16 位',
     msgPortInvalid: '請輸入 1-65535 的連接埠',
+    hostPicked: '本機 +{n} 台',
+    localTask: '本機任務',
+    remoteTask: '遠端任務（{host}）',
+    tabLocalName: '本機任務 {n}',
+    tabRemoteName: '遠端任務 {n}',
+    pauseSelected: '暫停選中',
+    pauseAll: '暫停所有',
+    msgPausedSelected: '已暫停 {n} 個任務',
+    msgPausedAll: '已暫停所有執行中的任務（{n} 個）',
+    msgNoTasksSelected: '請先勾選要暫停的任務',
+    checkAllTasks: '全選目前頁任務',
+    selectedTasks: '已選 {n} 個',
   },
   es: {
     docTitle: 'WebBenchmark · Prueba de rendimiento de servidor web',
@@ -1220,7 +1280,7 @@ const I18N = {
     actionStop: 'Detener',
     actionClose: 'Cerrar',
     localHost: 'Local',
-    hostSelect: 'Seleccionar equipos',
+    hostSelect: 'Equipos destino',
     hostAll: 'Seleccionar todos',
     hostInvert: 'Invertir',
     hostSummary: '{n}/{total} seleccionados',
@@ -1254,6 +1314,18 @@ const I18N = {
     msgRemoteReceived: 'Tarea remota recibida: {host}',
     msgPasswordTooLong: 'La contraseña debe tener 0-16 caracteres',
     msgPortInvalid: 'Introduzca un puerto entre 1 y 65535',
+    hostPicked: 'Local +{n}',
+    localTask: 'Tarea local',
+    remoteTask: 'Tarea remota ({host})',
+    tabLocalName: 'Tarea local {n}',
+    tabRemoteName: 'Tarea remota {n}',
+    pauseSelected: 'Detener seleccionadas',
+    pauseAll: 'Detener todas',
+    msgPausedSelected: 'Se detuvieron {n} tarea(s)',
+    msgPausedAll: 'Se detuvieron todas las tareas en curso ({n})',
+    msgNoTasksSelected: 'Seleccione tareas para detener',
+    checkAllTasks: 'Seleccionar todas las tareas de la página',
+    selectedTasks: '{n} seleccionadas',
   },
 };
 
@@ -1297,6 +1369,9 @@ let overviewHistory = [];
 let lastOverviewSample = 0;
 let overviewPageSize = parseInt(localStorage.getItem(LS_PAGE) || '20', 10) || 20;
 let overviewPage = 1;
+let selectedTaskIds = new Set();
+let overviewRenderPending = false;
+let lastOverviewRender = 0;
 let relayServers = [];
 let lastRelayInfo = null;
 let selectedHosts = new Set(['local']);
@@ -1379,6 +1454,11 @@ function applyLang(next) {
   renderOverview();
   renderServerList();
   if (!$('clientResult').hidden) renderShareInfo(lastRelayInfo);
+}
+
+function formatNumber(n) {
+  const v = Number(n || 0);
+  return Number.isFinite(v) ? Math.round(v).toLocaleString('en-US') : '0';
 }
 
 function formatBytes(v) {
@@ -1606,24 +1686,34 @@ function updateRunBadge() {
   if (sub) sub.textContent = n + ' / ' + taskOrder.length;
 }
 
+function isRemoteTask(ui) {
+  return !!(ui && ui.summary && ui.summary.host);
+}
+
+function tabTitle(ui, idx) {
+  const key = isRemoteTask(ui) ? 'tabRemoteName' : 'tabLocalName';
+  return t(key).replace('{n}', idx);
+}
+
 function renderTabBar() {
   const list = $('tabList');
   list.innerHTML = '';
   for (const id of taskOrder) {
     const ui = taskUI[id] || (taskUI[id] = makeUI(taskDrafts[id]));
     const idx = taskOrder.indexOf(id) + 1;
+    const label = tabTitle(ui, idx);
     const item = document.createElement('div');
     item.className = 'tab-item ' + taskState(ui) + (view === 'task' && id === activeId ? ' active' : '');
     item.dataset.tabId = id;
     item.setAttribute('role', 'tab');
-    item.title = t('tabName').replace('{n}', idx);
+    item.title = label;
     const dot = document.createElement('span');
     dot.className = 'tab-dot';
     const main = document.createElement('div');
     main.className = 'tab-main';
     const title = document.createElement('span');
     title.className = 'tab-title';
-    title.textContent = t('tabName').replace('{n}', idx);
+    title.textContent = label;
     const sub = document.createElement('span');
     sub.className = 'tab-sub';
     sub.textContent = tabSubText(ui);
@@ -1956,11 +2046,11 @@ function renderSnapshot(snap) {
   $('mAvg').textContent = formatRate(snap.avgRate);
   $('mPeak').textContent = formatRate(snap.peakRate);
   $('mBytes').textContent = formatBytes(snap.bytes);
-  $('mRequests').textContent = snap.rawMode ? String(snap.rawSent) : String(snap.requests);
-  $('mFailed').textContent = String(snap.failed);
+  $('mRequests').textContent = formatNumber(snap.rawMode ? snap.rawSent : snap.requests);
+  $('mFailed').textContent = formatNumber(snap.failed);
   $('mElapsed').textContent = formatDuration(snap.elapsed);
   $('mConc').textContent = String(snap.concurrency);
-  $('mBreakdown').textContent = snap.timedOut + ' / ' + snap.rejected;
+  $('mBreakdown').textContent = formatNumber(snap.timedOut) + ' / ' + formatNumber(snap.rejected);
   $('mTarget').textContent = snap.target || '—';
   $('mTarget').title = snap.target || '';
   $('mIPs').textContent = snap.targetIPs || '—';
@@ -2028,7 +2118,7 @@ function connectStream() {
       else showView('overview');
     } else {
       renderTabBar();
-      if (view === 'overview') renderOverview();
+      if (view === 'overview') scheduleOverviewRender();
     }
     persistTasks();
   });
@@ -2050,7 +2140,7 @@ function connectStream() {
       if (id === activeId) renderLogs(ui.logs);
     }
     if (view === 'task' && id === activeId) renderSnapshot(snap);
-    if (view === 'overview') renderOverview();
+    if (view === 'overview') scheduleOverviewRender();
     updateTabBadges();
   });
   eventSource.addEventListener('snapshot', onSnap);
@@ -2093,18 +2183,38 @@ function showView(next) {
   if (next === 'settings') { loadRelayClient(); loadRelayServers(); }
 }
 
+// 多路 SSE 每 0.5 秒各推送一次，多个任务的 snapshot 会在同一窗口到达；
+// 合并为一次总仪表盘渲染，避免 N 个任务时每 0.5 秒重建 N 次表格与曲线。
+function scheduleOverviewRender() {
+  if (view !== 'overview') return;
+  const now = Date.now();
+  const wait = 450 - (now - lastOverviewRender);
+  if (wait <= 0) {
+    lastOverviewRender = now;
+    renderOverview();
+    return;
+  }
+  if (overviewRenderPending) return;
+  overviewRenderPending = true;
+  setTimeout(() => {
+    overviewRenderPending = false;
+    lastOverviewRender = Date.now();
+    if (view === 'overview') renderOverview();
+  }, wait);
+}
+
 function sampleOverview() {
+  const now = Date.now();
+  if (now - lastOverviewSample < 450) return;
+  lastOverviewSample = now;
   let sum = 0;
   for (const id of taskOrder) {
     const u = taskUI[id];
     if (u && u.latest) sum += (u.latest.nowRate || 0);
   }
-  const now = Date.now();
-  if (now - lastOverviewSample < 450) return;
-  lastOverviewSample = now;
   overviewHistory.push(sum);
   if (overviewHistory.length > 90) overviewHistory = overviewHistory.slice(-90);
-  if (view === 'overview') drawChart(overviewHistory, 'overviewChart', 'ovChartEmpty');
+  if (view === 'overview') scheduleOverviewRender();
 }
 
 function phaseLabel(snap) {
@@ -2115,6 +2225,7 @@ function phaseLabel(snap) {
 }
 
 function renderOverview() {
+  for (const id of [...selectedTaskIds]) if (!taskUI[id]) selectedTaskIds.delete(id);
   const uis = taskOrder.map((id) => taskUI[id]).filter(Boolean);
   const snaps = uis.map((u) => taskView(u));
   const sum = (fn) => snaps.reduce((a, s) => a + (fn(s) || 0), 0);
@@ -2131,9 +2242,9 @@ function renderOverview() {
   $('ovAvg').textContent = formatRate(avgRate);
   $('ovPeak').textContent = formatRate(peakRate);
   $('ovBytes').textContent = formatBytes(sum((s) => s.bytes));
-  $('ovRequests').textContent = String(sum((s) => s.rawMode ? s.rawSent : s.requests));
-  $('ovFailed').textContent = String(sum((s) => s.failed));
-  $('ovBreakdown').textContent = sum((s) => s.timedOut) + ' / ' + sum((s) => s.rejected);
+  $('ovRequests').textContent = formatNumber(sum((s) => s.rawMode ? s.rawSent : s.requests));
+  $('ovFailed').textContent = formatNumber(sum((s) => s.failed));
+  $('ovBreakdown').textContent = formatNumber(sum((s) => s.timedOut)) + ' / ' + formatNumber(sum((s) => s.rejected));
   $('ovElapsed').textContent = formatDuration(snaps.reduce((a, s) => Math.max(a, s.elapsed || 0), 0));
   $('ovConc').textContent = String(sum((s) => s.concurrency));
   $('ovProcCPU').textContent = sum((s) => s.procCPU).toFixed(1) + '%';
@@ -2164,17 +2275,30 @@ function renderOverview() {
     const s = taskView(ui);
     const status = taskState(ui);
     const tr = document.createElement('tr');
+    const chkTd = document.createElement('td');
+    const chk = document.createElement('input');
+    chk.type = 'checkbox';
+    chk.className = 'ov-row-check';
+    chk.dataset.checkId = id;
+    chk.checked = selectedTaskIds.has(id);
+    chk.title = tabTitle(ui, taskOrder.indexOf(id) + 1);
+    chk.addEventListener('change', () => {
+      if (chk.checked) selectedTaskIds.add(id); else selectedTaskIds.delete(id);
+      syncOverviewSelection(pageIDs);
+    });
+    chkTd.appendChild(chk);
+    tr.appendChild(chkTd);
     const cells = [
-      (ui.summary && ui.summary.host) || t('localHost'),
-      t('tabName').replace('{n}', taskOrder.indexOf(id) + 1),
+      isRemoteTask(ui) ? t('remoteTask').replace('{host}', ui.summary.host) : t('localTask'),
+      tabTitle(ui, taskOrder.indexOf(id) + 1),
       t('status' + status.charAt(0).toUpperCase() + status.slice(1)),
       s.target || ui.config.Target || '—',
       formatRate(s.nowRate) + '/s',
       formatRate(s.avgRate) + '/s',
       formatRate(s.peakRate) + '/s',
       formatBytes(s.bytes),
-      String(s.rawMode ? s.rawSent : s.requests),
-      String(s.failed || 0) + ' (' + (s.timedOut || 0) + '/' + (s.rejected || 0) + ')',
+      formatNumber(s.rawMode ? s.rawSent : s.requests),
+      formatNumber(s.failed || 0) + ' (' + formatNumber(s.timedOut || 0) + '/' + formatNumber(s.rejected || 0) + ')',
       formatDuration(s.elapsed),
       String(s.concurrency || 0) + ' / ' + (s.running ? phaseLabel(s) : t('idle')),
       (s.procCPU || 0).toFixed(1) + '%',
@@ -2219,6 +2343,24 @@ function renderOverview() {
   $('ovPageInfo').textContent = t('pageInfo').replace('{page}', overviewPage).replace('{total}', pages).replace('{count}', total);
   $('ovPrev').disabled = overviewPage <= 1;
   $('ovNext').disabled = overviewPage >= pages;
+  syncOverviewSelection(pageIDs);
+}
+
+function syncOverviewSelection(pageIDs) {
+  const valid = pageIDs.filter((id) => taskUI[id]);
+  const checked = valid.filter((id) => selectedTaskIds.has(id)).length;
+  const all = $('ovCheckAll');
+  all.checked = valid.length > 0 && checked === valid.length;
+  all.indeterminate = checked > 0 && checked < valid.length;
+  all.title = t('checkAllTasks');
+  $('ovSelectedCount').textContent = selectedTaskIds.size
+    ? t('selectedTasks').replace('{n}', selectedTaskIds.size) : '';
+  $('ovPauseSelected').disabled = selectedTaskIds.size === 0;
+  const runningCount = taskOrder.filter((id) => {
+    const ui = taskUI[id];
+    return ui && taskView(ui).running;
+  }).length;
+  $('ovPauseAll').disabled = runningCount === 0;
 }
 
 function persistHosts() {
@@ -2226,6 +2368,11 @@ function persistHosts() {
     localStorage.setItem(LS_HOSTS, JSON.stringify(relayServers));
     localStorage.setItem(LS_SELECTED, JSON.stringify([...selectedHosts]));
   } catch (e) {}
+}
+
+function setHostPopup(open) {
+  $('hostPopup').hidden = !open;
+  $('btnHostToggle').setAttribute('aria-expanded', String(open));
 }
 
 function renderHostBar() {
@@ -2249,6 +2396,7 @@ function renderHostBar() {
       renderHostBar();
     });
     const txt = document.createElement('span');
+    txt.className = 'host-name';
     txt.textContent = h.label;
     const dot = document.createElement('span');
     dot.className = h.online ? 'host-online' : 'host-offline';
@@ -2258,6 +2406,9 @@ function renderHostBar() {
     list.appendChild(label);
   }
   $('hostSummary').textContent = t('hostSummary').replace('{n}', selectedHosts.size).replace('{total}', all.length);
+  const remoteSelected = [...selectedHosts].filter((k) => k !== 'local').length;
+  $('hostPickerText').textContent = remoteSelected > 0
+    ? t('hostPicked').replace('{n}', remoteSelected) : t('localHost');
   persistHosts();
 }
 
@@ -2395,7 +2546,7 @@ function bindUI() {
       return;
     }
     const item = e.target.closest('.tab-item');
-    if (item && item.dataset.tabId !== activeId) activateTask(item.dataset.tabId);
+    if (item && (item.dataset.tabId !== activeId || view !== 'task')) activateTask(item.dataset.tabId);
   });
 
   $('btnReset').addEventListener('click', () => {
@@ -2517,6 +2668,54 @@ function bindUI() {
   });
   $('ovPrev').addEventListener('click', () => { if (overviewPage > 1) { overviewPage--; renderOverview(); } });
   $('ovNext').addEventListener('click', () => { overviewPage++; renderOverview(); });
+
+  const stopTasks = async (ids) => {
+    let done = 0;
+    await Promise.all(ids.map((id) => api('/api/tasks/' + encodeURIComponent(id) + '/stop', { method: 'POST' })
+      .then(() => { done++; }).catch(() => {})));
+    return done;
+  };
+  $('ovCheckAll').addEventListener('change', (e) => {
+    const start = (overviewPage - 1) * overviewPageSize;
+    const pageIDs = taskOrder.slice(start, start + overviewPageSize);
+    for (const id of pageIDs) {
+      if (e.target.checked) selectedTaskIds.add(id); else selectedTaskIds.delete(id);
+    }
+    renderOverview();
+  });
+  $('ovPauseSelected').addEventListener('click', async () => {
+    if (selectedTaskIds.size === 0) {
+      setMessage(t('msgNoTasksSelected'), false, 'msgNoTasksSelected');
+      return;
+    }
+    const ids = [...selectedTaskIds].filter((id) => {
+      const ui = taskUI[id];
+      return ui && taskView(ui).running;
+    });
+    const n = await stopTasks(ids);
+    selectedTaskIds.clear();
+    renderOverview();
+    setMessage(t('msgPausedSelected').replace('{n}', n), true);
+  });
+  $('ovPauseAll').addEventListener('click', async () => {
+    const ids = taskOrder.filter((id) => {
+      const ui = taskUI[id];
+      return ui && taskView(ui).running;
+    });
+    if (ids.length === 0) return;
+    const n = await stopTasks(ids);
+    selectedTaskIds.clear();
+    renderOverview();
+    setMessage(t('msgPausedAll').replace('{n}', n), true);
+  });
+
+  $('btnHostToggle').addEventListener('click', (e) => {
+    e.stopPropagation();
+    setHostPopup($('hostPopup').hidden);
+  });
+  $('hostPopup').addEventListener('click', (e) => e.stopPropagation());
+  document.addEventListener('click', () => setHostPopup(false));
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setHostPopup(false); });
 
   $('btnHostAll').addEventListener('click', () => {
     selectedHosts = new Set(['local'].concat(relayServers.map((s) => s.host)));

@@ -48,16 +48,6 @@
   <div id="tabRunningCount" class="tab-running-count"></div>
 </div>
 
-<div class="hostbar">
-  <span class="host-label" data-i18n="hostSelect">选择主机</span>
-  <div id="hostList" class="host-list"></div>
-  <div class="host-actions">
-    <button id="btnHostAll" class="btn btn-ghost btn-xs" type="button" data-i18n="hostAll">全选</button>
-    <button id="btnHostInvert" class="btn btn-ghost btn-xs" type="button" data-i18n="hostInvert">反选</button>
-    <span id="hostSummary" class="hint"></span>
-  </div>
-</div>
-
 <!-- 首页：总仪表盘 -->
 <section id="overviewView" class="overview-view">
   <div class="rate-cards">
@@ -111,6 +101,10 @@
     <div class="panel-head">
       <h2 data-i18n="overviewTableTitle">任务总览</h2>
       <div class="table-controls">
+        <button id="ovPauseSelected" class="btn btn-danger btn-sm" type="button" data-i18n="pauseSelected">暂停选中</button>
+        <button id="ovPauseAll" class="btn btn-ghost btn-sm" type="button" data-i18n="pauseAll">暂停所有</button>
+        <span id="ovSelectedCount" class="hint"></span>
+        <span class="control-sep"></span>
         <label for="ovPageSize" data-i18n="pageSize">每页显示</label>
         <select id="ovPageSize">
           <option value="10">10</option>
@@ -124,6 +118,7 @@
       <table class="overview-table">
         <thead>
           <tr>
+            <th class="col-check"><input id="ovCheckAll" type="checkbox" aria-label="Select all"></th>
             <th data-i18n="colHost">主机</th>
             <th data-i18n="colTask">任务</th>
             <th data-i18n="colStatus">状态</th>
@@ -335,6 +330,23 @@
         </div>
       </details>
 
+      <div id="hostPicker" class="host-picker">
+        <div class="host-picker-head">
+          <span class="host-picker-label" data-i18n="hostSelect">目标主机</span>
+          <button id="btnHostToggle" class="host-picker-trigger" type="button" aria-expanded="false">
+            <span id="hostPickerText">本机</span><span class="host-caret">▾</span>
+          </button>
+        </div>
+        <div id="hostPopup" class="host-popup" hidden>
+          <div class="host-popup-actions">
+            <button id="btnHostAll" class="btn btn-ghost btn-xs" type="button" data-i18n="hostAll">全选</button>
+            <button id="btnHostInvert" class="btn btn-ghost btn-xs" type="button" data-i18n="hostInvert">反选</button>
+            <span id="hostSummary" class="hint"></span>
+          </div>
+          <div id="hostList" class="host-list"></div>
+        </div>
+      </div>
+
       <div class="action-bar">
         <button id="btnStart" class="btn btn-primary" type="button" data-i18n="start">开始测试</button>
         <button id="btnStop" class="btn btn-danger" type="button" disabled data-i18n="stop">停止测试</button>
@@ -472,7 +484,7 @@
 
       <div class="settings-card">
         <h3 data-i18n="serverSettings">服务端设置</h3>
-        <p class="settings-desc" data-i18n="serverDesc">将其他客户端生成的分享码粘贴到下方，一行一个服务器；提交后可在「选择主机」中勾选并远程下发任务。</p>
+        <p class="settings-desc" data-i18n="serverDesc">将其他客户端生成的分享码粘贴到下方，一行一个服务器；提交后可在「目标主机」中勾选并远程下发任务。</p>
         <div class="field">
           <label for="setServers" data-i18n="serverCodesLabel">服务器分享码（一行一个）</label>
           <textarea id="setServers" rows="8" placeholder="192.168.1.10:8080:123456&#10;192.168.1.11:8080:654321"></textarea>
