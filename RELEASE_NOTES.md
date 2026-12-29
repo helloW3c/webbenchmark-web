@@ -1,4 +1,4 @@
-# Release 0.14.5-web / 发布说明
+# Release 0.14.6-web / 发布说明
 
 > 本文件可直接用作 GitHub Release 正文；中文在前，English 在后。
 > This file is ready to paste as the GitHub Release body — Chinese first, English follows.
@@ -9,16 +9,25 @@
 
 ### 发布概览
 
-基于 [maintell/webBenchmark](https://github.com/maintell/webBenchmark) v0.14 核心压测引擎的容器化 Web 控制台。本版本 `0.14.5` 新增**总仪表盘首页**、**客户端 / 服务端设置**与**主机选择及远程任务下发**三大能力：打开即一屏汇总本机与所有远程任务的实时吞吐量与资源指标，通过分享码建立多主机信任关系，支持从服务端勾选本机与多台远程客户端并一键下发同一压测配置，所有语言同步一致。此前版本已具备多任务标签页、9 类条件停止、六语言、明暗主题与柠檬闪电图标。
+基于 [maintell/webBenchmark](https://github.com/maintell/webBenchmark) v0.14 核心压测引擎的容器化 Web 控制台。自 `0.14.5` 起提供**总仪表盘首页**、**客户端 / 服务端设置**与**主机选择及远程任务下发**三大能力：打开即一屏汇总本机与所有远程任务的实时吞吐量与资源指标，通过分享码建立多主机信任关系，支持从服务端勾选本机与多台远程客户端并一键下发同一压测配置，所有语言同步一致。此前版本已具备多任务标签页、9 类条件停止、六语言、明暗主题与柠檬闪电图标。
+
+本版本为 **0.14.6 修复版**，解决分享码复制失败与任务标签增删竞态两类问题，并保留 0.14.5 的全部能力。
 
 随本版本同步发布中英双语[需求规格说明书](REQUIREMENTS.md)，包含功能需求、交互规则、接口契约与验收标准。
 
-- **版本号**：`0.14.5-web`（对应上游 `0.14`）
-- **镜像地址**：`wc837/webbenchmark-web:latest`、`wc837/webbenchmark-web:0.14.5`
-- **镜像摘要**：`sha256:cece78775893a2be99ef26fb3da2b107eb22f80db5d824e5f43180074a11a7c5`
+- **版本号**：`0.14.6-web`（对应上游 `0.14`）
+- **镜像地址**：`wc837/webbenchmark-web:latest`、`wc837/webbenchmark-web:0.14.6`
+- **镜像摘要**：`sha256:47a3eddb93c36d768faf8f8b807cc1baaec2f95a8e8fd4715784a9f0b7dbb749`
 - **许可证**：MIT（见 `LICENSE`）
 
-### 本次新增
+### 本次修复（0.14.6）
+
+| 问题 | 修复内容 |
+| --- | --- |
+| **分享码复制失败** | 原先仅调用受安全上下文限制的 Clipboard API，在 HTTP 局域网访问或嵌入预览中会报「复制失败，请手动复制」；现优先使用 Clipboard API，不可用时自动降级为文本选区复制，分享码与本机 IP / 端口 / 密码均可一键复制 |
+| **任务标签重复 / 同时关闭两个** | 根因是关闭标签时前端用删除前的数组下标 `splice`，与后端 SSE 推送的权威 `tasks` 列表竞态，导致误删其他标签并让前后端任务数不一致，全部关闭后新建会出现两个标签；现改为按任务 ID 幂等移除、去除关闭最后一个标签时的自动补建、对新建 / 关闭操作加防重入，并原子化后端 `ensureAtLeastOne`；允许 0 个任务标签，点击 `+` 始终只新建 1 个任务 |
+
+### 0.14.5 新增能力
 
 | 模块 | 内容 |
 | --- | --- |
@@ -51,7 +60,7 @@
 **方式一：直接拉取 Docker Hub 镜像**
 
 ```bash
-docker run -d --name webbenchmark-web -p 8080:8080 wc837/webbenchmark-web:0.14.5
+docker run -d --name webbenchmark-web -p 8080:8080 wc837/webbenchmark-web:0.14.6
 ```
 
 浏览器打开 `http://localhost:8080`，默认进入总仪表盘；点击标签栏 `+` 新建并行任务，点击右上角 ⚙ 配置客户端 / 服务端。
@@ -59,16 +68,16 @@ docker run -d --name webbenchmark-web -p 8080:8080 wc837/webbenchmark-web:0.14.5
 **方式二：解压源码包后用 compose 构建**
 
 ```bash
-tar -xzf webbenchmark-docker-0.14.5.tar.gz
-cd webbenchmark-docker-0.14.5
+tar -xzf webbenchmark-docker-0.14.6.tar.gz
+cd webbenchmark-docker-0.14.6
 docker compose up -d --build
 ```
 
 **方式三：离线加载镜像包**
 
 ```bash
-docker load -i webbenchmark-web-0.14.5-image.tar
-docker run -d --name webbenchmark-web -p 8080:8080 wc837/webbenchmark-web:0.14.5
+docker load -i webbenchmark-web-0.14.6-image.tar
+docker run -d --name webbenchmark-web -p 8080:8080 wc837/webbenchmark-web:0.14.6
 ```
 
 > 压测宿主机上的服务时，目标地址填 `http://host.docker.internal:<端口>/`，或在 `docker run` 中使用 `--network=host`。
@@ -78,9 +87,9 @@ docker run -d --name webbenchmark-web -p 8080:8080 wc837/webbenchmark-web:0.14.5
 
 | 文件 | 说明 |
 | --- | --- |
-| `webbenchmark-docker-0.14.5.tar.gz` | 完整源码 + 前端 + Docker 配置 + 双语文档与需求规格（Linux/macOS） |
-| `webbenchmark-docker-0.14.5.zip` | 同上（Windows 友好） |
-| `webbenchmark-web-0.14.5-image.tar` | `docker save` 导出的离线镜像，可 `docker load` 直接运行 |
+| `webbenchmark-docker-0.14.6.tar.gz` | 完整源码 + 前端 + Docker 配置 + 双语文档与需求规格（Linux/macOS） |
+| `webbenchmark-docker-0.14.6.zip` | 同上（Windows 友好） |
+| `webbenchmark-web-0.14.6-image.tar` | `docker save` 导出的离线镜像，可 `docker load` 直接运行 |
 | `SHA256SUMS.txt` | 上述文件的 SHA256 校验和 |
 
 校验：
@@ -102,21 +111,21 @@ sha256sum -c SHA256SUMS.txt
 1. 将本目录推送到 `main` 分支：
    ```bash
    git add .
-   git commit -m "Release 0.14.5-web: overview dashboard, client/server relay and multi-host dispatch"
+   git commit -m "Release 0.14.6-web: overview dashboard, client/server relay and multi-host dispatch"
    git push -u origin main
    ```
-2. 进入仓库 **Releases → Draft a new release**，Tag 填 `v0.14.5-web`，标题填 `0.14.5-web — 总仪表盘与多主机远程下发 Web 压测控制台 / Overview Dashboard & Multi-host Web Benchmark Console`，正文粘贴本 `RELEASE_NOTES.md`。
-3. 上传 `webbenchmark-docker-0.14.5.tar.gz`、`webbenchmark-docker-0.14.5.zip`、`SHA256SUMS.txt`（可选附离线镜像 tar）并发布。
+2. 进入仓库 **Releases → Draft a new release**，Tag 填 `v0.14.6-web`，标题填 `0.14.6-web — 总仪表盘与多主机远程下发 Web 压测控制台 / Overview Dashboard & Multi-host Web Benchmark Console`，正文粘贴本 `RELEASE_NOTES.md`。
+3. 上传 `webbenchmark-docker-0.14.6.tar.gz`、`webbenchmark-docker-0.14.6.zip`、`SHA256SUMS.txt`（可选附离线镜像 tar）并发布。
 
 命令行方式（已安装并登录 [gh](https://cli.github.com/) 时）：
 
 ```bash
-gh release create v0.14.5-web \
-  --title "0.14.5-web — 总仪表盘与多主机远程下发 Web 压测控制台 / Overview Dashboard & Multi-host Web Benchmark Console" \
+gh release create v0.14.6-web \
+  --title "0.14.6-web — 总仪表盘与多主机远程下发 Web 压测控制台 / Overview Dashboard & Multi-host Web Benchmark Console" \
   --notes-file RELEASE_NOTES.md \
-  webbenchmark-docker-0.14.5.tar.gz \
-  webbenchmark-docker-0.14.5.zip \
-  webbenchmark-web-0.14.5-image.tar \
+  webbenchmark-docker-0.14.6.tar.gz \
+  webbenchmark-docker-0.14.6.zip \
+  webbenchmark-web-0.14.6-image.tar \
   SHA256SUMS.txt
 ```
 
@@ -126,16 +135,25 @@ gh release create v0.14.5-web \
 
 ### Release Overview
 
-A containerized web benchmarking console built on the [maintell/webBenchmark](https://github.com/maintell/webBenchmark) v0.14 core engine. Version `0.14.5` introduces three major capabilities: an **Overview Dashboard** as the default landing page, **Client / Server Settings**, and **Host Selection with Remote Task Dispatch**. Operators see one aggregate view of all local and remote tasks, establish host trust through share codes, and dispatch one benchmark configuration to the local machine plus multiple remote clients in one click — localized consistently across all six languages. Earlier releases added multi-task tabs, 9 stop conditions, six languages, light/dark themes and the lemon-bolt logo.
+A containerized web benchmarking console built on the [maintell/webBenchmark](https://github.com/maintell/webBenchmark) v0.14 core engine. Since `0.14.5` it provides three major capabilities: an **Overview Dashboard** as the default landing page, **Client / Server Settings**, and **Host Selection with Remote Task Dispatch**. Operators see one aggregate view of all local and remote tasks, establish host trust through share codes, and dispatch one benchmark configuration to the local machine plus multiple remote clients in one click — localized consistently across all six languages. Earlier releases added multi-task tabs, 9 stop conditions, six languages, light/dark themes and the lemon-bolt logo.
+
+This is the **0.14.6 maintenance release**, fixing share-code copy failures and tab create/close races while retaining all 0.14.5 capabilities.
 
 A bilingual [Software Requirements Specification](REQUIREMENTS.md) ships with this release, covering functional requirements, interaction rules, API contract and acceptance criteria.
 
-- **Version**: `0.14.5-web` (based on upstream `0.14`)
-- **Image**: `wc837/webbenchmark-web:latest`, `wc837/webbenchmark-web:0.14.5`
-- **Digest**: `sha256:cece78775893a2be99ef26fb3da2b107eb22f80db5d824e5f43180074a11a7c5`
+- **Version**: `0.14.6-web` (based on upstream `0.14`)
+- **Image**: `wc837/webbenchmark-web:latest`, `wc837/webbenchmark-web:0.14.6`
+- **Digest**: `sha256:47a3eddb93c36d768faf8f8b807cc1baaec2f95a8e8fd4715784a9f0b7dbb749`
 - **License**: MIT (see `LICENSE`)
 
-### What's New
+### Fixed in 0.14.6
+
+| Issue | Fix |
+| --- | --- |
+| **Share code copy failed** | Copying relied solely on the Clipboard API, which is blocked outside secure contexts (plain HTTP LAN access or embedded preview) and showed "Copy failed, please copy manually"; it now uses the Clipboard API when available and falls back to text-selection copy, so share codes and local IP / port / password copy reliably |
+| **Duplicate tabs / two tabs closed at once** | Closing a tab used a stale array index with `splice`, racing with the backend's authoritative SSE `tasks` event, deleting an unrelated tab and desynchronizing frontend and backend; clicking `+` after closing all tabs then produced two tabs. Removal is now idempotent by task ID, auto-creating a filler task on last close is removed, new/close actions are guarded against re-entry, and backend `ensureAtLeastOne` is atomic. Zero tabs are allowed and `+` always creates exactly one task |
+
+### New in 0.14.5
 
 | Module | Details |
 | --- | --- |
@@ -168,7 +186,7 @@ A bilingual [Software Requirements Specification](REQUIREMENTS.md) ships with th
 **Option 1: Pull from Docker Hub**
 
 ```bash
-docker run -d --name webbenchmark-web -p 8080:8080 wc837/webbenchmark-web:0.14.5
+docker run -d --name webbenchmark-web -p 8080:8080 wc837/webbenchmark-web:0.14.6
 ```
 
 Open `http://localhost:8080` for the overview dashboard; click `+` to add a parallel task, or ⚙ for client/server settings.
@@ -176,16 +194,16 @@ Open `http://localhost:8080` for the overview dashboard; click `+` to add a para
 **Option 2: Build from the source archive**
 
 ```bash
-tar -xzf webbenchmark-docker-0.14.5.tar.gz
-cd webbenchmark-docker-0.14.5
+tar -xzf webbenchmark-docker-0.14.6.tar.gz
+cd webbenchmark-docker-0.14.6
 docker compose up -d --build
 ```
 
 **Option 3: Load the offline image**
 
 ```bash
-docker load -i webbenchmark-web-0.14.5-image.tar
-docker run -d --name webbenchmark-web -p 8080:8080 wc837/webbenchmark-web:0.14.5
+docker load -i webbenchmark-web-0.14.6-image.tar
+docker run -d --name webbenchmark-web -p 8080:8080 wc837/webbenchmark-web:0.14.6
 ```
 
 > To benchmark a service on the host machine, use `http://host.docker.internal:<port>/` or `--network=host`.
@@ -195,9 +213,9 @@ docker run -d --name webbenchmark-web -p 8080:8080 wc837/webbenchmark-web:0.14.5
 
 | File | Description |
 | --- | --- |
-| `webbenchmark-docker-0.14.5.tar.gz` | Full source + frontend + Docker config + bilingual docs and requirements spec (Linux/macOS) |
-| `webbenchmark-docker-0.14.5.zip` | Same contents (Windows friendly) |
-| `webbenchmark-web-0.14.5-image.tar` | Offline image exported with `docker save` |
+| `webbenchmark-docker-0.14.6.tar.gz` | Full source + frontend + Docker config + bilingual docs and requirements spec (Linux/macOS) |
+| `webbenchmark-docker-0.14.6.zip` | Same contents (Windows friendly) |
+| `webbenchmark-web-0.14.6-image.tar` | Offline image exported with `docker save` |
 | `SHA256SUMS.txt` | SHA256 checksums of the archives |
 
 ```bash
@@ -217,20 +235,20 @@ sha256sum -c SHA256SUMS.txt
 1. Push this directory to `main`:
    ```bash
    git add .
-   git commit -m "Release 0.14.5-web: overview dashboard, client/server relay and multi-host dispatch"
+   git commit -m "Release 0.14.6-web: overview dashboard, client/server relay and multi-host dispatch"
    git push -u origin main
    ```
-2. In the repository, open **Releases → Draft a new release**, set tag `v0.14.5-web`, title `0.14.5-web — 总仪表盘与多主机远程下发 Web 压测控制台 / Overview Dashboard & Multi-host Web Benchmark Console`, and paste this `RELEASE_NOTES.md` as the body.
-3. Upload `webbenchmark-docker-0.14.5.tar.gz`, `webbenchmark-docker-0.14.5.zip`, `SHA256SUMS.txt` (optionally the offline image tar) and publish.
+2. In the repository, open **Releases → Draft a new release**, set tag `v0.14.6-web`, title `0.14.6-web — 总仪表盘与多主机远程下发 Web 压测控制台 / Overview Dashboard & Multi-host Web Benchmark Console`, and paste this `RELEASE_NOTES.md` as the body.
+3. Upload `webbenchmark-docker-0.14.6.tar.gz`, `webbenchmark-docker-0.14.6.zip`, `SHA256SUMS.txt` (optionally the offline image tar) and publish.
 
 With [gh](https://cli.github.com/) authenticated:
 
 ```bash
-gh release create v0.14.5-web \
-  --title "0.14.5-web — 总仪表盘与多主机远程下发 Web 压测控制台 / Overview Dashboard & Multi-host Web Benchmark Console" \
+gh release create v0.14.6-web \
+  --title "0.14.6-web — 总仪表盘与多主机远程下发 Web 压测控制台 / Overview Dashboard & Multi-host Web Benchmark Console" \
   --notes-file RELEASE_NOTES.md \
-  webbenchmark-docker-0.14.5.tar.gz \
-  webbenchmark-docker-0.14.5.zip \
-  webbenchmark-web-0.14.5-image.tar \
+  webbenchmark-docker-0.14.6.tar.gz \
+  webbenchmark-docker-0.14.6.zip \
+  webbenchmark-web-0.14.6-image.tar \
   SHA256SUMS.txt
 ```
