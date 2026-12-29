@@ -185,3 +185,92 @@ func TestDispatchRemoteAndProxy(t *testing.T) {
 		t.Fatalf("remote task should be removed")
 	}
 }
+
+func TestRelayTokensMultiLinkAndLimits(t *testing.T) {
+	m := newTaskManager(0)
+	m.setRelayListenPort(":18099")
+	if _, err := m.updateRelayClient("abc123", 18099); err != nil {
+		t.Fatal(err)
+	}
+	if got := m.tokenList(); len(got) != 1 || got[0].Token != "abc123" || got[0].Status != "active" {
+		t.Fatalf("primary token missing: %+v", got)
+	}
+	yes, no := true, false
+	g1, mins := 0.01, 1
+	tokens, err := m.applyTokenAction(tokenAction{Action: "create", Token: "second", LimitGB: &yes, MaxGB: &g1, LimitMinutes: &yes, MaxMinutes: &mins})
+	if err != nil || len(tokens) != 2 {
+		t.Fatalf("create token failed: %v %+v", err, tokens)
+	}
+	if !tokens[1].LimitGB || !tokens[1].LimitMinutes || tokens[1].ExpireAtMs == 0 {
+		t.Fatalf("limits not applied: %+v", tokens[1])
+	}
+	// 同一 host 下两条 token 链接必须互不覆盖。
+	entries := m.setRelayServers([]string{"192.168.1.10:8080:abc123", "192.168.1.10:8080:second"})
+	if len(entries) != 2 || entries[0].Key == entries[1].Key {
+		t.Fatalf("same-host links collided: %+v", entries)
+	}
+	if rs, ok := m.findRelayServer("192.168.1.10:8080:second"); !ok || rs.Password != "second" {
+		t.Fatalf("findRelayServer by key failed: %+v %v", rs, ok)
+	}
+
+	h := m.remoteAuthMiddleware(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		writeWebJSON(w, http.StatusOK, map[string]string{"token": authTokenFrom(r)})
+	}))
+	call := func(token string) *httptest.ResponseRecorder {
+		r := httptest.NewRequest(http.MethodGet, "/api/status", nil)
+		r.Header.Set("X-WebBench-Remote", "1")
+		r.Header.Set("X-WebBench-Token", token)
+		rec := httptest.NewRecorder()
+		h.ServeHTTP(rec, r)
+		return rec
+	}
+	if call("second").Code != http.StatusOK || call("abc123").Code != http.StatusOK {
+		t.Fatal("both active tokens should be accepted")
+	}
+	if call("bad").Code != http.StatusUnauthorized {
+		t.Fatal("unknown token should be rejected")
+	}
+
+	// 流量达标：链接关闭、后续请求 401。
+	m.addTokenUsage("second", 2<<30)
+	if call("second").Code != http.StatusUnauthorized {
+		t.Fatal("exhausted token should be rejected")
+	}
+	list := m.tokenList()
+	if list[1].Status != "exhausted" || list[1].Reason != "traffic" || list[0].Status != "active" {
+		t.Fatalf("unexpected token states: %+v", list)
+	}
+	if call("abc123").Code != http.StatusOK {
+		t.Fatal("other links must stay active")
+	}
+
+	// 重置后重新生效。
+	reset, err := m.applyTokenAction(tokenAction{Action: "reset", ID: list[1].ID})
+	if err != nil || reset[1].Status != "active" || reset[1].BytesUsed != 0 {
+		t.Fatalf("reset failed: %v %+v", err, reset)
+	}
+	if call("second").Code != http.StatusOK {
+		t.Fatal("reset token should be accepted again")
+	}
+	// 到期：enforceTokenLimits 主动关闭。
+	m.relayMu.Lock()
+	m.relayTokens[1].ExpireAtMs = time.Now().UnixMilli() - 1000
+	m.relayMu.Unlock()
+	m.enforceTokenLimits()
+	if got := m.tokenList()[1]; got.Status != "expired" || got.Reason != "time" {
+		t.Fatalf("expiry not enforced: %+v", got)
+	}
+	if call("second").Code != http.StatusUnauthorized {
+		t.Fatal("expired token should be rejected")
+	}
+
+	// 停用与删除。
+	dis, err := m.applyTokenAction(tokenAction{Action: "update", ID: list[1].ID, Enabled: &no})
+	if err != nil || dis[1].Enabled {
+		t.Fatalf("disable failed: %v %+v", err, dis)
+	}
+	del, err := m.applyTokenAction(tokenAction{Action: "delete", ID: list[1].ID})
+	if err != nil || len(del) != 1 {
+		t.Fatalf("delete failed: %v %+v", err, del)
+	}
+}

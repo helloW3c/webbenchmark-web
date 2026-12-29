@@ -604,6 +604,15 @@ func runMultiTaskWebServer(listen string, parentPID int) error {
 	manager.setRelayListenPort(listen)
 	manager.ensureAtLeastOne()
 
+	// 授权时长到点后即使没有新的远程请求，也要主动关闭并结束相关测试。
+	go func() {
+		ticker := time.NewTicker(time.Second)
+		defer ticker.Stop()
+		for range ticker.C {
+			manager.enforceTokenLimits()
+		}
+	}()
+
 	sigCh := make(chan os.Signal, 1)
 	signal.Notify(sigCh, os.Interrupt, syscall.SIGTERM)
 	go func() {

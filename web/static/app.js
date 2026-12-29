@@ -221,6 +221,58 @@ const I18N = {
     msgNoTasksSelected: '请先勾选要暂停的任务',
     checkAllTasks: '全选当前页任务',
     selectedTasks: '已选 {n} 个',
+    subscribeTip: "需填写一个 HTTP/HTTPS 链接，其响应正文为纯文本的单个目标 URL（如 http://127.0.0.1:8080/）；每 30 秒自动刷新，填写后优先于「目标地址」。",
+    chartPreset: "刷新速率",
+    chartOpt: "最近 {sec} 秒 · 每 {step} 秒采样",
+    clientLimits: "授权限制",
+    clientLimitsDesc: "生成或新增分享链接时生效；每条链接独立统计，任一条件达标即关闭该链接授权并结束测试。",
+    limitTraffic: "流量限制",
+    limitTime: "时间限制",
+    limitMinutesUnit: "分钟",
+    limitHint: "多个条件同时启用时，任一达标即停止并结束测试；1 GB = 1073741824 字节。",
+    cancelEdit: "取消编辑",
+    saveToken: "保存链接",
+    btnAddToken: "新增链接",
+    tokenTableTitle: "分享链接管理",
+    tokenTableDesc: "每条链接对应一个独立 token，可分别启用、停用、复制、编辑、重新授权与删除；支持同一 IP:端口 下分享多个 token。",
+    refresh: "刷新",
+    colToken: "Token",
+    colTokenStatus: "状态",
+    colTokenUsed: "已用流量",
+    colTokenRemain: "剩余",
+    btnCopyToken: "复制",
+    btnDisableToken: "停用",
+    btnEnableToken: "启用",
+    btnDeleteToken: "删除",
+    btnResetToken: "重新授权",
+    btnEditToken: "编辑",
+    tokenStatus_active: "生效中",
+    tokenStatus_disabled: "已停用",
+    tokenStatus_exhausted: "流量用尽",
+    tokenStatus_expired: "已到期",
+    tokenUnlimited: "不限",
+    tokenNoTokens: "暂无分享链接，点击「新增链接」创建",
+    tokenTimeLeft: "剩余 {n}",
+    tokenTrafficLeft: "剩余 {n} GB",
+    msgTokenAdded: "已新增分享链接",
+    msgTokenUpdated: "分享链接已更新",
+    msgTokenDeleted: "分享链接已删除",
+    msgTokenReset: "已重新授权",
+    msgTokenDuplicate: "该 token 已存在",
+    msgTokenInvalid: "参数无效",
+    msgTokenNeedValue: "启用条件时请填写有效数值",
+    msgAuthClosed: "授权已关闭：{reason}（已结束相关测试）",
+    reasonTraffic: "流量达到上限",
+    reasonTime: "授权时间到达",
+    tokenConfirmDelete: "确定删除该分享链接？",
+    cacheTitle: "清理缓存",
+    cacheDesc: "一键清理运行日志，或清空浏览器本地全部缓存还原到最初状态；不会影响正在运行的任务。",
+    btnClearAllLogs: "一键清理日志",
+    btnClearCache: "一键清理所有缓存",
+    msgLogsCleared: "已清理 {n} 个任务的日志",
+    msgCacheCleared: "已清理全部缓存，即将刷新页面",
+    cacheConfirm: "此操作将清空浏览器本地配置、任务草稿、日志、语言/主题、主机列表等缓存并刷新页面（不影响正在运行的任务），确定继续？",
+    msgCacheFail: "清理失败：",
   },
   en: {
     docTitle: 'WebBenchmark · Web Server Performance Test',
@@ -442,6 +494,58 @@ const I18N = {
     msgNoTasksSelected: 'Select tasks to stop first',
     checkAllTasks: 'Select all tasks on this page',
     selectedTasks: '{n} selected',
+    subscribeTip: "Enter an HTTP/HTTPS URL whose response body is a single plain-text target URL (e.g. http://127.0.0.1:8080/). Refreshed every 30s; takes precedence over Target URL.",
+    chartPreset: "Refresh rate",
+    chartOpt: "Last {sec}s · sampled every {step}s",
+    clientLimits: "Authorization limits",
+    clientLimitsDesc: "Applied when generating or adding share links; each link is tracked separately, and meeting any condition closes that link's authorization and ends its test.",
+    limitTraffic: "Traffic limit",
+    limitTime: "Time limit",
+    limitMinutesUnit: "min",
+    limitHint: "When multiple conditions are enabled, meeting any one stops and ends the test; 1 GB = 1073741824 bytes.",
+    cancelEdit: "Cancel edit",
+    saveToken: "Save link",
+    btnAddToken: "Add link",
+    tokenTableTitle: "Share link management",
+    tokenTableDesc: "Each link has its own token and can be enabled, disabled, copied, edited, re-authorized or deleted; multiple tokens on the same IP:port are supported.",
+    refresh: "Refresh",
+    colToken: "Token",
+    colTokenStatus: "Status",
+    colTokenUsed: "Traffic used",
+    colTokenRemain: "Remaining",
+    btnCopyToken: "Copy",
+    btnDisableToken: "Disable",
+    btnEnableToken: "Enable",
+    btnDeleteToken: "Delete",
+    btnResetToken: "Re-authorize",
+    btnEditToken: "Edit",
+    tokenStatus_active: "Active",
+    tokenStatus_disabled: "Disabled",
+    tokenStatus_exhausted: "Traffic exhausted",
+    tokenStatus_expired: "Expired",
+    tokenUnlimited: "Unlimited",
+    tokenNoTokens: "No share links yet, click Add link to create one",
+    tokenTimeLeft: "{n} left",
+    tokenTrafficLeft: "{n} GB left",
+    msgTokenAdded: "Share link added",
+    msgTokenUpdated: "Share link updated",
+    msgTokenDeleted: "Share link deleted",
+    msgTokenReset: "Re-authorized",
+    msgTokenDuplicate: "This token already exists",
+    msgTokenInvalid: "Invalid parameters",
+    msgTokenNeedValue: "Enter a valid value when enabling a condition",
+    msgAuthClosed: "Authorization closed: {reason} (related tests ended)",
+    reasonTraffic: "Traffic limit reached",
+    reasonTime: "Authorization time expired",
+    tokenConfirmDelete: "Delete this share link?",
+    cacheTitle: "Clear cache",
+    cacheDesc: "Clear all run logs, or wipe all browser-local cache to restore the initial state; running tasks are not affected.",
+    btnClearAllLogs: "Clear all logs",
+    btnClearCache: "Clear all cache",
+    msgLogsCleared: "Cleared logs of {n} task(s)",
+    msgCacheCleared: "All cache cleared, reloading…",
+    cacheConfirm: "This clears locally stored config, task drafts, logs, language/theme, host list and reloads the page (running tasks are not affected). Continue?",
+    msgCacheFail: "Clear failed: ",
   },
   ja: {
     docTitle: 'WebBenchmark · Webサーバー性能試験',
@@ -663,6 +767,58 @@ const I18N = {
     msgNoTasksSelected: '停止するタスクを選択してください',
     checkAllTasks: 'このページの全タスクを選択',
     selectedTasks: '{n} 件選択',
+    subscribeTip: "レスポンス本文が単一のプレーンテキスト目標 URL（例: http://127.0.0.1:8080/）である HTTP/HTTPS リンクを入力してください。30 秒ごとに更新され、「ターゲット URL」より優先されます。",
+    chartPreset: "更新間隔",
+    chartOpt: "直近 {sec} 秒 · {step} 秒ごとにサンプリング",
+    clientLimits: "認可制限",
+    clientLimitsDesc: "共有リンクの生成・追加時に適用されます。各リンクは個別に集計され、いずれかの条件に達するとそのリンクの認可を閉じ、テストを終了します。",
+    limitTraffic: "トラフィック制限",
+    limitTime: "時間制限",
+    limitMinutesUnit: "分",
+    limitHint: "複数の条件を有効にした場合、いずれか一つに達した時点で停止しテストを終了します。1 GB = 1073741824 バイト。",
+    cancelEdit: "編集をキャンセル",
+    saveToken: "リンクを保存",
+    btnAddToken: "リンクを追加",
+    tokenTableTitle: "共有リンク管理",
+    tokenTableDesc: "各リンクは独立したトークンを持ち、有効化・無効化・コピー・編集・再認可・削除ができます。同一 IP:ポート で複数のトークンを共有できます。",
+    refresh: "更新",
+    colToken: "トークン",
+    colTokenStatus: "状態",
+    colTokenUsed: "使用トラフィック",
+    colTokenRemain: "残り",
+    btnCopyToken: "コピー",
+    btnDisableToken: "無効化",
+    btnEnableToken: "有効化",
+    btnDeleteToken: "削除",
+    btnResetToken: "再認可",
+    btnEditToken: "編集",
+    tokenStatus_active: "有効",
+    tokenStatus_disabled: "無効",
+    tokenStatus_exhausted: "トラフィック上限",
+    tokenStatus_expired: "期限切れ",
+    tokenUnlimited: "無制限",
+    tokenNoTokens: "共有リンクがありません。「リンクを追加」で作成してください",
+    tokenTimeLeft: "残り {n}",
+    tokenTrafficLeft: "残り {n} GB",
+    msgTokenAdded: "共有リンクを追加しました",
+    msgTokenUpdated: "共有リンクを更新しました",
+    msgTokenDeleted: "共有リンクを削除しました",
+    msgTokenReset: "再認可しました",
+    msgTokenDuplicate: "このトークンは既に存在します",
+    msgTokenInvalid: "パラメータが無効です",
+    msgTokenNeedValue: "条件を有効にする場合は有効な値を入力してください",
+    msgAuthClosed: "認可を閉じました：{reason}（関連テストを終了）",
+    reasonTraffic: "トラフィック上限に到達",
+    reasonTime: "認可時間に到達",
+    tokenConfirmDelete: "この共有リンクを削除しますか？",
+    cacheTitle: "キャッシュの消去",
+    cacheDesc: "実行ログを一括消去、またはブラウザー上の全キャッシュを消去して初期状態に戻します。実行中のタスクには影響しません。",
+    btnClearAllLogs: "ログを一括消去",
+    btnClearCache: "全キャッシュを消去",
+    msgLogsCleared: "{n} 件のタスクのログを消去しました",
+    msgCacheCleared: "全キャッシュを消去しました。ページを再読み込みします",
+    cacheConfirm: "ブラウザー内の設定・タスク下書き・ログ・言語/テーマ・ホスト一覧などのキャッシュを消去し、ページを再読み込みします（実行中のタスクには影響しません）。続けますか？",
+    msgCacheFail: "消去に失敗：",
   },
   ru: {
     docTitle: 'WebBenchmark · Тест производительности веб-сервера',
@@ -884,6 +1040,58 @@ const I18N = {
     msgNoTasksSelected: 'Сначала выберите задачи',
     checkAllTasks: 'Выбрать все задачи на странице',
     selectedTasks: 'Выбрано: {n}',
+    subscribeTip: "Укажите HTTP/HTTPS-ссылку, тело ответа которой содержит один целевой URL в виде простого текста (например, http://127.0.0.1:8080/). Обновляется каждые 30 с; имеет приоритет над «Целевым адресом».",
+    chartPreset: "Частота обновления",
+    chartOpt: "Последние {sec} с · замер каждые {step} с",
+    clientLimits: "Ограничения доступа",
+    clientLimitsDesc: "Применяется при создании ссылок; каждая ссылка учитывается отдельно, при достижении любого условия авторизация закрывается и тест завершается.",
+    limitTraffic: "Лимит трафика",
+    limitTime: "Лимит времени",
+    limitMinutesUnit: "мин",
+    limitHint: "При нескольких включённых условиях достижение любого из них останавливает тест; 1 ГБ = 1073741824 байт.",
+    cancelEdit: "Отменить редактирование",
+    saveToken: "Сохранить ссылку",
+    btnAddToken: "Добавить ссылку",
+    tokenTableTitle: "Управление ссылками",
+    tokenTableDesc: "Каждая ссылка имеет свой токен; доступны включение, отключение, копирование, редактирование, повторная авторизация и удаление. Несколько токенов на одном IP:порт поддерживаются.",
+    refresh: "Обновить",
+    colToken: "Токен",
+    colTokenStatus: "Статус",
+    colTokenUsed: "Использовано",
+    colTokenRemain: "Остаток",
+    btnCopyToken: "Копировать",
+    btnDisableToken: "Отключить",
+    btnEnableToken: "Включить",
+    btnDeleteToken: "Удалить",
+    btnResetToken: "Повторная авторизация",
+    btnEditToken: "Изменить",
+    tokenStatus_active: "Активна",
+    tokenStatus_disabled: "Отключена",
+    tokenStatus_exhausted: "Трафик исчерпан",
+    tokenStatus_expired: "Истекла",
+    tokenUnlimited: "Без лимита",
+    tokenNoTokens: "Ссылок пока нет, нажмите «Добавить ссылку»",
+    tokenTimeLeft: "Осталось {n}",
+    tokenTrafficLeft: "Осталось {n} ГБ",
+    msgTokenAdded: "Ссылка добавлена",
+    msgTokenUpdated: "Ссылка обновлена",
+    msgTokenDeleted: "Ссылка удалена",
+    msgTokenReset: "Авторизация возобновлена",
+    msgTokenDuplicate: "Такой токен уже существует",
+    msgTokenInvalid: "Некорректные параметры",
+    msgTokenNeedValue: "Укажите корректное значение при включении условия",
+    msgAuthClosed: "Авторизация закрыта: {reason} (тесты завершены)",
+    reasonTraffic: "Достигнут лимит трафика",
+    reasonTime: "Время авторизации истекло",
+    tokenConfirmDelete: "Удалить эту ссылку?",
+    cacheTitle: "Очистка кэша",
+    cacheDesc: "Очистить все журналы или весь локальный кэш браузера для возврата к исходному состоянию; выполняемые задачи не затрагиваются.",
+    btnClearAllLogs: "Очистить все журналы",
+    btnClearCache: "Очистить весь кэш",
+    msgLogsCleared: "Журналы очищены для {n} задач",
+    msgCacheCleared: "Весь кэш очищен, перезагрузка…",
+    cacheConfirm: "Будут очищены локальные настройки, черновики задач, журналы, язык/тема, список узлов, после чего страница перезагрузится (выполняемые задачи не затрагиваются). Продолжить?",
+    msgCacheFail: "Очистка не удалась: ",
   },
   'zh-TW': {
     docTitle: 'WebBenchmark · 網頁伺服器效能測試',
@@ -1105,6 +1313,58 @@ const I18N = {
     msgNoTasksSelected: '請先勾選要暫停的任務',
     checkAllTasks: '全選目前頁任務',
     selectedTasks: '已選 {n} 個',
+    subscribeTip: "需填寫一個 HTTP/HTTPS 連結，其回應正文為純文字的單一目標 URL（如 http://127.0.0.1:8080/）；每 30 秒自動更新，填寫後優先於「目標位址」。",
+    chartPreset: "更新速率",
+    chartOpt: "最近 {sec} 秒 · 每 {step} 秒取樣",
+    clientLimits: "授權限制",
+    clientLimitsDesc: "產生或新增分享連結時生效；每條連結獨立統計，任一條件達標即關閉該連結授權並結束測試。",
+    limitTraffic: "流量限制",
+    limitTime: "時間限制",
+    limitMinutesUnit: "分鐘",
+    limitHint: "同時啟用多個條件時，任一達標即停止並結束測試；1 GB = 1073741824 位元組。",
+    cancelEdit: "取消編輯",
+    saveToken: "儲存連結",
+    btnAddToken: "新增連結",
+    tokenTableTitle: "分享連結管理",
+    tokenTableDesc: "每條連結對應一個獨立 token，可分別啟用、停用、複製、編輯、重新授權與刪除；支援同一 IP:連接埠 下分享多個 token。",
+    refresh: "重新整理",
+    colToken: "Token",
+    colTokenStatus: "狀態",
+    colTokenUsed: "已用流量",
+    colTokenRemain: "剩餘",
+    btnCopyToken: "複製",
+    btnDisableToken: "停用",
+    btnEnableToken: "啟用",
+    btnDeleteToken: "刪除",
+    btnResetToken: "重新授權",
+    btnEditToken: "編輯",
+    tokenStatus_active: "生效中",
+    tokenStatus_disabled: "已停用",
+    tokenStatus_exhausted: "流量用盡",
+    tokenStatus_expired: "已到期",
+    tokenUnlimited: "不限",
+    tokenNoTokens: "尚無分享連結，點擊「新增連結」建立",
+    tokenTimeLeft: "剩餘 {n}",
+    tokenTrafficLeft: "剩餘 {n} GB",
+    msgTokenAdded: "已新增分享連結",
+    msgTokenUpdated: "分享連結已更新",
+    msgTokenDeleted: "分享連結已刪除",
+    msgTokenReset: "已重新授權",
+    msgTokenDuplicate: "此 token 已存在",
+    msgTokenInvalid: "參數無效",
+    msgTokenNeedValue: "啟用條件時請填寫有效數值",
+    msgAuthClosed: "授權已關閉：{reason}（已結束相關測試）",
+    reasonTraffic: "流量達到上限",
+    reasonTime: "授權時間到達",
+    tokenConfirmDelete: "確定刪除此分享連結？",
+    cacheTitle: "清理快取",
+    cacheDesc: "一鍵清理執行日誌，或清空瀏覽器本機全部快取還原到最初狀態；不會影響執行中的任務。",
+    btnClearAllLogs: "一鍵清理日誌",
+    btnClearCache: "一鍵清理所有快取",
+    msgLogsCleared: "已清理 {n} 個任務的日誌",
+    msgCacheCleared: "已清理全部快取，即將重新載入頁面",
+    cacheConfirm: "此操作將清空瀏覽器本機設定、任務草稿、日誌、語言/主題、主機清單等快取並重新載入頁面（不影響執行中的任務），確定繼續？",
+    msgCacheFail: "清理失敗：",
   },
   es: {
     docTitle: 'WebBenchmark · Prueba de rendimiento de servidor web',
@@ -1326,6 +1586,58 @@ const I18N = {
     msgNoTasksSelected: 'Seleccione tareas para detener',
     checkAllTasks: 'Seleccionar todas las tareas de la página',
     selectedTasks: '{n} seleccionadas',
+    subscribeTip: "Introduzca una URL HTTP/HTTPS cuyo cuerpo de respuesta sea una única URL de destino en texto plano (p. ej. http://127.0.0.1:8080/). Se actualiza cada 30 s y tiene prioridad sobre «Dirección de destino».",
+    chartPreset: "Velocidad de actualización",
+    chartOpt: "Últimos {sec} s · muestreo cada {step} s",
+    clientLimits: "Límites de autorización",
+    clientLimitsDesc: "Se aplica al generar o añadir enlaces; cada enlace se contabiliza por separado y al cumplirse cualquier condición se cierra su autorización y finaliza la prueba.",
+    limitTraffic: "Límite de tráfico",
+    limitTime: "Límite de tiempo",
+    limitMinutesUnit: "min",
+    limitHint: "Si varias condiciones están activas, cumplir cualquiera detiene y finaliza la prueba; 1 GB = 1073741824 bytes.",
+    cancelEdit: "Cancelar edición",
+    saveToken: "Guardar enlace",
+    btnAddToken: "Añadir enlace",
+    tokenTableTitle: "Gestión de enlaces",
+    tokenTableDesc: "Cada enlace tiene su propio token y se puede activar, desactivar, copiar, editar, reautorizar o eliminar; se admiten varios tokens en un mismo IP:puerto.",
+    refresh: "Actualizar",
+    colToken: "Token",
+    colTokenStatus: "Estado",
+    colTokenUsed: "Tráfico usado",
+    colTokenRemain: "Restante",
+    btnCopyToken: "Copiar",
+    btnDisableToken: "Desactivar",
+    btnEnableToken: "Activar",
+    btnDeleteToken: "Eliminar",
+    btnResetToken: "Reautorizar",
+    btnEditToken: "Editar",
+    tokenStatus_active: "Activa",
+    tokenStatus_disabled: "Desactivada",
+    tokenStatus_exhausted: "Tráfico agotado",
+    tokenStatus_expired: "Caducada",
+    tokenUnlimited: "Ilimitado",
+    tokenNoTokens: "Aún no hay enlaces, pulse «Añadir enlace» para crear uno",
+    tokenTimeLeft: "Quedan {n}",
+    tokenTrafficLeft: "Quedan {n} GB",
+    msgTokenAdded: "Enlace añadido",
+    msgTokenUpdated: "Enlace actualizado",
+    msgTokenDeleted: "Enlace eliminado",
+    msgTokenReset: "Reautorizado",
+    msgTokenDuplicate: "Este token ya existe",
+    msgTokenInvalid: "Parámetros no válidos",
+    msgTokenNeedValue: "Introduzca un valor válido al activar una condición",
+    msgAuthClosed: "Autorización cerrada: {reason} (pruebas finalizadas)",
+    reasonTraffic: "Límite de tráfico alcanzado",
+    reasonTime: "Tiempo de autorización agotado",
+    tokenConfirmDelete: "¿Eliminar este enlace?",
+    cacheTitle: "Limpiar caché",
+    cacheDesc: "Borre todos los registros o vacíe toda la caché local del navegador para volver al estado inicial; las tareas en curso no se ven afectadas.",
+    btnClearAllLogs: "Borrar todos los registros",
+    btnClearCache: "Borrar toda la caché",
+    msgLogsCleared: "Se borraron los registros de {n} tarea(s)",
+    msgCacheCleared: "Caché borrada, recargando…",
+    cacheConfirm: "Esto borrará la configuración local, borradores de tareas, registros, idioma/tema, lista de hosts y recargará la página (las tareas en curso no se ven afectadas). ¿Continuar?",
+    msgCacheFail: "Error al borrar: ",
   },
 };
 
@@ -1338,7 +1650,21 @@ const LS_ACTIVE = 'webbench.activeTask.v1';
 const LS_PAGE = 'webbench.overviewPageSize.v1';
 const LS_HOSTS = 'webbench.hosts.v1';
 const LS_SELECTED = 'webbench.selectedHosts.v1';
+const LS_CHART = 'webbench.chartPreset.v1';
 const LANG_TAGS = { zh: 'zh-CN', en: 'en', ja: 'ja', ru: 'ru', 'zh-TW': 'zh-TW', es: 'es' };
+
+// 实时速率曲线刷新速率：窗口秒数 = 90 × 采样间隔，曲线恒定 90 点。
+// 后端基础采样恒为 0.5 秒，前端按 group 聚合成所选间隔，并据此节流重绘。
+const CHART_PRESETS = [
+  { sec: 45, step: 0.5, group: 1 },
+  { sec: 90, step: 1, group: 2 },
+  { sec: 180, step: 2, group: 4 },
+  { sec: 270, step: 3, group: 6 },
+  { sec: 450, step: 5, group: 10 },
+  { sec: 900, step: 10, group: 20 },
+  { sec: 1350, step: 15, group: 30 },
+];
+const CHART_MAX_BASE = 2700; // 1350 秒 / 0.5 秒
 
 let lang = I18N[localStorage.getItem(LS_LANG)] ? localStorage.getItem(LS_LANG) : 'zh';
 let theme = localStorage.getItem(LS_THEME) === 'light' ? 'light' : 'dark';
@@ -1373,7 +1699,13 @@ let selectedTaskIds = new Set();
 let overviewRenderPending = false;
 let lastOverviewRender = 0;
 let relayServers = [];
+let relayTokens = [];
+let editingTokenId = null;
 let lastRelayInfo = null;
+let chartPreset = parseInt(localStorage.getItem(LS_CHART) || '0', 10) || 0;
+if (chartPreset < 0 || chartPreset >= CHART_PRESETS.length) chartPreset = 0;
+let lastTaskChartDraw = 0;
+let lastOverviewChartDraw = 0;
 let selectedHosts = new Set(['local']);
 try {
   const savedSel = JSON.parse(localStorage.getItem(LS_SELECTED) || '[]');
@@ -1390,7 +1722,60 @@ function makeUI(cfg) {
     latest: null, summary: null, logs: [],
     wasRunning: false, lastRunningUI: null, logsInitialized: false,
     msgKey: null, msgDetail: '',
+    chartBase: [], chartStartedAt: '',
   };
+}
+
+// aggregateHistory 把 0.5 秒基础采样按所选间隔分组求平均，最多输出 90 点。
+function aggregateHistory(base, group) {
+  if (!base || base.length === 0) return [];
+  const need = 90 * group;
+  const arr = base.length > need ? base.slice(-need) : base;
+  if (group === 1) return arr;
+  const out = [];
+  for (let i = 0; i < arr.length; i += group) {
+    const chunk = arr.slice(i, i + group);
+    let sum = 0;
+    for (const v of chunk) sum += v;
+    out.push(sum / chunk.length);
+  }
+  return out;
+}
+function chartSeriesFor(ui) {
+  return aggregateHistory(ui && ui.chartBase, CHART_PRESETS[chartPreset].group);
+}
+function overviewSeries() {
+  return aggregateHistory(overviewHistory, CHART_PRESETS[chartPreset].group);
+}
+function chartOptText(p) {
+  return t('chartOpt').replace('{sec}', p.sec).replace('{step}', p.step);
+}
+function chartDrawAllowed(which) {
+  const step = CHART_PRESETS[chartPreset].step;
+  const now = Date.now();
+  const last = which === 'task' ? lastTaskChartDraw : lastOverviewChartDraw;
+  if (now - last < step * 1000 - 40) return false;
+  if (which === 'task') lastTaskChartDraw = now; else lastOverviewChartDraw = now;
+  return true;
+}
+function applyChartPreset() {
+  for (const id of ['ovChartPreset', 'taskChartPreset']) {
+    const sel = $(id);
+    sel.innerHTML = '';
+    CHART_PRESETS.forEach((p, i) => {
+      const op = document.createElement('option');
+      op.value = String(i);
+      op.textContent = chartOptText(p);
+      sel.appendChild(op);
+    });
+    sel.value = String(chartPreset);
+  }
+  const hint = chartOptText(CHART_PRESETS[chartPreset]);
+  $('ovChartHint').textContent = hint;
+  $('taskChartHint').textContent = hint;
+  lastTaskChartDraw = lastOverviewChartDraw = 0;
+  if (latest) drawChart(chartSeriesFor(curUI()));
+  if (view === 'overview') drawChart(overviewSeries(), 'overviewChart', 'ovChartEmpty');
 }
 function curUI() { return taskUI[activeId] || null; }
 function persistTasks() {
@@ -1430,8 +1815,8 @@ function applyTheme(next) {
   btn.textContent = theme === 'dark' ? '☀' : '☾';
   btn.title = t('themeToggle');
   btn.setAttribute('aria-label', t('themeToggle'));
-  if (latest) drawChart(latest.history);
-  drawChart(overviewHistory, 'overviewChart', 'ovChartEmpty');
+  if (latest) drawChart(chartSeriesFor(curUI()));
+  drawChart(overviewSeries(), 'overviewChart', 'ovChartEmpty');
 }
 
 function applyLang(next) {
@@ -1453,6 +1838,9 @@ function applyLang(next) {
   renderHostBar();
   renderOverview();
   renderServerList();
+  renderTokenTable();
+  applyChartPreset();
+  updateTokenEditMode();
   if (!$('clientResult').hidden) renderShareInfo(lastRelayInfo);
 }
 
@@ -2080,8 +2468,9 @@ function renderSnapshot(snap) {
   $('mProbe').hidden = !snap.probeReport;
   $('mProbe').textContent = snap.probeReport || '';
 
-  $('chartEmpty').hidden = (snap.history && snap.history.length > 0);
-  drawChart(snap.history);
+  const series = chartSeriesFor(curUI());
+  $('chartEmpty').hidden = series.length > 0;
+  if (chartDrawAllowed('task')) drawChart(series);
   renderRamp(snap);
 
   $('btnDown').disabled = !snap.canAdjust;
@@ -2134,6 +2523,15 @@ function connectStream() {
     const snap = JSON.parse(ev.data);
     const ui = taskUI[id];
     ui.latest = snap;
+    // 后端每 0.5 秒推送一次，这里保留最长 1350 秒的基础采样，供刷新速率档位聚合。
+    if (snap.startedAt && ui.chartStartedAt !== snap.startedAt) {
+      ui.chartStartedAt = snap.startedAt;
+      ui.chartBase = [];
+    }
+    if (snap.running) {
+      ui.chartBase.push(snap.nowRate || 0);
+      if (ui.chartBase.length > CHART_MAX_BASE) ui.chartBase = ui.chartBase.slice(-CHART_MAX_BASE);
+    }
     if (!ui.logsInitialized) {
       ui.logs = snap.logs || [];
       ui.logsInitialized = true;
@@ -2158,6 +2556,22 @@ function connectStream() {
     ui.logs = JSON.parse(ev.data) || [];
     if (id === activeId) renderLogs(ui.logs);
   }));
+  eventSource.addEventListener('tokens', (e) => {
+    try {
+      const d = JSON.parse(e.data);
+      const prev = {};
+      for (const x of relayTokens) prev[x.id] = x.status;
+      relayTokens = d.tokens || [];
+      renderTokenTable();
+      for (const x of relayTokens) {
+        if ((x.status === 'exhausted' || x.status === 'expired') && prev[x.id] && prev[x.id] !== x.status) {
+          const reason = x.status === 'exhausted' ? t('reasonTraffic') : t('reasonTime');
+          setClientMsg(t('msgAuthClosed').replace('{reason}', reason), false);
+          break;
+        }
+      }
+    } catch (err) {}
+  });
   eventSource.addEventListener('remote', (e) => {
     try {
       const d = JSON.parse(e.data);
@@ -2180,7 +2594,7 @@ function showView(next) {
   $('btnSettings').classList.toggle('active', next === 'settings');
   renderTabBar();
   if (next === 'overview') renderOverview();
-  if (next === 'settings') { loadRelayClient(); loadRelayServers(); }
+  if (next === 'settings') { loadRelayClient(); loadRelayServers(); loadRelayTokens(); }
 }
 
 // 多路 SSE 每 0.5 秒各推送一次，多个任务的 snapshot 会在同一窗口到达；
@@ -2213,7 +2627,7 @@ function sampleOverview() {
     if (u && u.latest) sum += (u.latest.nowRate || 0);
   }
   overviewHistory.push(sum);
-  if (overviewHistory.length > 90) overviewHistory = overviewHistory.slice(-90);
+  if (overviewHistory.length > CHART_MAX_BASE) overviewHistory = overviewHistory.slice(-CHART_MAX_BASE);
   if (view === 'overview') scheduleOverviewRender();
 }
 
@@ -2259,7 +2673,7 @@ function renderOverview() {
   const phases = new Set(running.map((s) => s.phase || 'fixed'));
   $('ovPhase').textContent = running.length === 0 ? t('idle')
     : (phases.size > 1 ? t('overviewMixedPhase') : phaseLabel(running[0]));
-  drawChart(overviewHistory, 'overviewChart', 'ovChartEmpty');
+  if (chartDrawAllowed('overview')) drawChart(overviewSeries(), 'overviewChart', 'ovChartEmpty');
 
   const total = uis.length;
   const pages = Math.max(1, Math.ceil(total / overviewPageSize));
@@ -2375,9 +2789,15 @@ function setHostPopup(open) {
   $('btnHostToggle').setAttribute('aria-expanded', String(open));
 }
 
+function hostLabel(s) {
+  const sameHost = relayServers.filter((x) => x.host === s.host).length > 1;
+  return sameHost ? s.host + ' · ' + (s.password || '—') : s.host;
+}
+function hostKey(s) { return s.key || (s.host + ':' + (s.password || '')); }
+
 function renderHostBar() {
   const all = [{ key: 'local', label: t('localHost'), online: true }]
-    .concat(relayServers.map((s) => ({ key: s.host, label: s.host, online: !!s.online })));
+    .concat(relayServers.map((s) => ({ key: hostKey(s), label: hostLabel(s), online: !!s.online })));
   const valid = new Set(all.map((h) => h.key));
   for (const k of [...selectedHosts]) if (!valid.has(k)) selectedHosts.delete(k);
   if (selectedHosts.size === 0) selectedHosts.add('local');
@@ -2447,7 +2867,15 @@ async function loadRelayServers() {
   try {
     const data = await api('/api/relay/servers');
     relayServers = (data.servers || []).filter((s) => !s.error);
-    $('setServers').value = relayServers.map((s) => s.host + ':' + (s.password || '')).join('\n');
+    // 用户正在编辑分享码输入框时不被后台刷新覆盖。
+    if (document.activeElement !== $('setServers')) $('setServers').value = relayServers.map(hostKey).join('\n');
+    // 兼容旧版本：之前选中的是 host，若该 host 只有一条链接则映射到它的 key。
+    for (const h of [...selectedHosts]) {
+      if (h === 'local' || relayServers.some((s) => hostKey(s) === h)) continue;
+      const matches = relayServers.filter((s) => s.host === h);
+      selectedHosts.delete(h);
+      if (matches.length === 1) selectedHosts.add(hostKey(matches[0]));
+    }
     persistHosts();
     renderHostBar();
     renderServerList();
@@ -2470,13 +2898,13 @@ function renderServerList() {
     row.className = 'server-item';
     const addr = document.createElement('span');
     addr.className = 'server-addr';
-    addr.textContent = s.host + ':' + (s.password || '');
+    addr.textContent = hostKey(s);
     const st = document.createElement('span');
     st.className = s.online ? 'host-online' : 'host-offline';
     st.textContent = s.online ? t('hostOnline') : t('hostOffline');
     const del = document.createElement('button');
     del.type = 'button'; del.className = 'row-btn danger'; del.textContent = t('removeServer');
-    del.addEventListener('click', () => saveServerLines(relayServers.filter((x) => x.host !== s.host).map((x) => x.host + ':' + (x.password || ''))));
+    del.addEventListener('click', () => saveServerLines(relayServers.filter((x) => hostKey(x) !== hostKey(s)).map(hostKey)));
     row.append(addr, st, del);
     box.appendChild(row);
   }
@@ -2496,6 +2924,145 @@ async function saveServerLines(lines) {
     setServerMsg(msg, bad === 0);
   } catch (err) {
     setServerMsg(err.message, false);
+  }
+}
+
+// ===== 客户端授权：流量/时间限制与多分享链接表格 =====
+function setTokenMsg(text, ok) {
+  const el = $('tokenMessage');
+  el.textContent = text || '';
+  el.classList.toggle('ok', !!ok);
+}
+function setCacheMsg(text, ok) {
+  const el = $('cacheMessage');
+  el.textContent = text || '';
+  el.classList.toggle('ok', !!ok);
+}
+function syncLimitInputs() {
+  $('setLimitGBVal').disabled = !$('setLimitGB').checked;
+  $('setLimitMinutesVal').disabled = !$('setLimitMinutes').checked;
+}
+function collectLimitFields() {
+  return {
+    limitGB: $('setLimitGB').checked,
+    maxGB: parseFloat($('setLimitGBVal').value) || 0,
+    limitMinutes: $('setLimitMinutes').checked,
+    maxMinutes: parseInt($('setLimitMinutesVal').value, 10) || 0,
+  };
+}
+function validateLimitFields() {
+  const f = collectLimitFields();
+  if ((f.limitGB && !(f.maxGB > 0)) || (f.limitMinutes && !(f.maxMinutes > 0))) {
+    setClientMsg(t('msgTokenNeedValue'), false);
+    return null;
+  }
+  return f;
+}
+function updateTokenEditMode() {
+  $('btnGenShare').textContent = t(editingTokenId ? 'saveToken' : 'generateShare');
+  $('btnCancelEdit').hidden = !editingTokenId;
+}
+function startEditToken(tk) {
+  editingTokenId = tk.id;
+  $('setPassword').value = tk.token;
+  $('setLimitGB').checked = !!tk.limitGB;
+  $('setLimitGBVal').value = tk.maxGB || 1;
+  $('setLimitMinutes').checked = !!tk.limitMinutes;
+  $('setLimitMinutesVal').value = tk.maxMinutes || 60;
+  syncLimitInputs();
+  updateTokenEditMode();
+  $('setPassword').focus();
+}
+function renderTokenTable() {
+  const body = $('tokenTableBody');
+  body.innerHTML = '';
+  $('tokenTableEmpty').hidden = relayTokens.length > 0;
+  for (const tk of relayTokens) {
+    const tr = document.createElement('tr');
+    const cell = (text) => { const c = document.createElement('td'); c.textContent = text; tr.appendChild(c); return c; };
+    cell(tk.token);
+    const st = document.createElement('td');
+    const pill = document.createElement('span');
+    pill.className = 'token-status ' + tk.status;
+    pill.textContent = t('tokenStatus_' + tk.status);
+    st.appendChild(pill); tr.appendChild(st);
+    cell(tk.limitGB ? String(tk.maxGB) + ' GB' : t('tokenUnlimited'));
+    cell(tk.limitMinutes ? tk.maxMinutes + ' ' + t('limitMinutesUnit') : t('tokenUnlimited'));
+    cell(formatBytes(tk.bytesUsed || 0));
+    let remain = t('tokenUnlimited');
+    if (tk.limitGB) remain = t('tokenTrafficLeft').replace('{n}', (tk.remainingGB || 0).toFixed(3));
+    else if (tk.limitMinutes) remain = t('tokenTimeLeft').replace('{n}', formatDuration(tk.remainingSec || 0));
+    cell(remain);
+    const acts = document.createElement('td');
+    acts.className = 'token-actions';
+    const btn = (label, fn, danger) => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'row-btn' + (danger ? ' danger' : ''); b.textContent = label;
+      b.addEventListener('click', fn);
+      acts.appendChild(b);
+    };
+    btn(t('btnCopyToken'), async () => {
+      const ok = await copyText((tk.codes || []).join('\n') || tk.token);
+      setTokenMsg(ok ? t('copied') : t('copyFailed'), ok);
+    });
+    btn(t('btnEditToken'), () => startEditToken(tk));
+    btn(tk.enabled ? t('btnDisableToken') : t('btnEnableToken'),
+      () => tokenAction('update', { id: tk.id, enabled: !tk.enabled }));
+    btn(t('btnResetToken'), () => tokenAction('reset', { id: tk.id }));
+    btn(t('btnDeleteToken'), () => { if (window.confirm(t('tokenConfirmDelete'))) tokenAction('delete', { id: tk.id }); }, true);
+    tr.appendChild(acts);
+    body.appendChild(tr);
+  }
+}
+async function loadRelayTokens() {
+  try {
+    const data = await api('/api/relay/tokens');
+    relayTokens = data.tokens || [];
+    renderTokenTable();
+  } catch (e) {}
+  return relayTokens;
+}
+async function tokenAction(action, extra) {
+  try {
+    const res = await api('/api/relay/tokens', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(Object.assign({ action }, extra || {})),
+    });
+    relayTokens = res.tokens || [];
+    renderTokenTable();
+    return res;
+  } catch (err) {
+    const msg = /already exists/i.test(err.message) ? t('msgTokenDuplicate')
+      : /invalid/i.test(err.message) ? t('msgTokenInvalid') : err.message;
+    setTokenMsg(msg, false);
+    return null;
+  }
+}
+async function clearCache(scope) {
+  try {
+    const res = await api('/api/cache/clear', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ scope }),
+    });
+    for (const id of Object.keys(taskUI)) {
+      taskUI[id].logs = [];
+      taskUI[id].logsInitialized = true;
+      if (scope === 'all') { taskUI[id].chartBase = []; taskUI[id].chartStartedAt = ''; }
+    }
+    logEntries = [];
+    if (view === 'task') renderLogs([]);
+    if (scope === 'all') {
+      Object.keys(localStorage).filter((k) => k.indexOf('webbench.') === 0)
+        .forEach((k) => localStorage.removeItem(k));
+      relayServers = []; selectedHosts = new Set(['local']);
+      overviewHistory = []; chartPreset = 0;
+      setCacheMsg(t('msgCacheCleared'), true);
+      setTimeout(() => location.reload(), 700);
+    } else {
+      setCacheMsg(t('msgLogsCleared').replace('{n}', res.logs || 0), true);
+    }
+  } catch (err) {
+    setCacheMsg(t('msgCacheFail') + err.message, false);
   }
 }
 
@@ -2592,8 +3159,8 @@ function bindUI() {
     const remoteHosts = hosts.filter((h) => h !== 'local');
     if (remoteHosts.length) {
       const codes = remoteHosts.map((h) => {
-        const s = relayServers.find((x) => x.host === h);
-        return s ? (s.host + ':' + (s.password || '')) : h;
+        const s = relayServers.find((x) => hostKey(x) === h);
+        return s ? hostKey(s) : h;
       });
       try {
         const res = await api('/api/relay/dispatch', {
@@ -2718,12 +3285,12 @@ function bindUI() {
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setHostPopup(false); });
 
   $('btnHostAll').addEventListener('click', () => {
-    selectedHosts = new Set(['local'].concat(relayServers.map((s) => s.host)));
+    selectedHosts = new Set(['local'].concat(relayServers.map(hostKey)));
     persistHosts();
     renderHostBar();
   });
   $('btnHostInvert').addEventListener('click', () => {
-    const all = ['local'].concat(relayServers.map((s) => s.host));
+    const all = ['local'].concat(relayServers.map(hostKey));
     const next = new Set();
     for (const h of all) if (!selectedHosts.has(h)) next.add(h);
     if (next.size === 0) next.add('local');
@@ -2735,21 +3302,79 @@ function bindUI() {
   $('btnRandomPass').addEventListener('click', () => {
     $('setPassword').value = String(Math.floor(100000 + Math.random() * 900000));
   });
+  $('setLimitGB').addEventListener('change', syncLimitInputs);
+  $('setLimitMinutes').addEventListener('change', syncLimitInputs);
+  syncLimitInputs();
+
   $('btnGenShare').addEventListener('click', async () => {
     const password = $('setPassword').value.trim();
     const port = parseInt($('setPort').value, 10);
     if (password.length > 16) { setClientMsg(t('msgPasswordTooLong'), false); return; }
     if (!port || port < 1 || port > 65535) { setClientMsg(t('msgPortInvalid'), false); return; }
+    const limits = validateLimitFields();
+    if (!limits) return;
     try {
+      // 编辑已有链接：只更新 token 与限制，不改动对外端口。
+      if (editingTokenId) {
+        const res = await tokenAction('update', Object.assign({ id: editingTokenId, token: password }, limits));
+        if (!res) return;
+        editingTokenId = null;
+        updateTokenEditMode();
+        setClientMsg(t('msgTokenUpdated'), true);
+        return;
+      }
       const info = await api('/api/relay/client', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ password, port }),
       });
       renderShareInfo(info);
-      setClientMsg(t('clientGenOk'), true);
+      await loadRelayTokens();
+      if (password !== '') {
+        const tk = relayTokens.find((x) => x.token === password);
+        if (tk) {
+          await tokenAction('reset', { id: tk.id });
+          await tokenAction('update', Object.assign({ id: tk.id }, limits));
+        }
+        setClientMsg(t('clientGenOk'), true);
+      } else if (limits.limitGB || limits.limitMinutes) {
+        // 无密码但需要限制时，生成一条随机 token 链接并展示其分享码。
+        const res = await tokenAction('create', limits);
+        if (!res) return;
+        const tk = (res.tokens || []).slice(-1)[0];
+        if (tk) renderShareInfo(Object.assign({}, info, { password: tk.token, codes: tk.codes }));
+        setClientMsg(t('msgTokenAdded'), true);
+      } else {
+        setClientMsg(t('clientGenOk'), true);
+      }
     } catch (err) {
       setClientMsg(t('clientGenFail') + err.message, false);
     }
+  });
+  $('btnCancelEdit').addEventListener('click', () => {
+    editingTokenId = null;
+    $('setPassword').value = '';
+    updateTokenEditMode();
+  });
+  $('btnAddToken').addEventListener('click', async () => {
+    const limits = validateLimitFields();
+    if (!limits) return;
+    const res = await tokenAction('create', limits);
+    if (res) setTokenMsg(t('msgTokenAdded'), true);
+  });
+  $('btnRefreshTokens').addEventListener('click', async () => {
+    await loadRelayTokens();
+    setTokenMsg(t('refresh'), true);
+  });
+  $('btnClearAllLogs').addEventListener('click', () => clearCache('logs'));
+  $('btnClearCache').addEventListener('click', () => {
+    if (window.confirm(t('cacheConfirm'))) clearCache('all');
+  });
+  ['ovChartPreset', 'taskChartPreset'].forEach((id) => {
+    $(id).addEventListener('change', (e) => {
+      chartPreset = parseInt(e.target.value, 10) || 0;
+      try { localStorage.setItem(LS_CHART, String(chartPreset)); } catch (err) {}
+      applyChartPreset();
+    });
   });
   $('btnCopyShare').addEventListener('click', async () => {
     const ok = await copyText($('shareCodes').textContent);
@@ -2766,8 +3391,8 @@ function bindUI() {
   });
 
   window.addEventListener('resize', () => {
-    if (latest) drawChart(latest.history);
-    if (view === 'overview') drawChart(overviewHistory, 'overviewChart', 'ovChartEmpty');
+    if (latest) drawChart(chartSeriesFor(curUI()));
+    if (view === 'overview') drawChart(overviewSeries(), 'overviewChart', 'ovChartEmpty');
   });
 }
 
@@ -2780,8 +3405,12 @@ function init() {
   showView('overview');
   renderHostBar();
   renderServerList();
+  renderTokenTable();
+  updateTokenEditMode();
+  applyChartPreset();
   loadRelayClient();
   loadRelayServers();
+  loadRelayTokens();
   connectStream();
   setInterval(sampleOverview, 500);
 }

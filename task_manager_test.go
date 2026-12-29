@@ -45,11 +45,11 @@ func TestTaskManagerCreateAndDelete(t *testing.T) {
 	m := newTaskManager(os.Getpid())
 	defer m.closeAll()
 
-	first, err := m.createTask(defaultGUIConfig())
+	first, err := m.createTask(defaultGUIConfig(), "")
 	if err != nil {
 		t.Fatalf("create first task: %v", err)
 	}
-	second, err := m.createTask(defaultGUIConfig())
+	second, err := m.createTask(defaultGUIConfig(), "")
 	if err != nil {
 		t.Fatalf("create second task: %v", err)
 	}

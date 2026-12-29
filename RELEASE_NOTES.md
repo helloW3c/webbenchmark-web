@@ -1,7 +1,7 @@
-# Release 0.14.7-web / 发布说明
+# Release 0.14.8-web 发布说明
 
 > 本文件可直接用作 GitHub Release 正文；中文在前，English 在后。
-> This file is ready to paste as the GitHub Release body — Chinese first, English follows.
+> This file is ready to paste as the GitHub Release body — Chinese first, English follows. Current release: `0.14.8-web`.
 
 ---
 
@@ -9,16 +9,33 @@
 
 ### 发布概览
 
-基于 [maintell/webBenchmark](https://github.com/maintell/webBenchmark) v0.14 核心压测引擎的容器化 Web 控制台。`0.14.5` 起提供**总仪表盘首页**、**客户端 / 服务端设置**与**主机选择及远程任务下发**三大能力；`0.14.6` 修复分享码复制与任务标签竞态。本版本 `0.14.7` 针对界面与可用性做集中优化：**重构目标主机选择方式**、**任务总览批量暂停**、**本地 / 远程任务命名**、**数值千分位**，并**合并总仪表盘重复渲染**以降低多任务下的浏览器 CPU 占用。
+基于 [maintell/webBenchmark](https://github.com/maintell/webBenchmark) v0.14 核心压测引擎的容器化 Web 控制台。`0.14.5` 起提供**总仪表盘首页**、**客户端 / 服务端设置**与**主机选择及远程任务下发**三大能力；`0.14.6` 修复分享码复制与任务标签竞态；`0.14.7` 重构目标主机选择并加入批量暂停与渲染节流。本版本 `0.14.8` 聚焦**客户端授权的精细化治理与交互体验**：每条分享链接可独立设置**流量上限**与**授权时长**，任一达标即自动关闭授权并结束相关测试；新增**多 token 分享链接表格**统一增删改与启停；并带来目标主机上移、订阅地址格式说明、一键清理缓存与**实时曲线 7 档刷新速率**。
 
 随本版本同步发布中英双语[需求规格说明书](REQUIREMENTS.md)，包含功能需求、交互规则、接口契约与验收标准。
 
-- **版本号**：`0.14.7-web`（对应上游 `0.14`）
-- **镜像地址**：`wc837/webbenchmark-web:latest`、`wc837/webbenchmark-web:0.14.7`
-- **镜像摘要**：`sha256:77647ae2ee146df1db7c519ad279b9c740148be4d9bcb4466acc0282a0046f85`
+- **版本号**：`0.14.8-web`（对应上游 `0.14`）
+- **镜像地址**：`wc837/webbenchmark-web:latest`、`wc837/webbenchmark-web:0.14.8`
+- **镜像摘要**：`sha256:172bc557633eff054b29d901253485fc626999767c41a2f36cc00c08c37a28e7`
 - **许可证**：MIT（见 `LICENSE`）
 
-### 本次更新（0.14.7）
+### 本次更新（0.14.8-web）
+
+| 项目 | 内容 |
+| --- | --- |
+| **客户端授权流量限制** | 客户端设置新增「流量限制」勾选与 GB 数值；生成或新增分享链接时生效，压测累计下载量达到该链接上限后自动关闭该链接授权，并停止由它下发的全部测试（保留任务标签与历史数据） |
+| **客户端授权时间限制** | 新增「时间限制」勾选与授权有效分钟数；从链接生成 / 重新授权起算，到点自动关闭授权并结束相关测试。流量与时间同时启用时**任一达标即停止并结束测试** |
+| **多 token 分享链接表格** | 客户端授权功能新增表格框，可分享与管理多个 token：显示 token、状态（生效中 / 已停用 / 流量用尽 / 已到期）、流量限制、时间限制、已用流量与剩余量，支持新增、复制分享码、编辑限制、启用/停用、重新授权（清零用量并重新计时）与删除；支持同一 `IP:端口` 下多条链接，服务端可分别添加与勾选 |
+| **目标主机位置优化** | 「目标主机」从配置面板底部移到**目标地址上方**，可先选客户端再填测试地址；弹层改为向下展开，避免遮挡 |
+| **订阅地址格式说明** | 任务标签页「高级选项 → 订阅地址」新增说明：需为响应正文是纯文本单个目标 URL 的 HTTP/HTTPS 链接，每 30 秒刷新并优先于目标地址 |
+| **清理缓存** | 右上角设置页新增「一键清理日志」（清空全部任务的后端与前端日志）与「一键清理所有缓存」（清空浏览器本地配置、任务草稿、日志、语言/主题、主机列表、曲线档位及后端日志与服务器列表并刷新回初始状态），不影响正在运行的任务 |
+| **实时速率曲线刷新速率** | 任务页与总仪表盘两条曲线共用 7 档下拉：最近 45 秒·每 0.5 秒、90 秒·1 秒、180 秒·2 秒、270 秒·3 秒、450 秒·5 秒、900 秒·10 秒、1350 秒·15 秒采样；后端 0.5 秒基础采样不变，前端按档位聚合为恒定 90 点并节流重绘 |
+| **六语言与接口** | 国际化字典由 233 键扩充至 285 键，六语言零差异；新增 `GET/POST /api/relay/tokens`、`POST /api/cache/clear` 与 SSE `tokens` 事件 |
+
+验证：138 项 Go 测试通过（另有 1 项上游 `TestProgressAggregation` 的 TempDir 清理竞态在 0.14.7 基线上同样失败，与本轮改动无关）；双实例 Playwright 端到端覆盖六语言、主题、链接表格增删改、同一 IP 多链接下发、流量上限自动关闭授权（实测达 0.003 GB 后状态变为「流量用尽」、任务停止、复用返回 401、其他链接仍生效）、曲线档位联动与清理缓存；Docker 镜像构建与容器冒烟通过。
+
+---
+
+### 0.14.7 更新（历史版本）
 
 | 项目 | 内容 |
 | --- | --- |
@@ -76,7 +93,7 @@
 **方式一：直接拉取 Docker Hub 镜像**
 
 ```bash
-docker run -d --name webbenchmark-web -p 8080:8080 wc837/webbenchmark-web:0.14.7
+docker run -d --name webbenchmark-web -p 8080:8080 wc837/webbenchmark-web:0.14.8
 ```
 
 浏览器打开 `http://localhost:8080`，默认进入总仪表盘；点击标签栏 `+` 新建并行任务，点击右上角 ⚙ 配置客户端 / 服务端。
@@ -84,16 +101,16 @@ docker run -d --name webbenchmark-web -p 8080:8080 wc837/webbenchmark-web:0.14.7
 **方式二：解压源码包后用 compose 构建**
 
 ```bash
-tar -xzf webbenchmark-docker-0.14.7.tar.gz
-cd webbenchmark-docker-0.14.7
+tar -xzf webbenchmark-docker-0.14.8.tar.gz
+cd webbenchmark-docker-0.14.8
 docker compose up -d --build
 ```
 
 **方式三：离线加载镜像包**
 
 ```bash
-docker load -i webbenchmark-web-0.14.7-image.tar
-docker run -d --name webbenchmark-web -p 8080:8080 wc837/webbenchmark-web:0.14.7
+docker load -i webbenchmark-web-0.14.8-image.tar
+docker run -d --name webbenchmark-web -p 8080:8080 wc837/webbenchmark-web:0.14.8
 ```
 
 > 压测宿主机上的服务时，目标地址填 `http://host.docker.internal:<端口>/`，或在 `docker run` 中使用 `--network=host`。
@@ -103,9 +120,9 @@ docker run -d --name webbenchmark-web -p 8080:8080 wc837/webbenchmark-web:0.14.7
 
 | 文件 | 说明 |
 | --- | --- |
-| `webbenchmark-docker-0.14.7.tar.gz` | 完整源码 + 前端 + Docker 配置 + 双语文档与需求规格（Linux/macOS） |
-| `webbenchmark-docker-0.14.7.zip` | 同上（Windows 友好） |
-| `webbenchmark-web-0.14.7-image.tar` | `docker save` 导出的离线镜像，可 `docker load` 直接运行 |
+| `webbenchmark-docker-0.14.8.tar.gz` | 完整源码 + 前端 + Docker 配置 + 双语文档与需求规格（Linux/macOS） |
+| `webbenchmark-docker-0.14.8.zip` | 同上（Windows 友好） |
+| `webbenchmark-web-0.14.8-image.tar` | `docker save` 导出的离线镜像，可 `docker load` 直接运行 |
 | `SHA256SUMS.txt` | 上述文件的 SHA256 校验和 |
 
 校验：
@@ -127,21 +144,21 @@ sha256sum -c SHA256SUMS.txt
 1. 将本目录推送到 `main` 分支：
    ```bash
    git add .
-   git commit -m "Release 0.14.7-web: host picker redesign, batch stop, local/remote labels and render coalescing"
+   git commit -m "Release 0.14.8-web: per-token traffic/time limits, share-link table, cache clear and chart presets"
    git push -u origin main
    ```
-2. 进入仓库 **Releases → Draft a new release**，Tag 填 `v0.14.7-web`，标题填 `0.14.7-web — 目标主机弹层多选与批量暂停 / Host Picker Redesign & Batch Stop`，正文粘贴本 `RELEASE_NOTES.md`。
-3. 上传 `webbenchmark-docker-0.14.7.tar.gz`、`webbenchmark-docker-0.14.7.zip`、`SHA256SUMS.txt`（可选附离线镜像 tar）并发布。
+2. 进入仓库 **Releases → Draft a new release**，Tag 填 `v0.14.8-web`，标题填 `0.14.8-web — 授权限制与分享链接管理 / Token Limits & Share Link Management`，正文粘贴本 `RELEASE_NOTES.md`。
+3. 上传 `webbenchmark-docker-0.14.8.tar.gz`、`webbenchmark-docker-0.14.8.zip`、`SHA256SUMS.txt`（可选附离线镜像 tar）并发布。
 
 命令行方式（已安装并登录 [gh](https://cli.github.com/) 时）：
 
 ```bash
-gh release create v0.14.7-web \
-  --title "0.14.7-web — 目标主机弹层多选与批量暂停 / Host Picker Redesign & Batch Stop" \
+gh release create v0.14.8-web \
+  --title "0.14.8-web — 授权限制与分享链接管理 / Token Limits & Share Link Management" \
   --notes-file RELEASE_NOTES.md \
-  webbenchmark-docker-0.14.7.tar.gz \
-  webbenchmark-docker-0.14.7.zip \
-  webbenchmark-web-0.14.7-image.tar \
+  webbenchmark-docker-0.14.8.tar.gz \
+  webbenchmark-docker-0.14.8.zip \
+  webbenchmark-web-0.14.8-image.tar \
   SHA256SUMS.txt
 ```
 
@@ -151,16 +168,33 @@ gh release create v0.14.7-web \
 
 ### Release Overview
 
-A containerized web benchmarking console built on the [maintell/webBenchmark](https://github.com/maintell/webBenchmark) v0.14 core engine. Since `0.14.5` it ships three major capabilities: an **Overview Dashboard** as the default landing page, **Client / Server Settings**, and **Host Selection with Remote Task Dispatch**; `0.14.6` fixed share-code copy and tab race issues. This `0.14.7` release focuses on UI and usability refinements: a **redesigned target host picker**, **batch stop from the task table**, **local / remote task naming**, **thousands separators for counters**, and **coalesced overview rendering** to cut browser CPU usage with many tasks.
+A containerized web benchmarking console built on the [maintell/webBenchmark](https://github.com/maintell/webBenchmark) v0.14 core engine. Since `0.14.5` it ships three major capabilities: an **Overview Dashboard** as the default landing page, **Client / Server Settings**, and **Host Selection with Remote Task Dispatch**; `0.14.6` fixed share-code copy and tab race issues; `0.14.7` redesigned the host picker and added batch stop and render coalescing. This `0.14.8` release focuses on **fine-grained client authorization and usability**: each share link gets its own **traffic limit** and **authorization duration**, and meeting either one automatically closes that link's authorization and ends its tests; a **multi-token share link table** manages CRUD and enable/disable; plus a repositioned host picker, a subscription-URL format hint, one-click cache clearing and **7 chart refresh-rate presets**.
 
 A bilingual [Software Requirements Specification](REQUIREMENTS.md) ships with this release, covering functional requirements, interaction rules, API contract and acceptance criteria.
 
-- **Version**: `0.14.7-web` (based on upstream `0.14`)
-- **Image**: `wc837/webbenchmark-web:latest`, `wc837/webbenchmark-web:0.14.7`
-- **Digest**: `sha256:77647ae2ee146df1db7c519ad279b9c740148be4d9bcb4466acc0282a0046f85`
+- **Version**: `0.14.8-web` (based on upstream `0.14`)
+- **Image**: `wc837/webbenchmark-web:latest`, `wc837/webbenchmark-web:0.14.8`
+- **Digest**: `sha256:172bc557633eff054b29d901253485fc626999767c41a2f36cc00c08c37a28e7`
 - **License**: MIT (see `LICENSE`)
 
-### Updated in 0.14.7
+### Updated in 0.14.8-web
+
+| Item | Details |
+| --- | --- |
+| **Client authorization traffic limit** | A **Traffic limit** checkbox with a GB value in client settings, applied when generating or adding share links. Once a link's dispatched tests reach the limit, that link's authorization closes automatically and all tests dispatched through it are stopped (task tabs and history are kept) |
+| **Client authorization time limit** | A **Time limit** checkbox with an authorization validity in minutes, counted from link creation / re-authorization. On expiry the authorization closes and related tests end. With both conditions enabled, **meeting either one stops and ends the test** |
+| **Multi-token share link table** | A new table in client authorization can share and manage multiple tokens: token, status (active / disabled / traffic exhausted / expired), traffic limit, time limit, traffic used and remaining, with add, copy share code, edit limits, enable/disable, re-authorize (reset usage and timer) and delete. Multiple links on the same `IP:port` are supported and can be added / selected separately on the server side |
+| **Host picker repositioned** | **Target hosts** moved from the bottom of the config panel to **above Target URL**, so clients are chosen before the test address; the popover now opens downwards |
+| **Subscription URL hint** | Advanced options → Subscription URL now explains the required format: an HTTP/HTTPS link whose plain-text response body is a single target URL, refreshed every 30s and taking precedence over Target URL |
+| **Clear cache** | The settings page adds **Clear all logs** (backend and frontend logs of all tasks) and **Clear all cache** (browser-local config, task drafts, logs, language/theme, host list, chart preset, backend logs and server list, then reload to the initial state); running tasks are not affected |
+| **Live chart refresh rate** | Both charts share a 7-preset selector: last 45s / 0.5s, 90s / 1s, 180s / 2s, 270s / 3s, 450s / 5s, 900s / 10s and 1350s / 15s sampling. Backend sampling stays at 0.5s; the frontend aggregates into a constant 90 points and throttles redraws |
+| **Six languages & APIs** | i18n dictionary grows from 233 to 285 keys with exact parity; new `GET/POST /api/relay/tokens`, `POST /api/cache/clear` and an SSE `tokens` event |
+
+Validation: 138 Go tests pass (one upstream `TestProgressAggregation` TempDir cleanup race fails identically on the 0.14.7 baseline and is unrelated); two-instance Playwright E2E covers six languages, themes, link table CRUD, same-IP multi-link dispatch, traffic-limit auto-close (measured: status became "traffic exhausted" at 0.003 GB, task stopped, reuse returned 401, other links stayed active), chart preset sync and cache clearing; Docker image build and container smoke test pass.
+
+---
+
+### Updated in 0.14.7 (previous release)
 
 | Item | Details |
 | --- | --- |
@@ -218,7 +252,7 @@ A bilingual [Software Requirements Specification](REQUIREMENTS.md) ships with th
 **Option 1: Pull from Docker Hub**
 
 ```bash
-docker run -d --name webbenchmark-web -p 8080:8080 wc837/webbenchmark-web:0.14.7
+docker run -d --name webbenchmark-web -p 8080:8080 wc837/webbenchmark-web:0.14.8
 ```
 
 Open `http://localhost:8080` for the overview dashboard; click `+` to add a parallel task, or ⚙ for client/server settings.
@@ -226,16 +260,16 @@ Open `http://localhost:8080` for the overview dashboard; click `+` to add a para
 **Option 2: Build from the source archive**
 
 ```bash
-tar -xzf webbenchmark-docker-0.14.7.tar.gz
-cd webbenchmark-docker-0.14.7
+tar -xzf webbenchmark-docker-0.14.8.tar.gz
+cd webbenchmark-docker-0.14.8
 docker compose up -d --build
 ```
 
 **Option 3: Load the offline image**
 
 ```bash
-docker load -i webbenchmark-web-0.14.7-image.tar
-docker run -d --name webbenchmark-web -p 8080:8080 wc837/webbenchmark-web:0.14.7
+docker load -i webbenchmark-web-0.14.8-image.tar
+docker run -d --name webbenchmark-web -p 8080:8080 wc837/webbenchmark-web:0.14.8
 ```
 
 > To benchmark a service on the host machine, use `http://host.docker.internal:<port>/` or `--network=host`.
@@ -245,9 +279,9 @@ docker run -d --name webbenchmark-web -p 8080:8080 wc837/webbenchmark-web:0.14.7
 
 | File | Description |
 | --- | --- |
-| `webbenchmark-docker-0.14.7.tar.gz` | Full source + frontend + Docker config + bilingual docs and requirements spec (Linux/macOS) |
-| `webbenchmark-docker-0.14.7.zip` | Same contents (Windows friendly) |
-| `webbenchmark-web-0.14.7-image.tar` | Offline image exported with `docker save` |
+| `webbenchmark-docker-0.14.8.tar.gz` | Full source + frontend + Docker config + bilingual docs and requirements spec (Linux/macOS) |
+| `webbenchmark-docker-0.14.8.zip` | Same contents (Windows friendly) |
+| `webbenchmark-web-0.14.8-image.tar` | Offline image exported with `docker save` |
 | `SHA256SUMS.txt` | SHA256 checksums of the archives |
 
 ```bash
@@ -267,20 +301,20 @@ sha256sum -c SHA256SUMS.txt
 1. Push this directory to `main`:
    ```bash
    git add .
-   git commit -m "Release 0.14.7-web: host picker redesign, batch stop, local/remote labels and render coalescing"
+   git commit -m "Release 0.14.8-web: per-token traffic/time limits, share-link table, cache clear and chart presets"
    git push -u origin main
    ```
-2. In the repository, open **Releases → Draft a new release**, set tag `v0.14.7-web`, title `0.14.7-web — 目标主机弹层多选与批量暂停 / Host Picker Redesign & Batch Stop`, and paste this `RELEASE_NOTES.md` as the body.
-3. Upload `webbenchmark-docker-0.14.7.tar.gz`, `webbenchmark-docker-0.14.7.zip`, `SHA256SUMS.txt` (optionally the offline image tar) and publish.
+2. In the repository, open **Releases → Draft a new release**, set tag `v0.14.8-web`, title `0.14.8-web — 目标主机弹层多选与批量暂停 / Host Picker Redesign & Batch Stop`, and paste this `RELEASE_NOTES.md` as the body.
+3. Upload `webbenchmark-docker-0.14.8.tar.gz`, `webbenchmark-docker-0.14.8.zip`, `SHA256SUMS.txt` (optionally the offline image tar) and publish.
 
 With [gh](https://cli.github.com/) authenticated:
 
 ```bash
-gh release create v0.14.7-web \
-  --title "0.14.7-web — 目标主机弹层多选与批量暂停 / Host Picker Redesign & Batch Stop" \
+gh release create v0.14.8-web \
+  --title "0.14.8-web — 授权限制与分享链接管理 / Token Limits & Share Link Management" \
   --notes-file RELEASE_NOTES.md \
-  webbenchmark-docker-0.14.7.tar.gz \
-  webbenchmark-docker-0.14.7.zip \
-  webbenchmark-web-0.14.7-image.tar \
+  webbenchmark-docker-0.14.8.tar.gz \
+  webbenchmark-docker-0.14.8.zip \
+  webbenchmark-web-0.14.8-image.tar \
   SHA256SUMS.txt
 ```

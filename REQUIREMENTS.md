@@ -2,13 +2,13 @@
 
 | 项目 / Item | 内容 / Value |
 | --- | --- |
-| 文档版本 / Doc version | `0.14.7-web`（2026-12-29） |
+| 文档版本 / Doc version | `0.14.8-web`（2026-12-29） |
 | 产品 / Product | WebBenchmark Web Console（Docker Hub: `wc837/webbenchmark-web`；GitHub: `helloW3c/webbenchmark-web`） |
 | 上游引擎 / Upstream core | [maintell/webBenchmark](https://github.com/maintell/webBenchmark) v0.14（MIT） |
 | 状态 / Status | 已实现并验收 / Implemented and verified |
 | 读者 / Audience | 产品、研发、测试、部署运维 / Product, engineering, QA, operations |
 
-> 本文档定义 `0.14.7-web` 的功能需求、交互规则、接口契约与验收标准。中文在前，English follows.
+> 本文档定义 `0.14.8-web` 的功能需求、交互规则、接口契约与验收标准。中文在前，English follows.
 
 ---
 
@@ -18,7 +18,7 @@
 
 已有的 Web 压测控制台支持多任务标签页、六语言界面、明暗主题与条件停止，但当并行任务数量增加、或需要把压测负载分摊到多台局域网主机时，操作者缺少「一屏掌握全局」的总览入口，也无法从一台控制端统一向多台机器下发任务。
 
-`0.14.7-web` 的目标：
+`0.14.8-web` 的目标：
 
 1. **全局可观测**：提供默认首页总仪表盘，汇总本机与所有远程任务的实时吞吐量、请求结果与资源指标，并以可分页表格检索全部任务。
 2. **分布式可控**：提供客户端 / 服务端设置页，以分享码建立主机信任关系，支持从服务端勾选本机与多台远程主机并一键下发同一压测配置。
@@ -51,7 +51,7 @@
 
 - **FR-01-1 首页定位**：用户打开控制台时默认展示总仪表盘，而非单个任务的配置 / 仪表盘视图；标签栏最左侧设置固定的「总仪表盘」标签，可随时返回。
 - **FR-01-2 汇总指标**：实时汇总**所有本机与远程任务**的当前 / 平均 / 峰值速率、总下载量、完成请求、失败数（超时与拒绝分桶）、运行时长、并发与爬坡阶段、进程 CPU、整机繁忙 CPU、softirq、内存占用与系统负载。速率与字节类指标为各任务求和；平均速率按总下载量 / 总运行时长加权；阶段不一致时显示「多阶段」。
-- **FR-01-3 45 秒总速率曲线**：以 0.5 秒采样聚合所有任务的实时速率，绘制最近 45 秒总吞吐量曲线。
+- **FR-01-3 总速率曲线与刷新速率**：以 0.5 秒为基础采样聚合所有任务的实时速率，绘制总吞吐量曲线；曲线窗口 / 采样密度可选 7 档（45s/0.5s、90s/1s、180s/2s、270s/3s、450s/5s、900s/10s、1350s/15s），默认 45s/0.5s，按档位聚合为恒定 90 点并节流重绘，档位保存在浏览器本地。任务页实时速率曲线共用同一档位。
 - **FR-01-4 任务总览表格**：汇总表格首列为行复选框（表头提供当前页全选），展示每个任务的主机、任务、状态、目标地址、当前 / 平均 / 峰值速率、总下载量、完成请求、失败数（超时 / 拒绝）、并发 / 阶段、资源指标与操作（查看 / 停止 / 关闭）。主机列区分「本地任务」与「远程任务（IP:端口）」，任务列与标签标题一致使用「本地任务 N」/「远程任务 N」；完成请求、失败请求与超时 / 拒绝数均带千分位分隔。
 - **FR-01-5 分页控制**：默认 **20 个任务 / 页**，可切换 **10 / 20 / 50 个任务 / 页**；提供上一页、下一页与「第 X / Y 页 · 共 N 个任务」提示；切换每页条数后回到第 1 页。
 - **FR-01-6 空态**：无任务时显示本地化空态提示，引导新建任务。
@@ -63,6 +63,9 @@
 - **FR-02-2 对外端口**：可输入 `1–65535` 的端口；若与控制台当前监听端口不同，后端额外监听该端口用于接收远程任务，保证分享码可直接连通。
 - **FR-02-3 生成分享码**：点击「生成分享码」后，后端返回该实例所有可用本机 IPv4 地址对应的 `IP:端口:密码` 列表。
 - **FR-02-4 结果展示与复制**：底部展示本机 IP、端口、密码与每条分享码，均提供一键复制按钮及复制成功 / 失败反馈。
+- **FR-02-5 授权流量限制**：提供「流量限制」勾选与 GB 数值（1 GB = 1024³ 字节）。生成或新增分享链接时生效；该链接下发的任务累计下载量达到上限后，自动关闭该链接授权并停止由它下发的全部测试，保留任务标签与历史数据。
+- **FR-02-6 授权时间限制**：提供「时间限制」勾选与授权有效分钟数，从链接生成 / 重新授权起算；到点自动关闭授权并结束相关测试。流量与时间同时启用时**任一达标即停止并结束测试**。
+- **FR-02-7 多分享链接表格**：客户端授权功能提供表格框管理多个 token，显示 token、状态（生效中 / 已停用 / 流量用尽 / 已到期）、流量限制、时间限制、已用流量与剩余量；支持新增、复制分享码、编辑限制、启用/停用、重新授权（清零用量并重新计时）与删除；同一 `IP:端口` 下允许多个 token 链接。
 
 ### FR-03 服务端设置
 
@@ -72,19 +75,25 @@
 
 ### FR-04 主机选择与远程下发
 
-- **FR-04-1 目标主机弹层**：位于配置面板「开始测试」上方，触发器**默认显示「本机」并仅勾选「本机」**；点击后向上展开多选弹层，列出本机与所有已登记远程服务器（含在线状态圆点），勾选远程主机后触发器显示「本机 +N 台」。
+- **FR-04-1 目标主机弹层**：位于配置面板**最上方、目标地址之上**（先选客户端，后填测试地址），触发器**默认显示「本机」并仅勾选「本机」**；点击后向下展开多选弹层，列出本机与所有已登记远程服务器（含在线状态圆点），勾选远程主机后触发器显示「本机 +N 台」。同一 `IP:端口` 的多条链接以 `host · token` 区分列出并可分别勾选。
 - **FR-04-2 全选 / 反选**：提供「全选」「反选」按钮与「已选 n / 总 m 台」计数。
 - **FR-04-3 一键下发**：点击「开始测试」后，将当前表单配置同时下发至所有勾选主机；本机按既有流程创建本地任务，远程主机按分享码建立带鉴权的任务。
 - **FR-04-4 客户端自动建标签**：客户端收到任务后自动新增任务标签并展示实时指标、曲线与日志，状态与总仪表盘同步。
 - **FR-04-5 服务端远程标签与汇总**：服务端对每台远程主机创建代理任务标签（ID 以 `r` 前缀标识），通过转发远程 SSE 流（帧 `id` 重写为本地任务 ID）汇聚实时数据，并纳入总仪表盘与表格。
-- **FR-04-6 鉴权**：远程请求携带 `X-WebBench-Remote: 1` 与 `X-WebBench-Token`；当客户端密码非空时，token 不匹配返回 `401 Unauthorized`，使用常量时间比较防止时序侧信道。
+- **FR-04-6 鉴权**：远程请求携带 `X-WebBench-Remote: 1` 与 `X-WebBench-Token`；任一条生效中的分享链接 token 匹配即放行，已停用、到期或流量耗尽的 token 返回 `401 Unauthorized`，使用常量时间比较防止时序侧信道。
 
 ### FR-05 既有能力兼容
 
 - **FR-05-1 多任务标签页**：点击 `+` 以当前配置新建独立子进程任务，标签按来源显示「本地任务 N」或「远程任务 N」、状态与实时速率，`×` 自动停止并关闭任务，任务数不限，刷新后恢复标签与配置。
 - **FR-05-2 条件停止**：9 类阈值（时长、指定时刻、总下载量 GB、进程 CPU、进程内存 MB、进程内存 / 系统内存 %、系统内存 %、整机 CPU、失败请求数），OR 逻辑任一达标即停，**默认全不选**，触发原因以六语言展示。
-- **FR-05-3 六语言与主题**：233 个国际化键在六种语言中一一对应、零缺失；明暗主题覆盖所有页面、表格、曲线与日志。
+- **FR-05-3 六语言与主题**：285 个国际化键在六种语言中一一对应、零缺失；明暗主题覆盖所有页面、表格、曲线与日志。
 - **FR-05-4 压测参数与导出**：完整支持 HTTP/1.1·2·3(QUIC)、自动并发爬坡、自定义请求头、POST / 随机载荷、raw 模式等；单任务支持 JSON / CSV 导出，旧版 REST 端点保持兼容。
+
+### FR-06 订阅地址说明与清理缓存
+
+- **FR-06-1 订阅地址说明**：任务标签页「高级选项 → 订阅地址」下方提供格式说明，明确需填写响应正文为纯文本单个目标 URL 的 HTTP/HTTPS 链接、每 30 秒自动刷新且优先于「目标地址」；六语言同步。
+- **FR-06-2 一键清理日志**：右上角设置页提供「一键清理日志」，清空全部任务的后端与前端运行日志，不影响任务、曲线与配置。
+- **FR-06-3 一键清理所有缓存**：提供「一键清理所有缓存」，需二次确认；清空浏览器本地配置、任务草稿、日志、语言 / 主题、主机列表、选中状态、曲线档位，以及后端日志与服务器列表，刷新后回到初始状态；**不停止或删除正在运行的任务**。
 
 ## 5. 非功能需求
 
@@ -94,7 +103,7 @@
 | 隔离性 | 每个任务在独立子进程中运行并分配独立 loopback 端口；单任务异常不影响其他任务与父进程 |
 | 资源 | 镜像 `linux/amd64`、非 root 运行、约 18 MB；前端资源 `go:embed` 内嵌，无外部静态文件依赖 |
 | 安全 | 远程下发支持密码鉴权；分享码不外泄密码以外的敏感信息；仅限授权目标压测 |
-| 可用性 | Docker Hub 镜像 `0.14.7` / `latest`；GitHub Release 提供源码包、离线镜像与 SHA256 校验和 |
+| 可用性 | 已发布 Docker Hub 镜像 `0.14.8` / `latest` 与 GitHub Release `v0.14.8-web`（源码包、离线镜像、SHA256 校验和） |
 
 ## 6. 交互规则与边界条件
 
@@ -112,18 +121,26 @@
 | 点击弹层外部或按 Esc | 目标主机弹层自动收起，弹层内的全选 / 反选与勾选不关闭弹层 |
 | 关闭全部标签后新建 | 允许 0 个任务标签；此时点击 `+` 只新建 1 个任务，前端标签与后端任务列表始终一致，关闭操作不受 SSE `tasks` 事件与本地状态竞态影响 |
 | 非 HTTPS 环境复制分享码 | Clipboard API 不可用时自动降级为文本选区复制，成功显示「已复制」，不出现「复制失败」 |
+| 启用流量 / 时间限制但未填有效值 | 拒绝提交并提示「启用条件时请填写有效数值」 |
+| 链接流量达到上限或授权到期 | 该链接状态变为「流量用尽」/「已到期」，自动停止其下发的全部测试（保留标签与历史），后续使用该 token 的远程请求返回 401；其他链接不受影响 |
+| 多个授权条件同时启用 | OR 逻辑，任一达标即关闭授权并结束测试 |
+| 同一 IP:端口 多个 token | 服务端可保存并在主机弹层分别勾选、分别下发；已保存服务器以 `host:token` 为唯一键 |
+| 点击「一键清理所有缓存」 | 二次确认后清空本地与后端缓存并刷新，正在运行的任务继续执行；点击「一键清理日志」仅清空日志并提示清理的任务数 |
+| 切换曲线刷新速率 | 两处曲线选择器与提示文案同步，曲线窗口与重绘节流按所选档位生效，刷新页面后档位保留 |
 
 ## 7. 接口契约
 
 | 方法 | 路径 | 请求 / 响应 |
 | --- | --- | --- |
 | `GET` / `POST` | `/api/relay/client` | 读取 / 设置 `{ "password": string(0..16), "port": int(1..65535) }`；返回 `ips`、`port`、`password`、`shareCodes` |
-| `GET` / `POST` | `/api/relay/servers` | 读取 / 设置 `{ "servers": ["IP:端口:密码", ...] }`；返回含 `online` 状态的服务器列表 |
+| `GET` / `POST` | `/api/relay/servers` | 读取 / 设置 `{ "servers": ["IP:端口:密码", ...] }`；返回含 `online` 状态与 `key`（`host:token`）的服务器列表 |
+| `GET` / `POST` | `/api/relay/tokens` | 读取 / 管理分享链接；`POST` 请求 `{ "action": "create\|update\|reset\|delete", "id", "token", "enabled", "limitGB", "maxGB", "limitMinutes", "maxMinutes" }`，返回完整链接列表（`status`、`bytesUsed`、`remainingSec`、`remainingGB`、`codes`） |
+| `POST` | `/api/cache/clear` | `{ "scope": "logs"\|"all" }`；清日志，`all` 额外清空后端服务器列表；返回清理的任务数 |
 | `POST` | `/api/relay/dispatch` | `{ "hosts": ["IP:端口", ...], "config": {...} }`；返回每台主机的下发结果 |
 | `GET` / `POST` | `/api/tasks` | 列出任务 / 新建任务并返回 `id`；远程请求需带 `X-WebBench-Remote` 与 `X-WebBench-Token` |
 | `DELETE` | `/api/tasks/{id}` | 停止并删除任务，远程任务同步通知客户端 |
 | `ANY` | `/api/tasks/{id}/start\|stop\|adjust\|status\|logs/clear\|export` | 单任务操作与导出 |
-| `GET` | `/api/stream` | 聚合 SSE 事件流（0.5 秒，帧带 `id: {taskId}`），包含 `tasks`、`snapshot`、`logs` 事件 |
+| `GET` | `/api/stream` | 聚合 SSE 事件流（0.5 秒，帧带 `id: {taskId}`），包含 `tasks`、`snapshot`、`logs`、`tokens`、`remote` 事件 |
 | `POST` | `/api/start` `/api/stop` `/api/adjust` | 兼容旧端点，映射到首个任务 |
 | `GET` | `/api/health` `/api/status` `/api/export?format=csv\|json` | 健康检查、快照与速率历史导出 |
 
@@ -140,6 +157,11 @@
 - [ ] **AC-09** Go 单元测试通过；Docker 镜像构建与容器冒烟验证通过；`sha256sum -c SHA256SUMS.txt` 校验通过。
 - [ ] **AC-10** 连续关闭全部标签后点击 `+` 只出现 1 个标签；快速双击关闭只关闭 1 个标签；前端标签与 `/api/tasks` 返回一致；HTTP 非安全上下文下分享码与本机 IP / 端口 / 密码均可成功复制。
 - [ ] **AC-11** 任务总览表格首列复选框与表头全选可用，「暂停选中」与「暂停所有」能停止所有运行中的本地与远程任务且不产生 409；主机列与标签标题正确区分本地任务 / 远程任务，请求数以千分位显示；多路 SSE 下同窗口仅触发一次总仪表盘渲染。
+- [ ] **AC-12** 「目标主机」位于目标地址上方；订阅地址说明在六语言下均显示且内容正确。
+- [ ] **AC-13** 客户端可新增、复制、编辑、启停、重新授权与删除多个分享链接；同一 `IP:端口` 的多条链接在服务端互不覆盖且可分别下发。
+- [ ] **AC-14** 设置流量上限并下发压测后，累计下载量达标时链接状态变为「流量用尽」、任务自动停止、复用 token 返回 401，其他链接保持生效；授权时长到期时同样自动关闭授权并结束测试；两条件同时启用为 OR 逻辑。
+- [ ] **AC-15** 「一键清理日志」清空全部任务日志；「一键清理所有缓存」二次确认后清空本地数据并回到初始状态，运行中的任务不受影响。
+- [ ] **AC-16** 两条实时速率曲线提供且联动 7 档刷新速率，提示文案与窗口 / 采样密度同步，档位刷新后保留；六语言下 285 键零差异、无键名泄漏，控制台 JS 错误为 0。
 
 ## 9. 约束与免责
 
@@ -153,7 +175,7 @@
 
 The existing web benchmarking console provides multi-task tabs, six languages, light/dark themes and stop conditions. As parallel task counts grow and load must be spread across multiple LAN hosts, operators lack a single "whole picture" entry point and a way to dispatch one configuration to many machines from one control console.
 
-`0.14.7-web` goals:
+`0.14.8-web` goals:
 
 1. **Global observability**: an aggregate overview dashboard as the default landing page, summarizing live throughput, request outcomes and resource metrics for all local and remote tasks, with a paginated task table.
 2. **Distributed control**: client/server settings pages that establish host trust via share codes, allowing the server to select the local machine plus multiple remote hosts and dispatch one benchmark configuration in one click.
@@ -186,7 +208,7 @@ The existing web benchmarking console provides multi-task tabs, six languages, l
 
 - **FR-01-1 Landing view**: opening the console shows the overview dashboard by default, not a single task's config/dashboard; a pinned "Overview Dashboard" tab sits at the far left of the tab bar for quick return.
 - **FR-01-2 Aggregate metrics**: summarizes **all local and remote tasks** — current / average / peak throughput, downloaded bytes, completed requests, failed requests (timeout and rejected buckets), elapsed time, concurrency and ramp phase, process CPU, total busy CPU, softirq, memory usage and system load. Rate and byte metrics are summed; average rate is weighted by total bytes / total elapsed; mixed phases display "Mixed phases".
-- **FR-01-3 45-second aggregate chart**: samples the summed live throughput every 0.5 s and plots the last 45 seconds.
+- **FR-01-3 Aggregate chart and refresh rate**: samples summed live throughput every 0.5 s and plots it; the window / sampling density is selectable from 7 presets (45s/0.5s, 90s/1s, 180s/2s, 270s/3s, 450s/5s, 900s/10s, 1350s/15s), default 45s/0.5s. Each preset aggregates into a constant 90 points and throttles redraws; the choice is stored locally. The task-view live chart shares the same preset.
 - **FR-01-4 Task table**: first column holds row checkboxes (with a header select-all for the current page), followed by host, task, status, target, current / average / peak rate, downloaded bytes, completed requests, failures (timeout / rejected), concurrency / phase, resource metrics and actions (Open / Stop / Close). The host column shows "Local task" or "Remote task (IP:port)", tab titles and task cells use "Local task N" / "Remote task N", and completed / failed / timeout / rejected counts use thousands separators.
 - **FR-01-5 Pagination**: **20 tasks per page** by default, switchable to **10 / 20 / 50**, with Previous / Next buttons and a "Page X / Y · N tasks" indicator; changing page size resets to page 1.
 - **FR-01-6 Empty state**: a localized hint invites creating a task when none exist.
@@ -198,6 +220,9 @@ The existing web benchmarking console provides multi-task tabs, six languages, l
 - **FR-02-2 Public port**: accepts ports `1–65535`; when different from the current console listen port, the backend additionally listens on that port so the share code is directly reachable.
 - **FR-02-3 Share code generation**: clicking "Generate share code" returns one `IP:port:password` share code per detected local IPv4 address.
 - **FR-02-4 Display and copy**: the bottom area shows local IP, port, password and each share code with one-click copy and success/failure feedback.
+- **FR-02-5 Authorization traffic limit**: a **Traffic limit** checkbox with a GB value (1 GB = 1024³ bytes), applied when generating or adding share links. When the accumulated download of tasks dispatched through that link reaches the limit, its authorization closes automatically and all its tests are stopped; tabs and history are kept.
+- **FR-02-6 Authorization time limit**: a **Time limit** checkbox with validity in minutes counted from link creation / re-authorization. On expiry the authorization closes and related tests end. With both conditions enabled, **meeting either one stops and ends the test**.
+- **FR-02-7 Multi-link table**: a table in client authorization manages multiple tokens, showing token, status (active / disabled / traffic exhausted / expired), traffic limit, time limit, traffic used and remaining; supports add, copy share code, edit limits, enable/disable, re-authorize (reset usage and timer) and delete. Multiple token links on the same `IP:port` are allowed.
 
 ### FR-03 Server Settings
 
@@ -207,19 +232,25 @@ The existing web benchmarking console provides multi-task tabs, six languages, l
 
 ### FR-04 Host Selection and Remote Dispatch
 
-- **FR-04-1 Target hosts pop-up**: located above the **Start** button in the configuration panel; the trigger **displays "Local" with only Local checked by default**. Clicking opens an upward multi-select pop-up listing Local and every registered remote server with online indicators; when remote hosts are checked, the trigger displays "Local +N".
+- **FR-04-1 Target hosts pop-up**: located at the **very top of the configuration panel, above Target URL** (pick clients first, then enter the test address); the trigger **displays "Local" with only Local checked by default**. Clicking opens a downward multi-select pop-up listing Local and every registered remote server with online indicators; when remote hosts are checked, the trigger displays "Local +N". Multiple links on the same `IP:port` are listed as `host · token` and can be checked separately.
 - **FR-04-2 Select all / Invert**: provides "Select all" and "Invert" buttons plus an "n / m selected" counter.
 - **FR-04-3 One-click dispatch**: clicking "Start" applies the current form config to every checked host; local execution follows the existing flow, remote hosts receive authenticated task creation requests.
 - **FR-04-4 Automatic client tab**: upon receiving a task, the client automatically adds a task tab showing live metrics, chart and logs, synchronized with the overview.
 - **FR-04-5 Server proxy tab and aggregation**: the server creates a proxy task tab per remote host (ID prefixed `r`), forwards the remote SSE stream with each frame `id` rewritten to the local task ID, and includes these tasks in the overview dashboard and table.
-- **FR-04-6 Authentication**: remote requests carry `X-WebBench-Remote: 1` and `X-WebBench-Token`; when the client password is non-empty, a mismatched token returns `401 Unauthorized`, compared in constant time to avoid timing side channels.
+- **FR-04-6 Authentication**: remote requests carry `X-WebBench-Remote: 1` and `X-WebBench-Token`; any active share-link token is accepted, while disabled, expired or exhausted tokens return `401 Unauthorized`, compared in constant time to avoid timing side channels.
 
 ### FR-05 Compatibility with Existing Capabilities
 
 - **FR-05-1 Multi-task tabs**: `+` creates an independent child-process task with copied config, the tab is labeled "Local task N" or "Remote task N" and shows status and live rate, `×` stops and closes it, task count is unlimited, and tabs/configs restore on reload.
 - **FR-05-2 Stop conditions**: 9 thresholds (duration, clock time, total download GB, process CPU, process memory MB, process/system memory %, system memory %, system CPU, failed requests), OR logic, **all disabled by default**, localized stop reason.
-- **FR-05-3 Six languages and themes**: 233 i18n keys match exactly across all six languages with zero missing keys; light/dark themes cover every page, table, chart and log.
+- **FR-05-3 Six languages and themes**: 285 i18n keys match exactly across all six languages with zero missing keys; light/dark themes cover every page, table, chart and log.
 - **FR-05-4 Benchmark options and export**: HTTP/1.1·2·3 (QUIC), automatic concurrency ramp, custom headers, POST/random payloads, raw mode and more; per-task JSON / CSV export; legacy REST endpoints remain compatible.
+
+### FR-06 Subscription URL Hint and Cache Clearing
+
+- **FR-06-1 Subscription URL hint**: a hint below Advanced options → Subscription URL states that an HTTP/HTTPS link whose plain-text response body is a single target URL is required, refreshed every 30s and taking precedence over Target URL; localized in all six languages.
+- **FR-06-2 Clear all logs**: a "Clear all logs" button in the settings page wipes backend and frontend run logs for all tasks without touching tasks, charts or config.
+- **FR-06-3 Clear all cache**: a "Clear all cache" button requiring confirmation wipes browser-local config, task drafts, logs, language / theme, host list, selection, chart preset, plus backend logs and server list, then reloads to the initial state; **running tasks are neither stopped nor deleted**.
 
 ## 5. Non-Functional Requirements
 
@@ -229,7 +260,7 @@ The existing web benchmarking console provides multi-task tabs, six languages, l
 | Isolation | Each task runs in a separate child process on its own loopback port; a failing task does not affect others or the parent |
 | Footprint | `linux/amd64` image, non-root user, ~18 MB; frontend embedded via `go:embed`, no external static assets |
 | Security | Password authentication for remote dispatch; no sensitive data beyond the password in share codes; authorized targets only |
-| Availability | Docker Hub tags `0.14.7` / `latest`; GitHub Release with source archives, offline image and SHA256 checksums |
+| Availability | Published Docker Hub tags `0.14.8` / `latest` and GitHub Release `v0.14.8-web` with source archives, offline image and SHA256 checksums |
 
 ## 6. Interaction Rules and Edge Cases
 
@@ -247,18 +278,26 @@ The existing web benchmarking console provides multi-task tabs, six languages, l
 | Clicking outside the pop-up or pressing Esc | Target hosts pop-up closes; clicking Select all / Invert or checkboxes inside keeps it open |
 | Creating after closing all tabs | Zero task tabs are allowed; clicking `+` from empty creates exactly 1 task; frontend tabs and backend task list stay consistent regardless of SSE `tasks` event ordering |
 | Copying share codes over plain HTTP | When the Clipboard API is unavailable, fall back to text-selection copy and show "Copied" instead of a failure |
+| Enabling a limit without a valid value | Reject with "Enter a valid value when enabling a condition" |
+| Link traffic limit reached or authorization expired | Status becomes "traffic exhausted" / "expired", all tests dispatched through it stop (tabs and history kept), further remote requests with that token return 401, other links stay active |
+| Multiple authorization conditions enabled | OR logic: meeting either one closes the authorization and ends the test |
+| Multiple tokens on one IP:port | The server stores and lists them separately in the host pop-up and dispatches to each; saved servers use `host:token` as the unique key |
+| Clicking "Clear all cache" | After confirmation, local and backend caches are cleared and the page reloads while running tasks continue; "Clear all logs" only clears logs and reports the number of tasks cleared |
+| Changing the chart refresh rate | Both selectors and hints update together, window / sampling density and redraw throttling follow the preset, and the choice survives a page reload |
 
 ## 7. API Contract
 
 | Method | Path | Request / Response |
 | --- | --- | --- |
 | `GET` / `POST` | `/api/relay/client` | Read / set `{ "password": string(0..16), "port": int(1..65535) }`; returns `ips`, `port`, `password`, `shareCodes` |
-| `GET` / `POST` | `/api/relay/servers` | Read / set `{ "servers": ["IP:port:password", ...] }`; returns server list with `online` status |
+| `GET` / `POST` | `/api/relay/servers` | Read / set `{ "servers": ["IP:port:password", ...] }`; returns server list with `online` status and `key` (`host:token`) |
+| `GET` / `POST` | `/api/relay/tokens` | Read / manage share links; `POST` takes `{ "action": "create\|update\|reset\|delete", "id", "token", "enabled", "limitGB", "maxGB", "limitMinutes", "maxMinutes" }` and returns the full link list (`status`, `bytesUsed`, `remainingSec`, `remainingGB`, `codes`) |
+| `POST` | `/api/cache/clear` | `{ "scope": "logs"\|"all" }`; clears logs, `all` also clears the backend server list; returns the number of tasks cleared |
 | `POST` | `/api/relay/dispatch` | `{ "hosts": ["IP:port", ...], "config": {...} }`; returns per-host dispatch results |
 | `GET` / `POST` | `/api/tasks` | List tasks / create one and return `id`; remote requests require `X-WebBench-Remote` and `X-WebBench-Token` |
 | `DELETE` | `/api/tasks/{id}` | Stop and remove a task; remote tasks notify the client |
 | `ANY` | `/api/tasks/{id}/start\|stop\|adjust\|status\|logs/clear\|export` | Per-task actions and export |
-| `GET` | `/api/stream` | Aggregated SSE stream (0.5 s, frames tagged `id: {taskId}`), with `tasks`, `snapshot` and `logs` events |
+| `GET` | `/api/stream` | Aggregated SSE stream (0.5 s, frames tagged `id: {taskId}`), with `tasks`, `snapshot`, `logs`, `tokens` and `remote` events |
 | `POST` | `/api/start` `/api/stop` `/api/adjust` | Legacy endpoints mapped to the first task |
 | `GET` | `/api/health` `/api/status` `/api/export?format=csv\|json` | Health check, snapshot and rate history export |
 
@@ -275,6 +314,11 @@ The existing web benchmarking console provides multi-task tabs, six languages, l
 - [ ] **AC-09** Go unit tests pass; Docker image build and container smoke test pass; `sha256sum -c SHA256SUMS.txt` passes.
 - [ ] **AC-10** Closing all tabs then clicking `+` yields exactly 1 tab; double-clicking a close button removes only 1 tab; frontend tabs match `/api/tasks`; share codes and local IP / port / password copy successfully on plain HTTP.
 - [ ] **AC-11** Task table row checkboxes and header select-all work; "Stop selected" and "Stop all" stop every running local and remote task without 409 responses; host column and tab titles distinguish local vs remote tasks, request counts use thousands separators, and concurrent SSE snapshots trigger only one overview render per window.
+- [ ] **AC-12** Target hosts sits above Target URL; the subscription URL hint is present and correct in all six languages.
+- [ ] **AC-13** Multiple share links can be added, copied, edited, enabled/disabled, re-authorized and deleted; multiple links on the same `IP:port` do not collide on the server side and can be dispatched separately.
+- [ ] **AC-14** After setting a traffic limit and dispatching a test, reaching the limit turns the link to "traffic exhausted", stops the task, makes token reuse return 401 and leaves other links active; expiry behaves the same; with both conditions enabled OR logic applies.
+- [ ] **AC-15** "Clear all logs" wipes logs of all tasks; "Clear all cache" after confirmation wipes local data and returns to the initial state without affecting running tasks.
+- [ ] **AC-16** Both live rate charts offer and share 7 refresh presets with synchronized hints, window / sampling density and throttling; the preset survives a reload; 285 i18n keys have exact parity across six languages with no raw keys and zero browser JS errors.
 
 ## 9. Constraints and Disclaimer
 

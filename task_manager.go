@@ -35,11 +35,16 @@ type managedTask struct {
 	createdAt time.Time
 
 	// 远程代理任务（由其它 WebBenchmark 实例执行）相关字段
-	remote    bool
-	host      string
-	token     string
-	remoteID  string
-	done      chan struct{}
+	remote   bool
+	host     string
+	token    string
+	remoteID string
+	done     chan struct{}
+
+	// 本任务若由某条分享链接（token）远程下发，则记录该链接与已计入的流量，
+	// 用于客户端侧的授权流量上限与到期关闭。
+	authToken  string
+	tokenBytes uint64
 
 	mu     sync.Mutex
 	snap   webSnapshot
@@ -67,33 +72,33 @@ func (t *managedTask) getSnap() webSnapshot {
 }
 
 type taskSummary struct {
-	ID         string    `json:"id"`
-	Host       string    `json:"host"`
-	Config     guiConfig `json:"config"`
-	Running    bool      `json:"running"`
-	NowRate    float64   `json:"nowRate"`
-	AvgRate    float64   `json:"avgRate"`
-	PeakRate   float64   `json:"peakRate"`
-	Requests   uint64    `json:"requests"`
-	TimedOut   uint64    `json:"timedOut"`
-	Rejected   uint64    `json:"rejected"`
-	Concurrency int      `json:"concurrency"`
-	Phase      string    `json:"phase"`
-	IsAuto     bool      `json:"isAuto"`
-	ProcCPU    float64   `json:"procCPU"`
-	BusyCPU    float64   `json:"busyCPU"`
-	SoftIRQ    float64   `json:"softIRQ"`
-	RSSMB      float64   `json:"rssMB"`
-	SysMemPct  float64   `json:"sysMemPct"`
-	Load1      float64   `json:"load1"`
-	Bytes      uint64    `json:"bytes"`
-	Failed     uint64    `json:"failed"`
-	Elapsed    float64   `json:"elapsed"`
-	Target     string    `json:"target"`
-	StopReason *stopHit  `json:"stopReason"`
-	Ready      bool      `json:"ready"`
-	Error      string    `json:"error"`
-	CreatedAt  string    `json:"createdAt"`
+	ID          string    `json:"id"`
+	Host        string    `json:"host"`
+	Config      guiConfig `json:"config"`
+	Running     bool      `json:"running"`
+	NowRate     float64   `json:"nowRate"`
+	AvgRate     float64   `json:"avgRate"`
+	PeakRate    float64   `json:"peakRate"`
+	Requests    uint64    `json:"requests"`
+	TimedOut    uint64    `json:"timedOut"`
+	Rejected    uint64    `json:"rejected"`
+	Concurrency int       `json:"concurrency"`
+	Phase       string    `json:"phase"`
+	IsAuto      bool      `json:"isAuto"`
+	ProcCPU     float64   `json:"procCPU"`
+	BusyCPU     float64   `json:"busyCPU"`
+	SoftIRQ     float64   `json:"softIRQ"`
+	RSSMB       float64   `json:"rssMB"`
+	SysMemPct   float64   `json:"sysMemPct"`
+	Load1       float64   `json:"load1"`
+	Bytes       uint64    `json:"bytes"`
+	Failed      uint64    `json:"failed"`
+	Elapsed     float64   `json:"elapsed"`
+	Target      string    `json:"target"`
+	StopReason  *stopHit  `json:"stopReason"`
+	Ready       bool      `json:"ready"`
+	Error       string    `json:"error"`
+	CreatedAt   string    `json:"createdAt"`
 }
 
 type taskListPayload struct {
@@ -109,12 +114,15 @@ type taskManager struct {
 	subscribers map[chan []byte]struct{}
 	parentPID   int
 
-	relayMu        sync.Mutex
-	relayPassword  string
-	relayPort      int
-	relayListenPort int
-	relayServers   []relayServer
-	relayExtraLn   net.Listener
+	relayMu            sync.Mutex
+	relayPassword      string
+	relayPort          int
+	relayListenPort    int
+	relayServers       []relayServer
+	relayExtraLn       net.Listener
+	relayTokens        []*relayToken
+	relayTokenSeq      int
+	lastTokenBroadcast time.Time
 }
 
 func newTaskManager(parentPID int) *taskManager {
@@ -209,7 +217,7 @@ func (m *taskManager) ensureAtLeastOne() {
 	empty := len(m.order) == 0
 	m.mu.Unlock()
 	if empty {
-		_, _ = m.createTaskUnlocked(defaultGUIConfig())
+		_, _ = m.createTaskUnlocked(defaultGUIConfig(), "")
 	}
 }
 
@@ -226,13 +234,13 @@ func reserveLoopbackPort() (int, error) {
 	return port, nil
 }
 
-func (m *taskManager) createTask(cfg guiConfig) (*managedTask, error) {
+func (m *taskManager) createTask(cfg guiConfig, authToken string) (*managedTask, error) {
 	m.createMu.Lock()
 	defer m.createMu.Unlock()
-	return m.createTaskUnlocked(cfg)
+	return m.createTaskUnlocked(cfg, authToken)
 }
 
-func (m *taskManager) createTaskUnlocked(cfg guiConfig) (*managedTask, error) {
+func (m *taskManager) createTaskUnlocked(cfg guiConfig, authToken string) (*managedTask, error) {
 	exe := workerBinaryOverride
 	if exe == "" {
 		var err error
@@ -296,6 +304,7 @@ func (m *taskManager) createTaskUnlocked(cfg guiConfig) (*managedTask, error) {
 		client:    client,
 		createdAt: time.Now(),
 		done:      make(chan struct{}),
+		authToken: authToken,
 	}
 	t.ready = true
 	m.tasks[id] = t
@@ -439,6 +448,16 @@ func (m *taskManager) forwardTaskStream(t *managedTask) {
 				var snap webSnapshot
 				if json.Unmarshal(data, &snap) == nil {
 					t.setSnap(snap)
+					if t.authToken != "" {
+						var delta uint64
+						t.mu.Lock()
+						if snap.Bytes >= t.tokenBytes {
+							delta = snap.Bytes - t.tokenBytes
+						}
+						t.tokenBytes = snap.Bytes
+						t.mu.Unlock()
+						m.addTokenUsage(t.authToken, delta)
+					}
 					if t.remote {
 						m.broadcastTasksLocked()
 					}
@@ -592,6 +611,43 @@ func (m *taskManager) handler() http.Handler {
 		}
 	})
 
+	mux.HandleFunc("/api/relay/tokens", func(w http.ResponseWriter, r *http.Request) {
+		switch r.Method {
+		case http.MethodGet:
+			writeWebJSON(w, http.StatusOK, map[string]interface{}{"tokens": m.tokenList()})
+		case http.MethodPost:
+			var a tokenAction
+			if err := json.NewDecoder(io.LimitReader(r.Body, 1<<16)).Decode(&a); err != nil {
+				writeWebJSON(w, http.StatusBadRequest, map[string]string{"error": err.Error()})
+				return
+			}
+			tokens, err := m.applyTokenAction(a)
+			if err != nil {
+				writeWebJSON(w, http.StatusBadRequest, map[string]string{"error": err.Error()})
+				return
+			}
+			writeWebJSON(w, http.StatusOK, map[string]interface{}{"tokens": tokens})
+		default:
+			http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
+		}
+	})
+
+	mux.HandleFunc("/api/cache/clear", func(w http.ResponseWriter, r *http.Request) {
+		if r.Method != http.MethodPost {
+			http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
+			return
+		}
+		var body struct {
+			Scope string `json:"scope"`
+		}
+		_ = json.NewDecoder(io.LimitReader(r.Body, 1<<16)).Decode(&body)
+		if body.Scope == "all" {
+			m.setRelayServers(nil)
+		}
+		cleared := m.clearAllLogs()
+		writeWebJSON(w, http.StatusOK, map[string]interface{}{"status": "cleared", "scope": body.Scope, "logs": cleared})
+	})
+
 	mux.HandleFunc("/api/relay/servers", func(w http.ResponseWriter, r *http.Request) {
 		switch r.Method {
 		case http.MethodGet:
@@ -642,7 +698,7 @@ func (m *taskManager) handler() http.Handler {
 			} else {
 				cfg = defaultGUIConfig()
 			}
-			task, err := m.createTask(cfg)
+			task, err := m.createTask(cfg, authTokenFrom(r))
 			if err != nil {
 				writeWebJSON(w, http.StatusInternalServerError, map[string]string{"error": err.Error()})
 				return
@@ -713,6 +769,7 @@ func (m *taskManager) handler() http.Handler {
 		frame := append([]byte("event: tasks\ndata: "), data...)
 		frame = append(frame, '\n', '\n')
 		_, _ = w.Write(frame)
+		_, _ = w.Write(m.tokensFrame())
 		_, _ = fmt.Fprint(w, ": connected\n\n")
 		flusher.Flush()
 

@@ -3,7 +3,6 @@ package main
 import (
 	"bufio"
 	"bytes"
-	"crypto/subtle"
 	"encoding/json"
 	"fmt"
 	"io"
@@ -15,15 +14,18 @@ import (
 )
 
 // relayServer 表示一条 share code 解析后的远程主机信息（host 形如 192.168.1.10:8080）。
+// Key 为 host + ":" + password，使同一 IP:端口 下的多条 token 链接互不冲突。
 type relayServer struct {
 	Host     string `json:"host"`
 	Password string `json:"password"`
+	Key      string `json:"key"`
 }
 
 // relayServerEntry 用于前端展示与错误提示。
 type relayServerEntry struct {
 	Host     string `json:"host"`
 	Password string `json:"password"`
+	Key      string `json:"key"`
 	Raw      string `json:"raw"`
 	Online   bool   `json:"online"`
 	Error    string `json:"error,omitempty"`
@@ -76,7 +78,8 @@ func parseShareCode(line string) (relayServer, error) {
 	if len(pass) > 16 {
 		return relayServer{}, fmt.Errorf("password exceeds 16 characters")
 	}
-	return relayServer{Host: net.JoinHostPort(host, strconv.Itoa(port)), Password: pass}, nil
+	h := net.JoinHostPort(host, strconv.Itoa(port))
+	return relayServer{Host: h, Password: pass, Key: h + ":" + pass}, nil
 }
 
 // localIPv4Addresses 返回本机非回环 IPv4 地址，供生成分享码使用。
@@ -181,6 +184,7 @@ func (m *taskManager) updateRelayClient(password string, port int) (relayClientI
 	}
 	m.relayPassword = password
 	m.relayPort = port
+	m.syncPrimaryTokenLocked(password)
 	ips := localIPv4Addresses()
 	return relayClientInfo{
 		Password:   password,
@@ -205,7 +209,7 @@ func (m *taskManager) setRelayServers(lines []string) []relayServerEntry {
 			continue
 		}
 		servers = append(servers, rs)
-		entries = append(entries, relayServerEntry{Host: rs.Host, Password: rs.Password, Raw: strings.TrimSpace(line)})
+		entries = append(entries, relayServerEntry{Host: rs.Host, Password: rs.Password, Key: rs.Key, Raw: strings.TrimSpace(line)})
 	}
 	m.relayMu.Lock()
 	m.relayServers = servers
@@ -220,7 +224,7 @@ func (m *taskManager) relayServersWithStatus() []relayServerEntry {
 	entries := make([]relayServerEntry, 0, len(servers))
 	client := &http.Client{Timeout: 1500 * time.Millisecond}
 	for _, rs := range servers {
-		e := relayServerEntry{Host: rs.Host, Password: rs.Password, Raw: rs.Host + ":" + rs.Password}
+		e := relayServerEntry{Host: rs.Host, Password: rs.Password, Key: rs.Key, Raw: rs.Host + ":" + rs.Password}
 		req, err := http.NewRequest(http.MethodGet, "http://"+rs.Host+"/api/health", nil)
 		if err == nil {
 			m.applyRemoteAuth(req, rs.Password)
@@ -235,11 +239,12 @@ func (m *taskManager) relayServersWithStatus() []relayServerEntry {
 	return entries
 }
 
-func (m *taskManager) findRelayServer(host string) (relayServer, bool) {
+// findRelayServer 按完整分享码 key 查找；兼容仅传 host 的旧调用。
+func (m *taskManager) findRelayServer(key string) (relayServer, bool) {
 	m.relayMu.Lock()
 	defer m.relayMu.Unlock()
 	for _, rs := range m.relayServers {
-		if rs.Host == host {
+		if rs.Key == key || rs.Key == "" && rs.Host == key {
 			return rs, true
 		}
 	}
@@ -251,21 +256,6 @@ func (m *taskManager) applyRemoteAuth(req *http.Request, password string) {
 	if password != "" {
 		req.Header.Set("X-WebBench-Token", password)
 	}
-}
-
-func (m *taskManager) remoteAuthMiddleware(next http.Handler) http.Handler {
-	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if r.Header.Get("X-WebBench-Remote") == "1" {
-			m.relayMu.Lock()
-			pw := m.relayPassword
-			m.relayMu.Unlock()
-			if pw != "" && subtle.ConstantTimeCompare([]byte(r.Header.Get("X-WebBench-Token")), []byte(pw)) != 1 {
-				writeWebJSON(w, http.StatusUnauthorized, map[string]string{"error": "invalid token"})
-				return
-			}
-		}
-		next.ServeHTTP(w, r)
-	})
 }
 
 func (m *taskManager) callRemote(rs relayServer, method, path string, payload interface{}) ([]byte, int, error) {
@@ -304,8 +294,8 @@ func (m *taskManager) dispatchRemote(codes []string, cfg guiConfig) []dispatchEn
 			out = append(out, dispatchEntry{Host: strings.TrimSpace(code), Error: err.Error()})
 			continue
 		}
-		// 若已保存的服务器列表中存在相同主机，以列表中的密码为准。
-		if known, ok := m.findRelayServer(rs.Host); ok {
+		// 若已保存的服务器列表中存在相同分享码，以列表中的密码为准。
+		if known, ok := m.findRelayServer(rs.Key); ok {
 			rs = known
 		}
 		data, status, err := m.callRemote(rs, http.MethodPost, "/api/tasks", cfg)
