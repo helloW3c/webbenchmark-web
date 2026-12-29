@@ -1275,6 +1275,8 @@ let taskUI = {};
 let activeId = null;
 let taskDrafts = {};
 let savedActiveId = null;
+let closingIds = new Set();
+let creatingTask = false;
 try { taskDrafts = JSON.parse(localStorage.getItem(LS_TASKS) || '{}') || {}; } catch (e) {}
 try { savedActiveId = localStorage.getItem(LS_ACTIVE); } catch (e) {}
 
@@ -1718,6 +1720,8 @@ function activateTask(id) {
 }
 
 async function newTask() {
+  if (creatingTask) return;
+  creatingTask = true;
   captureCurrentUI();
   const cfg = collectConfig();
   try {
@@ -1725,40 +1729,42 @@ async function newTask() {
       method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(cfg),
     });
     const id = res.id;
-    taskUI[id] = makeUI(cfg);
+    if (!taskUI[id]) taskUI[id] = makeUI(cfg);
+    else taskUI[id].config = cfg;
     if (!taskOrder.includes(id)) taskOrder.push(id);
     activateTask(id);
     setMessage(t('msgTaskCreated'), true, 'msgTaskCreated');
   } catch (err) {
     setMessage(t('msgStartFailed') + err.message, false, 'msgStartFailed', err.message);
+  } finally {
+    creatingTask = false;
   }
 }
 
 async function closeTask(id) {
-  const idx = taskOrder.indexOf(id);
-  if (idx < 0) return;
+  if (!id || closingIds.has(id)) return;
+  if (!taskOrder.includes(id) && !taskUI[id]) return;
+  closingIds.add(id);
   try {
     await api('/api/tasks/' + encodeURIComponent(id), { method: 'DELETE' });
   } catch (err) {
     setMessage(t('msgStartFailed') + err.message, false, 'msgStartFailed', err.message);
     return;
+  } finally {
+    closingIds.delete(id);
   }
+  // 按 id 幂等移除，绝不使用删除前的下标 splice：SSE 的 tasks 事件可能已更新 taskOrder。
   delete taskUI[id];
-  taskOrder.splice(idx, 1);
-  let next = activeId === id ? (taskOrder[Math.min(idx, taskOrder.length - 1)] || null) : activeId;
-  if (!next) {
-    try {
-      const res = await api('/api/tasks', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}',
-      });
-      taskUI[res.id] = makeUI(defaultConfig());
-      taskOrder.push(res.id);
-      next = res.id;
-    } catch (e) { return; }
-  }
+  taskOrder = taskOrder.filter((x) => x !== id);
   if (activeId === id) activeId = null;
-  if (view === 'task' && next) activateTask(next);
-  else { renderTabBar(); renderOverview(); }
+  if (view === 'task') {
+    const next = taskOrder[0] || null;
+    if (next) activateTask(next);
+    else showView('overview');
+  } else {
+    renderTabBar();
+    renderOverview();
+  }
   setMessage(t('msgTaskClosed'), true, 'msgTaskClosed');
 }
 
@@ -2019,6 +2025,7 @@ function connectStream() {
       const preferred = (savedActiveId && taskUI[savedActiveId]) ? savedActiveId : taskOrder[0];
       activeId = null;
       if (preferred) activateTask(preferred);
+      else showView('overview');
     } else {
       renderTabBar();
       if (view === 'overview') renderOverview();
@@ -2341,11 +2348,33 @@ async function saveServerLines(lines) {
   }
 }
 
-function copyText(text) {
-  if (navigator.clipboard && navigator.clipboard.writeText) {
-    return navigator.clipboard.writeText(text).then(() => true).catch(() => false);
+function fallbackCopy(text) {
+  try {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'absolute';
+    ta.style.left = '-9999px';
+    ta.style.top = '0';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.focus();
+    ta.select();
+    ta.setSelectionRange(0, ta.value.length);
+    const ok = document.execCommand('copy');
+    document.body.removeChild(ta);
+    return ok;
+  } catch (e) {
+    return false;
   }
-  return Promise.resolve(false);
+}
+
+function copyText(text) {
+  if (!text) return Promise.resolve(false);
+  if (window.isSecureContext && navigator.clipboard && navigator.clipboard.writeText) {
+    return navigator.clipboard.writeText(text).then(() => true).catch(() => fallbackCopy(text));
+  }
+  return Promise.resolve(fallbackCopy(text));
 }
 
 function bindUI() {

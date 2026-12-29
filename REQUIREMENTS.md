@@ -107,6 +107,8 @@
 | 远程任务关闭 | 服务端删除本地代理任务并请求远程客户端停止对应任务 |
 | 每页条数切换 | 页数重算并回到第 1 页；上一页在第 1 页、下一页在末页时禁用 |
 | 切换语言 / 主题 | 总仪表盘、表格、设置页、主机选择区与提示文案同步更新，偏好保存在浏览器本地 |
+| 关闭全部标签后新建 | 允许 0 个任务标签；此时点击 `+` 只新建 1 个任务，前端标签与后端任务列表始终一致，关闭操作不受 SSE `tasks` 事件与本地状态竞态影响 |
+| 非 HTTPS 环境复制分享码 | Clipboard API 不可用时自动降级为文本选区复制，成功显示「已复制」，不出现「复制失败」 |
 
 ## 7. 接口契约
 
@@ -133,6 +135,7 @@
 - [ ] **AC-07** 密码非空的远程客户端拒绝错误 token（401），正确 token 可下发。
 - [ ] **AC-08** 六种语言下所有新增文案无键名泄漏，明暗主题切换无样式异常，浏览器控制台 JS 错误为 0。
 - [ ] **AC-09** Go 单元测试通过；Docker 镜像构建与容器冒烟验证通过；`sha256sum -c SHA256SUMS.txt` 校验通过。
+- [ ] **AC-10** 连续关闭全部标签后点击 `+` 只出现 1 个标签；快速双击关闭只关闭 1 个标签；前端标签与 `/api/tasks` 返回一致；HTTP 非安全上下文下分享码与本机 IP / 端口 / 密码均可成功复制。
 
 ## 9. 约束与免责
 
@@ -235,6 +238,8 @@ The existing web benchmarking console provides multi-task tabs, six languages, l
 | Closing a remote task | Delete the local proxy task and request the remote client to stop its task |
 | Changing page size | Recompute page count and reset to page 1; Previous disabled on page 1, Next disabled on last page |
 | Switching language / theme | Overview, table, settings, host picker and messages update together; preferences saved locally |
+| Creating after closing all tabs | Zero task tabs are allowed; clicking `+` from empty creates exactly 1 task; frontend tabs and backend task list stay consistent regardless of SSE `tasks` event ordering |
+| Copying share codes over plain HTTP | When the Clipboard API is unavailable, fall back to text-selection copy and show "Copied" instead of a failure |
 
 ## 7. API Contract
 
@@ -261,6 +266,7 @@ The existing web benchmarking console provides multi-task tabs, six languages, l
 - [ ] **AC-07** A remote client with a non-empty password rejects a wrong token (401) and accepts the correct token.
 - [ ] **AC-08** All six languages show no raw i18n keys on new pages; light/dark themes render cleanly; zero browser JS errors.
 - [ ] **AC-09** Go unit tests pass; Docker image build and container smoke test pass; `sha256sum -c SHA256SUMS.txt` passes.
+- [ ] **AC-10** Closing all tabs then clicking `+` yields exactly 1 tab; double-clicking a close button removes only 1 tab; frontend tabs match `/api/tasks`; share codes and local IP / port / password copy successfully on plain HTTP.
 
 ## 9. Constraints and Disclaimer
 

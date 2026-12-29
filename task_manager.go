@@ -102,6 +102,7 @@ type taskListPayload struct {
 
 type taskManager struct {
 	mu          sync.Mutex
+	createMu    sync.Mutex
 	tasks       map[string]*managedTask
 	order       []string
 	seq         int
@@ -202,11 +203,13 @@ func (m *taskManager) list() taskListPayload {
 }
 
 func (m *taskManager) ensureAtLeastOne() {
+	m.createMu.Lock()
+	defer m.createMu.Unlock()
 	m.mu.Lock()
 	empty := len(m.order) == 0
 	m.mu.Unlock()
 	if empty {
-		_, _ = m.createTask(defaultGUIConfig())
+		_, _ = m.createTaskUnlocked(defaultGUIConfig())
 	}
 }
 
@@ -224,6 +227,12 @@ func reserveLoopbackPort() (int, error) {
 }
 
 func (m *taskManager) createTask(cfg guiConfig) (*managedTask, error) {
+	m.createMu.Lock()
+	defer m.createMu.Unlock()
+	return m.createTaskUnlocked(cfg)
+}
+
+func (m *taskManager) createTaskUnlocked(cfg guiConfig) (*managedTask, error) {
 	exe := workerBinaryOverride
 	if exe == "" {
 		var err error
@@ -621,7 +630,6 @@ func (m *taskManager) handler() http.Handler {
 	mux.HandleFunc("/api/tasks", func(w http.ResponseWriter, r *http.Request) {
 		switch r.Method {
 		case http.MethodGet:
-			m.ensureAtLeastOne()
 			writeWebJSON(w, http.StatusOK, m.list())
 		case http.MethodPost:
 			var cfg guiConfig

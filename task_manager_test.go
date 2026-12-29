@@ -10,6 +10,7 @@ import (
 	"path/filepath"
 	"runtime"
 	"strings"
+	"sync"
 	"testing"
 )
 
@@ -87,5 +88,36 @@ func TestTaskManagerCreateAndDelete(t *testing.T) {
 	m.handler().ServeHTTP(rec, req)
 	if rec.Code != http.StatusNotFound {
 		t.Fatalf("deleted task should return 404, got %d", rec.Code)
+	}
+
+	// 删除最后一个任务后，GET /api/tasks 不应自动补建任务；
+	// 并发 ensureAtLeastOne 也只能创建 1 个任务，避免前端出现重复标签。
+	if err := m.deleteTask(second.id); err != nil {
+		t.Fatalf("delete last task: %v", err)
+	}
+	rec = httptest.NewRecorder()
+	m.handler().ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/api/tasks", nil))
+	if rec.Code != http.StatusOK {
+		t.Fatalf("list tasks code=%d", rec.Code)
+	}
+	var payload taskListPayload
+	if err := json.Unmarshal(rec.Body.Bytes(), &payload); err != nil {
+		t.Fatalf("decode list: %v", err)
+	}
+	if len(payload.Tasks) != 0 {
+		t.Fatalf("empty list should stay empty, got %+v", payload.Tasks)
+	}
+
+	var wg sync.WaitGroup
+	for i := 0; i < 6; i++ {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			m.ensureAtLeastOne()
+		}()
+	}
+	wg.Wait()
+	if got := len(m.list().Tasks); got != 1 {
+		t.Fatalf("concurrent ensureAtLeastOne created %d tasks, want 1", got)
 	}
 }
