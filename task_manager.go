@@ -34,6 +34,13 @@ type managedTask struct {
 	client    *http.Client
 	createdAt time.Time
 
+	// 远程代理任务（由其它 WebBenchmark 实例执行）相关字段
+	remote    bool
+	host      string
+	token     string
+	remoteID  string
+	done      chan struct{}
+
 	mu     sync.Mutex
 	snap   webSnapshot
 	ready  bool
@@ -41,6 +48,9 @@ type managedTask struct {
 }
 
 func (t *managedTask) baseURL() string {
+	if t.remote {
+		return "http://" + t.host
+	}
 	return fmt.Sprintf("http://127.0.0.1:%d", t.port)
 }
 
@@ -58,9 +68,24 @@ func (t *managedTask) getSnap() webSnapshot {
 
 type taskSummary struct {
 	ID         string    `json:"id"`
+	Host       string    `json:"host"`
 	Config     guiConfig `json:"config"`
 	Running    bool      `json:"running"`
 	NowRate    float64   `json:"nowRate"`
+	AvgRate    float64   `json:"avgRate"`
+	PeakRate   float64   `json:"peakRate"`
+	Requests   uint64    `json:"requests"`
+	TimedOut   uint64    `json:"timedOut"`
+	Rejected   uint64    `json:"rejected"`
+	Concurrency int      `json:"concurrency"`
+	Phase      string    `json:"phase"`
+	IsAuto     bool      `json:"isAuto"`
+	ProcCPU    float64   `json:"procCPU"`
+	BusyCPU    float64   `json:"busyCPU"`
+	SoftIRQ    float64   `json:"softIRQ"`
+	RSSMB      float64   `json:"rssMB"`
+	SysMemPct  float64   `json:"sysMemPct"`
+	Load1      float64   `json:"load1"`
 	Bytes      uint64    `json:"bytes"`
 	Failed     uint64    `json:"failed"`
 	Elapsed    float64   `json:"elapsed"`
@@ -82,6 +107,13 @@ type taskManager struct {
 	seq         int
 	subscribers map[chan []byte]struct{}
 	parentPID   int
+
+	relayMu        sync.Mutex
+	relayPassword  string
+	relayPort      int
+	relayListenPort int
+	relayServers   []relayServer
+	relayExtraLn   net.Listener
 }
 
 func newTaskManager(parentPID int) *taskManager {
@@ -131,18 +163,33 @@ func (m *taskManager) listLocked() taskListPayload {
 		ready, errMsg, cfg := t.ready, t.errMsg, t.config
 		t.mu.Unlock()
 		out.Tasks = append(out.Tasks, taskSummary{
-			ID:         id,
-			Config:     cfg,
-			Running:    snap.Running,
-			NowRate:    snap.NowRate,
-			Bytes:      snap.Bytes,
-			Failed:     snap.Failed,
-			Elapsed:    snap.Elapsed,
-			Target:     snap.Target,
-			StopReason: snap.StopReason,
-			Ready:      ready,
-			Error:      errMsg,
-			CreatedAt:  t.createdAt.UTC().Format(time.RFC3339),
+			ID:          id,
+			Host:        t.host,
+			Config:      cfg,
+			Running:     snap.Running,
+			NowRate:     snap.NowRate,
+			AvgRate:     snap.AvgRate,
+			PeakRate:    snap.PeakRate,
+			Requests:    snap.Requests,
+			TimedOut:    snap.TimedOut,
+			Rejected:    snap.Rejected,
+			Concurrency: snap.Concurrency,
+			Phase:       snap.Phase,
+			IsAuto:      snap.IsAuto,
+			ProcCPU:     snap.ProcCPU,
+			BusyCPU:     snap.BusyCPU,
+			SoftIRQ:     snap.SoftIRQ,
+			RSSMB:       snap.RSSMB,
+			SysMemPct:   snap.SysMemPct,
+			Load1:       snap.Load1,
+			Bytes:       snap.Bytes,
+			Failed:      snap.Failed,
+			Elapsed:     snap.Elapsed,
+			Target:      snap.Target,
+			StopReason:  snap.StopReason,
+			Ready:       ready,
+			Error:       errMsg,
+			CreatedAt:   t.createdAt.UTC().Format(time.RFC3339),
 		})
 	}
 	return out
@@ -239,6 +286,7 @@ func (m *taskManager) createTask(cfg guiConfig) (*managedTask, error) {
 		port:      port,
 		client:    client,
 		createdAt: time.Now(),
+		done:      make(chan struct{}),
 	}
 	t.ready = true
 	m.tasks[id] = t
@@ -260,6 +308,9 @@ func (m *taskManager) reapWorker(t *managedTask) {
 		t.errMsg = "worker exited"
 	}
 	t.mu.Unlock()
+	if t.done != nil {
+		close(t.done)
+	}
 }
 
 func (m *taskManager) get(id string) *managedTask {
@@ -285,6 +336,13 @@ func (m *taskManager) deleteTask(id string) error {
 	m.broadcastTasksLocked()
 	m.mu.Unlock()
 
+	if t.remote {
+		rs := relayServer{Host: t.host, Password: t.token}
+		_, _, _ = m.callRemote(rs, http.MethodPost, "/api/tasks/"+t.remoteID+"/stop", nil)
+		_, _, _ = m.callRemote(rs, http.MethodDelete, "/api/tasks/"+t.remoteID, nil)
+		return nil
+	}
+
 	// 先请求有序停止，再强制结束进程，确保不存在后台残留压测。
 	req, err := http.NewRequest(http.MethodPost, t.baseURL()+"/api/stop", nil)
 	if err == nil {
@@ -297,7 +355,15 @@ func (m *taskManager) deleteTask(id string) error {
 	if t.cmd.Process != nil {
 		_ = t.cmd.Process.Kill()
 	}
-	_ = t.cmd.Wait()
+	// Wait 只由 reapWorker 调用一次，避免并发 Wait 导致管道回收 goroutine 卡死。
+	if t.done != nil {
+		select {
+		case <-t.done:
+		case <-time.After(2 * time.Second):
+		}
+	} else {
+		_ = t.cmd.Wait()
+	}
 	return nil
 }
 
@@ -315,9 +381,16 @@ func (m *taskManager) closeAll() {
 func (m *taskManager) forwardTaskStream(t *managedTask) {
 	client := &http.Client{Timeout: 0}
 	for {
-		req, err := http.NewRequest(http.MethodGet, t.baseURL()+"/api/stream", nil)
+		streamPath := "/api/stream"
+		if t.remote {
+			streamPath = "/api/tasks/" + t.remoteID + "/stream"
+		}
+		req, err := http.NewRequest(http.MethodGet, t.baseURL()+streamPath, nil)
 		if err != nil {
 			return
+		}
+		if t.remote {
+			m.applyRemoteAuth(req, t.token)
 		}
 		resp, err := client.Do(req)
 		if err != nil {
@@ -349,13 +422,24 @@ func (m *taskManager) forwardTaskStream(t *managedTask) {
 				return
 			}
 			eventName, data := parseSSEFrame(raw)
+			if t.remote && eventName == "tasks" {
+				// 远程客户端的任务列表只用于其自身界面，不污染本地任务列表。
+				continue
+			}
 			if eventName == "snapshot" || eventName == "state" {
 				var snap webSnapshot
 				if json.Unmarshal(data, &snap) == nil {
 					t.setSnap(snap)
+					if t.remote {
+						m.broadcastTasksLocked()
+					}
 				}
 			}
-			frame := append([]byte("id: "+t.id+"\n"), raw...)
+			payload := raw
+			if t.remote {
+				payload = stripSSEID(raw)
+			}
+			frame := append([]byte("id: "+t.id+"\n"), payload...)
 			frame = append(frame, '\n', '\n')
 			m.broadcastFrame(frame)
 		}
@@ -413,7 +497,11 @@ func (m *taskManager) proxyTask(w http.ResponseWriter, r *http.Request, id, apiP
 		writeWebJSON(w, http.StatusNotFound, map[string]string{"error": "task not found"})
 		return
 	}
-	target := t.baseURL() + apiPath
+	remotePath := apiPath
+	if t.remote {
+		remotePath = "/api/tasks/" + t.remoteID + strings.TrimPrefix(apiPath, "/api")
+	}
+	target := t.baseURL() + remotePath
 	if r.URL.RawQuery != "" {
 		target += "?" + r.URL.RawQuery
 	}
@@ -430,7 +518,14 @@ func (m *taskManager) proxyTask(w http.ResponseWriter, r *http.Request, id, apiP
 	if ct := r.Header.Get("Content-Type"); ct != "" {
 		req.Header.Set("Content-Type", ct)
 	}
-	resp, err := t.client.Do(req)
+	if t.remote {
+		m.applyRemoteAuth(req, t.token)
+	}
+	httpClient := t.client
+	if t.remote && apiPath == "/api/stream" {
+		httpClient = &http.Client{Timeout: 0}
+	}
+	resp, err := httpClient.Do(req)
 	if err != nil {
 		writeWebJSON(w, http.StatusBadGateway, map[string]string{"error": err.Error()})
 		return
@@ -445,6 +540,10 @@ func (m *taskManager) proxyTask(w http.ResponseWriter, r *http.Request, id, apiP
 		w.Header().Set("Content-Disposition", strings.ReplaceAll(cd, "webbenchmark-result", "webbenchmark-"+id+"-result"))
 	}
 	w.WriteHeader(resp.StatusCode)
+	if t.remote && strings.Contains(resp.Header.Get("Content-Type"), "text/event-stream") {
+		writeEventStreamProxy(w, resp, id)
+		return
+	}
 	_, _ = io.Copy(w, resp.Body)
 }
 
@@ -458,6 +557,65 @@ func (m *taskManager) handler() http.Handler {
 
 	mux.HandleFunc("/api/health", func(w http.ResponseWriter, r *http.Request) {
 		writeWebJSON(w, http.StatusOK, map[string]string{"status": "ok", "version": version})
+	})
+
+	mux.HandleFunc("/api/relay/client", func(w http.ResponseWriter, r *http.Request) {
+		switch r.Method {
+		case http.MethodGet:
+			writeWebJSON(w, http.StatusOK, m.relayInfo())
+		case http.MethodPost:
+			var body struct {
+				Password string `json:"password"`
+				Port     int    `json:"port"`
+			}
+			if err := json.NewDecoder(io.LimitReader(r.Body, 1<<16)).Decode(&body); err != nil {
+				writeWebJSON(w, http.StatusBadRequest, map[string]string{"error": err.Error()})
+				return
+			}
+			info, err := m.updateRelayClient(body.Password, body.Port)
+			if err != nil {
+				writeWebJSON(w, http.StatusBadRequest, map[string]string{"error": err.Error()})
+				return
+			}
+			writeWebJSON(w, http.StatusOK, info)
+		default:
+			http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
+		}
+	})
+
+	mux.HandleFunc("/api/relay/servers", func(w http.ResponseWriter, r *http.Request) {
+		switch r.Method {
+		case http.MethodGet:
+			writeWebJSON(w, http.StatusOK, map[string]interface{}{"servers": m.relayServersWithStatus()})
+		case http.MethodPost:
+			var body struct {
+				Servers []string `json:"servers"`
+			}
+			if err := json.NewDecoder(io.LimitReader(r.Body, 1<<18)).Decode(&body); err != nil {
+				writeWebJSON(w, http.StatusBadRequest, map[string]string{"error": err.Error()})
+				return
+			}
+			entries := m.setRelayServers(body.Servers)
+			writeWebJSON(w, http.StatusOK, map[string]interface{}{"servers": entries})
+		default:
+			http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
+		}
+	})
+
+	mux.HandleFunc("/api/relay/dispatch", func(w http.ResponseWriter, r *http.Request) {
+		if r.Method != http.MethodPost {
+			http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
+			return
+		}
+		var body struct {
+			Hosts  []string  `json:"hosts"`
+			Config guiConfig `json:"config"`
+		}
+		if err := json.NewDecoder(io.LimitReader(r.Body, 1<<20)).Decode(&body); err != nil {
+			writeWebJSON(w, http.StatusBadRequest, map[string]string{"error": err.Error()})
+			return
+		}
+		writeWebJSON(w, http.StatusOK, map[string]interface{}{"results": m.dispatchRemote(body.Hosts, body.Config)})
 	})
 
 	mux.HandleFunc("/api/tasks", func(w http.ResponseWriter, r *http.Request) {
@@ -482,6 +640,10 @@ func (m *taskManager) handler() http.Handler {
 				return
 			}
 			writeWebJSON(w, http.StatusOK, map[string]string{"status": "created", "id": task.id})
+			if r.Header.Get("X-WebBench-Remote") == "1" {
+				frame := fmt.Sprintf("event: remote\ndata: {\"id\":%q}\n\n", task.id)
+				m.broadcastFrame([]byte(frame))
+			}
 		default:
 			http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
 		}
@@ -591,7 +753,7 @@ func (m *taskManager) handler() http.Handler {
 		}
 		fileServer.ServeHTTP(w, r)
 	})
-	return mux
+	return m.remoteAuthMiddleware(mux)
 }
 
 // workerParentAlive 供子进程周期性检测父进程是否仍然存在。

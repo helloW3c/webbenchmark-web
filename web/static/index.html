@@ -28,11 +28,19 @@
       <option value="es">Español</option>
     </select>
     <button id="btnTheme" class="theme-btn" type="button" data-i18n-title="themeToggle" title="切换深色/浅色主题" aria-label="Toggle color theme">☀</button>
+    <button id="btnSettings" class="theme-btn" type="button" data-i18n-title="settingsTitle" title="客户端与服务端设置" aria-label="Settings">⚙</button>
   </div>
 </header>
 
 <div class="tabbar">
   <div class="tabbar-label" data-i18n="tabBarLabel">任务标签</div>
+  <div id="overviewTab" class="tab-item overview-tab active" role="tab">
+    <span class="tab-dot"></span>
+    <div class="tab-main">
+      <span class="tab-title" data-i18n="overviewTab">总仪表盘</span>
+      <span id="overviewTabSub" class="tab-sub"></span>
+    </div>
+  </div>
   <div id="tabList" class="tab-list"></div>
   <button id="btnNewTab" class="tab-add" type="button" data-i18n-title="tabNew" title="新建任务">
     <span class="tab-add-icon">+</span><span data-i18n="tabNew">新建任务</span>
@@ -40,7 +48,115 @@
   <div id="tabRunningCount" class="tab-running-count"></div>
 </div>
 
-<main class="layout">
+<div class="hostbar">
+  <span class="host-label" data-i18n="hostSelect">选择主机</span>
+  <div id="hostList" class="host-list"></div>
+  <div class="host-actions">
+    <button id="btnHostAll" class="btn btn-ghost btn-xs" type="button" data-i18n="hostAll">全选</button>
+    <button id="btnHostInvert" class="btn btn-ghost btn-xs" type="button" data-i18n="hostInvert">反选</button>
+    <span id="hostSummary" class="hint"></span>
+  </div>
+</div>
+
+<!-- 首页：总仪表盘 -->
+<section id="overviewView" class="overview-view">
+  <div class="rate-cards">
+    <div class="rate-card primary">
+      <div class="card-label" data-i18n="nowRate">当前速率</div>
+      <div class="card-value"><span id="ovNow">0</span> <small>B/s</small></div>
+    </div>
+    <div class="rate-card">
+      <div class="card-label" data-i18n="avgRate">平均速率</div>
+      <div class="card-value"><span id="ovAvg">0</span> <small>B/s</small></div>
+    </div>
+    <div class="rate-card">
+      <div class="card-label" data-i18n="peakRate">峰值速率</div>
+      <div class="card-value"><span id="ovPeak">0</span> <small>B/s</small></div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-head">
+      <h2 data-i18n="overviewChartTitle">总实时速率曲线</h2>
+      <span class="hint" data-i18n="chartHint">最近 45 秒 · 每 0.5 秒采样</span>
+    </div>
+    <div class="chart-wrap">
+      <canvas id="overviewChart"></canvas>
+      <div id="ovChartEmpty" class="chart-empty" data-i18n="noData">暂无速率数据，开始测试后实时更新</div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-head">
+      <h2 data-i18n="overviewStatsTitle">总运行指标</h2>
+      <span id="ovPhase" class="pill" data-i18n="idle">空闲</span>
+    </div>
+    <div class="stats-grid">
+      <div class="stat"><span data-i18n="volume">总下载量</span><strong id="ovBytes">0 B</strong></div>
+      <div class="stat"><span data-i18n="requests">完成请求</span><strong id="ovRequests">0</strong></div>
+      <div class="stat"><span data-i18n="failed">失败请求</span><strong id="ovFailed" class="danger">0</strong></div>
+      <div class="stat"><span data-i18n="elapsed">运行时长</span><strong id="ovElapsed">0s</strong></div>
+      <div class="stat"><span data-i18n="concurrencyNow">当前并发</span><strong id="ovConc">0</strong></div>
+      <div class="stat"><span data-i18n="breakdown">超时 / 拒绝</span><strong id="ovBreakdown">0 / 0</strong></div>
+      <div class="stat"><span data-i18n="procCPU">进程 CPU</span><strong id="ovProcCPU">0%</strong></div>
+      <div class="stat"><span data-i18n="sysCPU">整机 CPU / 软中断</span><strong id="ovSysCPU">0% / 0%</strong></div>
+      <div class="stat"><span data-i18n="memory">进程内存 / 系统内存</span><strong id="ovMem">0 MB / 0%</strong></div>
+      <div class="stat"><span data-i18n="loadAvg">系统负载 (1m)</span><strong id="ovLoad">0.00</strong></div>
+      <div class="stat"><span data-i18n="overviewTaskCount">任务总数</span><strong id="ovTaskCount">0</strong></div>
+      <div class="stat"><span data-i18n="overviewHostCount">主机数</span><strong id="ovHostCount">1</strong></div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-head">
+      <h2 data-i18n="overviewTableTitle">任务总览</h2>
+      <div class="table-controls">
+        <label for="ovPageSize" data-i18n="pageSize">每页显示</label>
+        <select id="ovPageSize">
+          <option value="10">10</option>
+          <option value="20" selected>20</option>
+          <option value="50">50</option>
+        </select>
+        <span data-i18n="itemsPerPage">个任务</span>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table class="overview-table">
+        <thead>
+          <tr>
+            <th data-i18n="colHost">主机</th>
+            <th data-i18n="colTask">任务</th>
+            <th data-i18n="colStatus">状态</th>
+            <th data-i18n="target">目标地址</th>
+            <th data-i18n="colNowRate">当前速率</th>
+            <th data-i18n="colAvgRate">平均速率</th>
+            <th data-i18n="colPeakRate">峰值速率</th>
+            <th data-i18n="volume">总下载量</th>
+            <th data-i18n="requests">完成请求</th>
+            <th data-i18n="colFailedDetail">失败 (超时/拒绝)</th>
+            <th data-i18n="elapsed">运行时长</th>
+            <th data-i18n="colConcPhase">并发 / 阶段</th>
+            <th data-i18n="procCPU">进程 CPU</th>
+            <th data-i18n="sysCPU">整机 CPU / softirq</th>
+            <th data-i18n="memory">进程内存 / 系统内存</th>
+            <th data-i18n="loadAvg">系统负载</th>
+            <th data-i18n="colActions">操作</th>
+          </tr>
+        </thead>
+        <tbody id="ovTableBody"></tbody>
+      </table>
+      <div id="ovTableEmpty" class="table-empty" data-i18n="noTasks">暂无任务，点击「新建任务」开始</div>
+    </div>
+    <div class="pager">
+      <button id="ovPrev" class="btn btn-ghost btn-sm" type="button" data-i18n="prevPage">上一页</button>
+      <span id="ovPageInfo" class="hint"></span>
+      <button id="ovNext" class="btn btn-ghost btn-sm" type="button" data-i18n="nextPage">下一页</button>
+    </div>
+  </div>
+</section>
+
+<!-- 单任务视图 -->
+<main id="taskLayout" class="layout" hidden>
   <!-- 左侧：配置面板 -->
   <section class="panel config-panel">
     <div class="panel-head">
@@ -317,6 +433,57 @@
     </div>
   </section>
 </main>
+
+<!-- 客户端与服务端设置页 -->
+<section id="settingsView" class="settings-view" hidden>
+  <div class="panel">
+    <div class="panel-head">
+      <h2 data-i18n="settingsTitle">客户端与服务端设置</h2>
+      <button id="btnSettingsBack" class="btn btn-ghost btn-sm" type="button" data-i18n="settingsBack">返回总仪表盘</button>
+    </div>
+    <div class="settings-grid">
+      <div class="settings-card">
+        <h3 data-i18n="clientSettings">客户端设置</h3>
+        <p class="settings-desc" data-i18n="clientDesc">设置访问密码与对外端口，生成分享码后供服务端添加。密码 0-16 位，0 位表示无需密码。</p>
+        <div class="field">
+          <label for="setPassword" data-i18n="clientPassword">访问密码（0-16 位）</label>
+          <div class="field-row">
+            <input id="setPassword" type="text" maxlength="16" autocomplete="off" placeholder="留空则无需密码">
+            <button id="btnRandomPass" class="btn btn-ghost btn-sm" type="button" data-i18n="randomPassword">随机生成 6 位</button>
+          </div>
+        </div>
+        <div class="field">
+          <label for="setPort" data-i18n="clientPort">对外端口</label>
+          <input id="setPort" type="number" min="1" max="65535" value="8080">
+        </div>
+        <button id="btnGenShare" class="btn btn-primary" type="button" data-i18n="generateShare">生成分享码</button>
+        <div id="clientResult" class="share-result" hidden>
+          <div class="field"><label data-i18n="localIP">本机 IP</label><div id="shareIPs" class="copy-line"></div></div>
+          <div class="field"><label data-i18n="clientPort">端口</label><div id="sharePort" class="copy-line"></div></div>
+          <div class="field"><label data-i18n="clientPassword">密码</label><div id="sharePassword" class="copy-line"></div></div>
+          <div class="field">
+            <label data-i18n="shareCode">分享码（IP:端口:密码）</label>
+            <pre id="shareCodes" class="share-codes"></pre>
+            <button id="btnCopyShare" class="btn btn-ghost btn-sm" type="button" data-i18n="copyShare">复制分享码</button>
+          </div>
+        </div>
+        <div id="clientMessage" class="form-message" aria-live="polite"></div>
+      </div>
+
+      <div class="settings-card">
+        <h3 data-i18n="serverSettings">服务端设置</h3>
+        <p class="settings-desc" data-i18n="serverDesc">将其他客户端生成的分享码粘贴到下方，一行一个服务器；提交后可在「选择主机」中勾选并远程下发任务。</p>
+        <div class="field">
+          <label for="setServers" data-i18n="serverCodesLabel">服务器分享码（一行一个）</label>
+          <textarea id="setServers" rows="8" placeholder="192.168.1.10:8080:123456&#10;192.168.1.11:8080:654321"></textarea>
+        </div>
+        <button id="btnSaveServers" class="btn btn-primary" type="button" data-i18n="saveServers">提交服务器</button>
+        <div id="serverList" class="server-list"></div>
+        <div id="serverMessage" class="form-message" aria-live="polite"></div>
+      </div>
+    </div>
+  </div>
+</section>
 
 <script src="/app.js"></script>
 </body>

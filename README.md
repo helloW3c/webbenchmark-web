@@ -19,6 +19,7 @@
   - [Docker Hub 镜像使用说明](#docker-hub-镜像使用说明)
   - [压测宿主机服务](#压测宿主机服务)
   - [界面与功能说明](#界面与功能说明)
+  - [客户端 / 服务端设置](#客户端--服务端设置)
   - [条件停止](#条件停止)
   - [配置项说明](#配置项说明)
   - [REST API](#rest-api)
@@ -30,6 +31,7 @@
   - [Docker Hub Image Guide](#docker-hub-image-guide)
   - [Benchmarking the Host Machine](#benchmarking-the-host-machine)
   - [Using the Web UI](#using-the-web-ui)
+  - [Client & Server Settings](#client--server-settings)
   - [Stop Conditions](#stop-conditions)
   - [Configuration Reference](#configuration-reference)
   - [REST API](#rest-api-1)
@@ -44,6 +46,8 @@
 
 | 特性 | 说明 |
 | --- | --- |
+| **总仪表盘首页** | 打开即汇总所有本机与远程任务的当前 / 平均 / 峰值速率、总下载量、完成请求、失败数（超时与拒绝分桶）、运行时长、并发与爬坡阶段、45 秒总速率曲线、进程 CPU、整机繁忙 CPU、softirq、内存占用与系统负载；下方任务表格支持 10 / 20 / 50 条每页与上一页 / 下一页 |
+| **客户端 / 服务端设置与远程下发** | 客户端可输入自定义或随机生成 6 位密码（0-16 位）与端口，生成 `IP:端口:密码` 分享码供复制；服务端一行一个粘贴分享码，在「选择主机」中勾选本机与多台远程主机（支持全选 / 反选），一键同时下发任务；远程客户端自动新增标签显示实时任务，服务端同步建立远程标签并汇总到总仪表盘 |
 | **多任务标签页** | 类浏览器标签栏，点击 `+` 新建独立任务并行压测并复制当前配置；标签显示状态与实时速率，`×` 关闭即自动停止该任务；任务数不限 |
 | **六语言一键切换** | 右上角切换简体中文 / English / 日本語 / Русский / 繁體中文 / Español，覆盖标题、表单、提示、阶段名、运行状态与日志；语言偏好保存在浏览器本地 |
 | **浅色 / 深色主题切换** | 顶栏一键切换明暗主题，卡片、表格、曲线与日志配色同步适配；主题偏好本地保存 |
@@ -151,10 +155,23 @@ docker run -d --name webbenchmark-web -p 8080:8080 wc837/webbenchmark-web:0.14.4
 
 ## 界面与功能说明
 
-顶部标签栏管理多个并行任务：点击 `+` 以当前配置新建任务，点击标签切换配置与仪表盘，点击 `×` 自动停止并关闭该任务；顶栏徽章显示当前运行任务总数。每个任务由父进程分配独立端口并运行在独立子进程中，配置、指标、曲线、日志与导出互不干扰；切换标签不会中断实时数据，刷新页面后标签列表与配置自动恢复。页面下方分为左右两栏：
+**总仪表盘（首页）**：默认展示所有任务（本机 + 远程）的汇总速率卡、45 秒总速率曲线与总运行指标，向下滚动是任务表格，每行显示主机、任务、状态、目标地址、当前 / 平均 / 峰值速率、总下载量、完成请求、失败（超时/拒绝）、时长、并发 / 阶段、进程 CPU、整机 CPU / softirq、内存 / 系统内存与负载，并提供「查看 / 停止 / 关闭」操作。表格默认每页 20 个任务，可切换 10 / 20 / 50 每页，支持上一页 / 下一页。
+
+**主机选择**：标签栏下方默认勾选「本机」，服务端添加远程服务器后会出现对应主机复选框，提供「全选」「反选」并显示已选台数。点击「开始测试」时向所有勾选主机下发同一份配置；远程客户端自动新增任务标签并显示实时数据，服务端同步生成远程标签（`r` 前缀）并在总仪表盘汇总。
+
+**单任务视图**：点击「总仪表盘」标签可返回首页；点击 `+` 以当前配置新建任务，点击任务标签切换配置与仪表盘，点击 `×` 自动停止并关闭该任务；顶栏徽章显示当前运行任务总数。每个本机任务由父进程分配独立端口并运行在独立子进程中，配置、指标、曲线、日志与导出互不干扰；切换标签不会中断实时数据，刷新页面后标签列表与配置自动恢复。页面下方分为左右两栏：
 
 - **左侧：配置面板**：目标地址、并发模式、协议、请求头/POST、高级与爬坡参数、条件停止；开始/停止/恢复默认，配置保存在浏览器本地。
 - **右侧：实时仪表盘**：连接与运行状态、六语言与主题切换、速率指标卡、45 秒曲线、系统资源、爬坡明细、日志与 JSON/CSV 导出。
+
+## 客户端 / 服务端设置
+
+点击右上角 ⚙ 打开设置页，分为两栏：
+
+- **客户端设置**：输入 0-16 位访问密码（留空表示不校验；点击「随机生成 6 位」自动生成）与对外端口（默认当前 Web 控制台监听端口；若填写其他端口，后端会额外监听该端口，需确保容器已映射该端口）。点击「生成分享码」后，底部显示检测到的本机 IP、端口、密码与每条 `IP:端口:密码` 分享码，可点击复制。
+- **服务端设置**：将其他客户端生成的分享码一行一个粘贴并提交；后端校验格式并检测在线状态，提交后自动出现在「选择主机」中。
+
+> 远程下发请求会携带 `X-WebBench-Remote: 1` 与 `X-WebBench-Token: <密码>`；当客户端密码非空时，token 不匹配将返回 401。容器部署时请确保分享码中的 IP:端口在对方网络可达（必要时使用 `--network=host` 或映射额外端口）。
 
 ## 条件停止
 
@@ -206,6 +223,9 @@ curl -X POST http://localhost:8080/api/start -H 'Content-Type: application/json'
 | 方法 | 路径 | 说明 |
 | --- | --- | --- |
 | `GET` | `/api/health` | 健康检查 |
+| `GET` / `POST` | `/api/relay/client` | 读取 / 设置客户端密码与端口，返回本机 IP、端口与分享码列表 |
+| `GET` / `POST` | `/api/relay/servers` | 读取 / 提交服务端分享码列表（一行一个，返回在线状态与错误行） |
+| `POST` | `/api/relay/dispatch` | 向勾选的远程主机下发 `{"hosts":["IP:端口:密码"],"config":{...}}` 并创建本地代理任务 |
 | `GET` | `/api/tasks` | 任务列表；`POST` 新建任务（请求体为配置 JSON，返回 `id`） |
 | `DELETE` | `/api/tasks/{id}` | 停止并删除指定任务 |
 | `ANY` | `/api/tasks/{id}/start\|stop\|adjust\|status\|logs/clear\|export` | 单任务操作与导出；`/api/stream` 事件带 `id: {id}` 区分任务 |
@@ -257,6 +277,8 @@ curl -X POST http://localhost:8080/api/tasks/t2/start -H 'Content-Type: applicat
 
 | Feature | Description |
 | --- | --- |
+| **Overview dashboard (home)** | Opens by default with aggregate current / average / peak throughput, total download, completed requests, failures (timeouts & rejections), elapsed time, concurrency and ramp phase, 45-second aggregate throughput chart, process CPU, whole-system busy CPU, softirq, memory usage and system load across all local and remote tasks; task table below supports 10 / 20 / 50 rows per page with previous / next navigation |
+| **Client / server setup & remote dispatch** | Client enters a custom or randomly generated 6-digit password (0-16 chars) plus a port, then generates a copyable `IP:port:password` share code; server pastes one share code per line, picks local and multiple remote hosts (Select all / Invert) and dispatches the same config at once; remote clients automatically add a live task tab, while the server mirrors it and aggregates metrics in the overview |
 | **Multi-task tabs** | Browser-like tab bar: click `+` to create an independent parallel benchmark with copied settings; each tab shows status and live rate, `×` stops and closes that task; unlimited tasks |
 | **Six-language switch** | Choose 简体中文 / English / 日本語 / Русский / 繁體中文 / Español in the top-right corner; every title, label, placeholder, hint, phase name, status badge and log message is localized. Preference is stored in the browser |
 | **Light / dark theme** | One-click theme toggle in the top bar; cards, tables, chart and log colors adapt automatically and the choice is saved locally |
@@ -364,10 +386,23 @@ A container has its own network namespace: `127.0.0.1` inside the container refe
 
 ## Using the Web UI
 
-The tab bar manages parallel tasks: click `+` to create a task with the current config, select a tab to switch its config and dashboard, and click `×` to stop and close that task. The top badge shows the total running count. Each task gets its own loopback port and runs in an isolated child process, with independent config, metrics, chart, logs and export; switching tabs never interrupts live data, and reloading restores the tab list and configs. Below it are two columns:
+**Overview dashboard (home)**: opens by default with aggregate rate cards, a 45-second aggregate throughput chart and aggregate system metrics for all local and remote tasks. Below is a task table showing host, task, status, target, current / average / peak rate, total download, completed requests, failures (timeout/rejected), elapsed time, concurrency / phase, process CPU, system CPU / softirq, memory / system memory and load, plus Open / Stop / Close actions. It defaults to 20 tasks per page, with 10 / 20 / 50 options and Previous / Next buttons.
+
+**Host selection**: below the tab bar, **Local** is checked by default; after adding remote servers, their checkboxes appear with Select all / Invert and a selected count. Clicking **Start** dispatches the same config to every checked host; remote clients automatically add a live task tab and the server mirrors it (`r`-prefixed) in both the tab bar and the overview dashboard.
+
+**Single-task view**: click the Overview tab to return home; click `+` to create a task with the current config, select a task tab to switch its config and dashboard, and click `×` to stop and close that task. The top badge shows the total running count. Each local task gets its own loopback port and runs in an isolated child process, with independent config, metrics, chart, logs and export; switching tabs never interrupts live data, and reloading restores the tab list and configs. Below it are two columns:
 
 - **Left: Configuration**: target, mode, protocol, headers/POST, advanced & ramp parameters, stop conditions; start/stop/reset, auto-saved in browser local storage.
 - **Right: Live Dashboard**: connection & run status, language & theme switch, rate cards, 45s chart, system metrics, ramp table, logs and JSON/CSV export.
+
+## Client & Server Settings
+
+Click ⚙ in the top-right corner to open the settings page, split into two columns:
+
+- **Client Settings**: enter a 0-16 character access password (empty = no authentication; click "Generate 6-digit" for a random one) and a public port (defaults to the current Web console listen port; specifying another port makes the backend listen on it as well, so map that port in Docker). After clicking "Generate share code", the bottom shows detected local IPs, the port, the password and one `IP:port:password` share code per IP, all copyable.
+- **Server Settings**: paste share codes from other clients, one server per line, and submit; the backend validates formats and checks online status, then adds them to the host picker.
+
+> Remote dispatch requests carry `X-WebBench-Remote: 1` and `X-WebBench-Token: <password>`; when the client password is non-empty, a mismatched token returns 401. Ensure the `IP:port` in a share code is reachable from the dispatching host (use `--network=host` or publish the extra port when needed).
 
 ## Stop Conditions
 
@@ -419,6 +454,9 @@ curl -X POST http://localhost:8080/api/start -H 'Content-Type: application/json'
 | Method | Path | Description |
 | --- | --- | --- |
 | `GET` | `/api/health` | Health check |
+| `GET` / `POST` | `/api/relay/client` | Read / update client password and port; returns local IPs, port and share codes |
+| `GET` / `POST` | `/api/relay/servers` | Read / submit server share codes (one per line); returns online status and invalid lines |
+| `POST` | `/api/relay/dispatch` | Dispatch `{"hosts":["IP:port:password"],"config":{...}}` to remote hosts and create local proxy tasks |
 | `GET` | `/api/tasks` | List tasks; `POST` creates one from a config JSON body and returns `id` |
 | `DELETE` | `/api/tasks/{id}` | Stop and remove a task |
 | `ANY` | `/api/tasks/{id}/start\|stop\|adjust\|status\|logs/clear\|export` | Per-task actions and export; `/api/stream` frames include `id: {id}` |

@@ -601,6 +601,7 @@ func runWebServer(listen string, worker bool, parentPID int) error {
 
 func runMultiTaskWebServer(listen string, parentPID int) error {
 	manager := newTaskManager(parentPID)
+	manager.setRelayListenPort(listen)
 	manager.ensureAtLeastOne()
 
 	sigCh := make(chan os.Signal, 1)
