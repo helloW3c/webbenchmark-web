@@ -4,11 +4,11 @@ services:
     image: wc837/webbenchmark-web:latest
     container_name: webbenchmark-web
     ports:
-      - "8080:8080"
+      - "9445:9445"
     volumes:
       - ./config:/app/config
     environment:
-      - WB_LISTEN=:8080
+      - WB_LISTEN=:9445
       - TZ=Asia/Shanghai
     extra_hosts:
       - "host.docker.internal:host-gateway"

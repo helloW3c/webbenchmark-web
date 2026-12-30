@@ -1,7 +1,7 @@
 # WebBenchmark Web Console / WebBenchmark 网页压测控制台
 
 [![Docker Hub](https://img.shields.io/badge/Docker%20Hub-wc837%2Fwebbenchmark--web-blue?logo=docker)](https://hub.docker.com/r/wc837/webbenchmark-web)
-[![Version](https://img.shields.io/badge/version-0.14.9-blue)](https://hub.docker.com/r/wc837/webbenchmark-web/tags)
+[![Version](https://img.shields.io/badge/version-0.14.10-blue)](https://hub.docker.com/r/wc837/webbenchmark-web/tags)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![中文 / English](https://img.shields.io/badge/docs-%E4%B8%AD%E6%96%87%20%2F%20English-orange)](README.md)
 
@@ -67,11 +67,11 @@
 
 ```bash
 docker run -d --name webbenchmark-web \
-  -p 8080:8080 \
+  -p 9445:9445 \
   wc837/webbenchmark-web:latest
 ```
 
-浏览器打开 **http://localhost:8080** 即可使用。
+浏览器打开 **http://localhost:9445** 即可使用。
 
 ### 2. 使用 docker-compose（推荐）
 
@@ -83,9 +83,9 @@ services:
     image: wc837/webbenchmark-web:latest
     container_name: webbenchmark-web
     ports:
-      - "8080:8080"
+      - "9445:9445"
     environment:
-      - WB_LISTEN=:8080
+      - WB_LISTEN=:9445
       - TZ=Asia/Shanghai
     extra_hosts:
       - "host.docker.internal:host-gateway"
@@ -98,14 +98,18 @@ services:
 docker compose up -d
 ```
 
-> 建议固定版本标签以保证可复现：`wc837/webbenchmark-web:0.14.9`。
+> 建议直接使用 `latest` 标签获取最新发布：`wc837/webbenchmark-web:latest`。
 
-### 0.14.9 更新要点
+### 0.14.10 更新要点
 
 - **基础设置与登录**：右上角 ⚙ → 左侧「基础设置」可设置登录密码与 Web 控制台端口，保存至 `config/config-set.json`；设置密码后访问全部 API 与 SSE 需登录。忘记密码时删除 `config/config-set.json` 即可清除密码与自定义端口（后端每秒自动检测，无需重启），登录页「忘记密码？」悬浮提示同样说明该方法。
 - **Docker 配置文件挂载**：`docker-compose.yml` 已挂载 `./config:/app/config`。首次使用宿主机目录时请确保容器用户（uid 10001）可写：`mkdir -p config && chmod 777 config`。若修改控制台端口，请同步修改 `-p` 或 compose 的端口映射。
 - **分享码安全与授权**：复制分享码默认勾选 Base64 编码（无前缀标准 Base64）；服务端设置可直接粘贴明文或 Base64 分享码并即时解析添加。分享链接管理支持多选「批量停止授权」「全部停止授权」，授权限制支持流量、有效时长与日期+时刻三类条件，任一达标即关闭授权并结束测试。
-- **界面调整**：设置页改为左侧标题 tab（客户端与服务端设置 / 基础设置 / 清理缓存）；任务标签改为左侧抽屉式汉堡菜单（可小三角收起，含总仪表盘、+ 新建任务、多选关闭、关闭所有）；配置面板「目标主机」更名为「客户端」；所有页面底部展示项目版权来源。「清理缓存」新增「一键还原」。
+- **界面调整与自适应**：设置页左侧标题 tab 顺序为「基础设置 → 客户端与服务端设置 → 清理缓存」，默认打开基础设置；客户端设置与分享码结果并排铺满、分享链接管理改为紧凑表格、服务端设置改为带备注的表格；全站自适应桌面/平板/手机；顶栏删除重复的 ☰ 按钮，logo 与标题左对齐；任务标签改为左侧抽屉式汉堡菜单（可小三角收起，含总仪表盘、+ 新建任务、多选关闭、关闭所有）；配置面板「目标主机」更名为「客户端」；所有页面底部展示项目版权来源。「清理缓存」新增「一键还原」。
+
+- **无密码分享码修复**：访问密码留空时仅生成 `IP:端口:` 免密分享码，不再自动生成随机 token 覆盖分享码；「分享链接管理」仅管理带 token 或授权限制的链接，列名统一为「分享码」。
+- **服务器备注与任务标签增强**：已添加服务器表格支持行内编辑备注（后端持久化至 `config/relay-servers.json`）、全选/反选与批量删除选中；任务标签支持重命名（本地持久化并实时同步总仪表盘），多选支持「开始选中」（仅本地任务）与「暂停选中」（含远程任务、不关闭标签）。
+- **默认端口 9445**：Web 控制台默认监听端口、compose 映射与页面示例统一为 `9445`。
 
 ## Docker Hub 镜像使用说明
 
@@ -114,21 +118,21 @@ docker compose up -d
 | 项目 | 值 |
 | --- | --- |
 | 镜像名 | `wc837/webbenchmark-web` |
-| 可用标签 | `latest`（跟随最新发布）、`0.14.9`（固定版本，推荐生产使用） |
-| 版本摘要 | `sha256:60d83fbd3346210d443282f56cb714045e5e49da93a9c79b579ecdf12ba30fa9` |
+| 可用标签 | `latest`（跟随最新发布，推荐）、`0.14.10`（固定版本快照） |
+| 版本摘要 | `sha256:c25057e95bc8cc0b4ac5af7b6b6f130159c85bed2987344e81db1fc9997c529e` |
 | 平台架构 | `linux/amd64` |
 
 ### 拉取与启动
 
 ```bash
-docker pull wc837/webbenchmark-web:0.14.9
+docker pull wc837/webbenchmark-web:latest
 docker run -d --name webbenchmark-web \
-  -p 8080:8080 -e TZ=Asia/Shanghai --restart unless-stopped \
-  wc837/webbenchmark-web:0.14.9
-curl http://localhost:8080/api/health
+  -p 9445:9445 -e TZ=Asia/Shanghai --restart unless-stopped \
+  wc837/webbenchmark-web:latest
+curl http://localhost:9445/api/health
 ```
 
-浏览器打开 **http://localhost:8080**；右上角可切换简体中文 / English / 日本語 / Русский / 繁體中文 / Español，并一键切换浅色 / 深色主题。若 8080 已被占用，把 `-p 8080:8080` 改为 `-p 18080:8080` 并访问 `http://localhost:18080`。
+浏览器打开 **http://localhost:9445**；右上角可切换简体中文 / English / 日本語 / Русский / 繁體中文 / Español，并一键切换浅色 / 深色主题。若 9445 已被占用，把 `-p 9445:9445` 改为 `-p 19445:9445` 并访问 `http://localhost:19445`。
 
 ### 常用运维命令
 
@@ -136,12 +140,12 @@ curl http://localhost:8080/api/health
 
 ### 离线环境部署
 
-无法访问 Docker Hub 时，可从 GitHub Release 下载 `webbenchmark-web-0.14.9-image.tar` 并导入：
+无法访问 Docker Hub 时，可从 GitHub Release 下载 `webbenchmark-web-0.14.10-image.tar` 并导入：
 
 ```bash
-docker load -i webbenchmark-web-0.14.9-image.tar
+docker load -i webbenchmark-web-0.14.10-image.tar
 docker images wc837/webbenchmark-web
-docker run -d --name webbenchmark-web -p 8080:8080 wc837/webbenchmark-web:0.14.9
+docker run -d --name webbenchmark-web -p 9445:9445 wc837/webbenchmark-web:latest
 ```
 
 ### 常见问题
@@ -177,7 +181,7 @@ docker run -d --name webbenchmark-web -p 8080:8080 wc837/webbenchmark-web:0.14.9
 
 点击右上角 ⚙ 打开设置页：
 
-- **客户端设置（0.14.9 修复）**：点击「生成分享码」后「分享链接管理」必定出现对应链接记录（无密码/无限制时自动生成随机 token 链接）；输入 0-16 位访问密码（留空表示不校验；点击「随机生成 6 位」自动生成）与对外端口（默认当前 Web 控制台监听端口；若填写其他端口，后端会额外监听该端口，需确保容器已映射该端口）。还可勾选**流量限制**（GB）、**时间限制**（授权有效分钟数）与**日期限制**（日期 + 具体时刻，服务器本地时间）：生成/新增链接时生效，多个条件同时启用时**任一达标即关闭该链接授权并结束测试**。点击「生成分享码」后，底部显示检测到的本机 IP、端口、密码与每条 `IP:端口:密码` 分享码，默认勾选 **Base64 编码**以避免明文暴露服务器信息，可切换明文并一键复制。
+- **客户端设置（0.14.10 修复）**：点击「生成分享码」后「分享链接管理」必定出现对应链接记录（无密码/无限制时自动生成随机 token 链接）；输入 0-16 位访问密码（留空表示不校验；点击「随机生成 6 位」自动生成）与对外端口（默认当前 Web 控制台监听端口；若填写其他端口，后端会额外监听该端口，需确保容器已映射该端口）。还可勾选**流量限制**（GB）、**时间限制**（授权有效分钟数）与**日期限制**（日期 + 具体时刻，服务器本地时间）：生成/新增链接时生效，多个条件同时启用时**任一达标即关闭该链接授权并结束测试**。点击「生成分享码」后，底部显示检测到的本机 IP、端口、密码与每条 `IP:端口:密码` 分享码，默认勾选 **Base64 编码**以避免明文暴露服务器信息，可切换明文并一键复制。
 - **分享链接管理（表格框）**：可分享多个 token，每条链接独立统计。表格显示 token、状态（生效中 / 已停用 / 流量用尽 / 已到期）、流量限制、时间限制、已用流量与剩余量，并提供首列多选「批量停止授权」「全部停止授权」，以及复制、编辑、启用/停用、重新授权（清零用量并重新计时）与删除操作；支持同一 `IP:端口` 下存在多条链接，服务端可分别添加并在「客户端」弹层中分别勾选。
 - **服务端设置**：将明文或 Base64 分享码一行一个粘贴，输入时即时解析添加（也可点击「提交服务器」）；后端校验格式并检测在线状态，随后自动出现在配置面板的「客户端」弹层中。
 - **基础设置**：设置登录密码（0–64 位）与 Web 控制台端口（1–65535），保存至 `config/config-set.json` 并立即重监听；设置密码后进入界面需登录，登录页「忘记密码？」悬浮说明指导删除该文件清除密码与自定义端口。
@@ -206,7 +210,7 @@ docker run -d --name webbenchmark-web -p 8080:8080 wc837/webbenchmark-web:0.14.9
 所有条件默认均不勾选，任一达标立即触发。
 
 ```bash
-curl -X POST http://localhost:8080/api/start -H 'Content-Type: application/json' \
+curl -X POST http://localhost:9445/api/start -H 'Content-Type: application/json' \
   -d '{"Target":"http://host.docker.internal:8000/","Concurrency":4,"Stop":{"MaxDurationSec":300,"MaxDownloadGB":2,"MaxFailed":100}}'
 ```
 
@@ -256,15 +260,15 @@ curl -X POST http://localhost:8080/api/start -H 'Content-Type: application/json'
 示例：
 
 ```bash
-curl -X POST http://localhost:8080/api/start \
+curl -X POST http://localhost:9445/api/start \
   -H 'Content-Type: application/json' \
   -d '{"Target":"http://host.docker.internal:8000/","Concurrency":4,"Protocol":"http1"}'
 
-curl -s http://localhost:8080/api/status | jq '{running, stopReason, bytes, failed}'
+curl -s http://localhost:9445/api/status | jq '{running, stopReason, bytes, failed}'
 
 # 多任务：新建任务并对 t2 启动压测
-curl -X POST http://localhost:8080/api/tasks
-curl -X POST http://localhost:8080/api/tasks/t2/start -H 'Content-Type: application/json' \
+curl -X POST http://localhost:9445/api/tasks
+curl -X POST http://localhost:9445/api/tasks/t2/start -H 'Content-Type: application/json' \
   -d '{"Target":"http://host.docker.internal:8000/","Concurrency":4,"NoProbe":true}'
 ```
 
@@ -272,7 +276,7 @@ curl -X POST http://localhost:8080/api/tasks/t2/start -H 'Content-Type: applicat
 
 | 变量 / 参数 | 默认值 | 说明 |
 | --- | --- | --- |
-| `WB_LISTEN` / `-web-listen` | `:8080` | Web 控制台监听地址 |
+| `WB_LISTEN` / `-web-listen` | `:9445` | Web 控制台监听地址 |
 | `TZ` | — | 容器时区，如 `Asia/Shanghai` |
 | `-web` | 镜像默认 CMD | 启动 Web 控制台 |
 | `-h` | — | 查看完整命令行帮助 |
@@ -315,11 +319,11 @@ curl -X POST http://localhost:8080/api/tasks/t2/start -H 'Content-Type: applicat
 
 ```bash
 docker run -d --name webbenchmark-web \
-  -p 8080:8080 \
+  -p 9445:9445 \
   wc837/webbenchmark-web:latest
 ```
 
-Open **http://localhost:8080** in your browser.
+Open **http://localhost:9445** in your browser.
 
 ### 2. docker-compose (recommended)
 
@@ -331,9 +335,9 @@ services:
     image: wc837/webbenchmark-web:latest
     container_name: webbenchmark-web
     ports:
-      - "8080:8080"
+      - "9445:9445"
     environment:
-      - WB_LISTEN=:8080
+      - WB_LISTEN=:9445
       - TZ=Asia/Shanghai
     extra_hosts:
       - "host.docker.internal:host-gateway"
@@ -346,14 +350,18 @@ Then run:
 docker compose up -d
 ```
 
-> Pin the version tag for reproducible deployments: `wc837/webbenchmark-web:0.14.9`.
+> Use the `latest` tag for the newest release: `wc837/webbenchmark-web:latest`.
 
-### 0.14.9 Highlights
+### 0.14.10 Highlights
 
 - **Basic Settings & login**: ⚙ → **Basic Settings** sets a login password and web console port, persisted in `config/config-set.json`. With a password set, all APIs and SSE require login. Delete `config/config-set.json` to clear both password and custom port (watched every second, no restart needed); the login page's **Forgot password?** hover tooltip explains this.
 - **Docker config mount**: `docker-compose.yml` mounts `./config:/app/config`. On first run make the host directory writable by the container user (uid 10001): `mkdir -p config && chmod 777 config`. When changing the console port, update `-p` / compose port mapping accordingly.
 - **Share-code privacy & authorization**: share-code copying defaults to prefix-free standard Base64; server settings accept plain and Base64 codes mixed and parse them as you type. The share-link table supports multi-select **Revoke selected** / **Revoke all**; authorization limits support traffic, validity duration and date+time, with any one closing the link and ending its tests.
-- **UI changes**: settings uses left sidebar tabs (Client & Server Settings / Basic Settings / Clear Cache); task tabs become a collapsible left drawer (Overview Dashboard, + New Task, multi-select close, Close all); "Target hosts" is renamed to **Clients**; every page footer credits the upstream projects. **Clear Cache** adds **One-click restore**.
+- **UI changes & responsiveness**: settings sidebar order is **Basic Settings → Client & Server Settings → Clear Cache** (Basic Settings by default); client settings and share-code result sit side by side filling the width, share-link management uses a compact table, server settings becomes a table with notes; responsive across desktop/tablet/mobile; the duplicate hamburger button is removed and the logo/title stay on the left; task tabs become a collapsible left drawer (Overview Dashboard, + New Task, multi-select close, Close all); "Target hosts" is renamed to **Clients**; every page footer credits the upstream projects. **Clear Cache** adds **One-click restore**.
+
+- **Password-less share-code fix**: leaving the access password empty now generates only the password-less `IP:port:` share code without creating a random token that overrides it; share-link management covers token/limit-authorized links only, with the column renamed to **Share code**.
+- **Server notes & task-tab enhancements**: the saved-server table supports inline note editing (persisted in `config/relay-servers.json`), select all / invert and batch delete; task tabs support renaming (persisted locally and synced live to the overview) and multi-select **Start selected** (local tasks only) / **Pause selected** (including remote tasks, without closing tabs).
+- **Default port 9445**: web console default listen port, compose mapping and examples now use `9445`.
 
 ## Docker Hub Image Guide
 
@@ -362,21 +370,21 @@ The official image is published on Docker Hub: **[https://hub.docker.com/r/wc837
 | Item | Value |
 | --- | --- |
 | Image | `wc837/webbenchmark-web` |
-| Tags | `latest` (tracks the newest release), `0.14.9` (pinned version, recommended for production) |
-| Digest | `sha256:60d83fbd3346210d443282f56cb714045e5e49da93a9c79b579ecdf12ba30fa9` |
+| Tags | `latest` (tracks the newest release, recommended), `0.14.10` (pinned snapshot) |
+| Digest | `sha256:c25057e95bc8cc0b4ac5af7b6b6f130159c85bed2987344e81db1fc9997c529e` |
 | Platform | `linux/amd64` |
 
 ### Pull & Run
 
 ```bash
-docker pull wc837/webbenchmark-web:0.14.9
+docker pull wc837/webbenchmark-web:latest
 docker run -d --name webbenchmark-web \
-  -p 8080:8080 -e TZ=Asia/Shanghai --restart unless-stopped \
-  wc837/webbenchmark-web:0.14.9
-curl http://localhost:8080/api/health
+  -p 9445:9445 -e TZ=Asia/Shanghai --restart unless-stopped \
+  wc837/webbenchmark-web:latest
+curl http://localhost:9445/api/health
 ```
 
-Open **http://localhost:8080** in your browser; switch between 简体中文 / English / 日本語 / Русский / 繁體中文 / Español and toggle the light / dark theme in the top-right corner. If port 8080 is taken, use `-p 18080:8080` and visit `http://localhost:18080`.
+Open **http://localhost:9445** in your browser; switch between 简体中文 / English / 日本語 / Русский / 繁體中文 / Español and toggle the light / dark theme in the top-right corner. If port 9445 is taken, use `-p 19445:9445` and visit `http://localhost:19445`.
 
 ### Common Operations
 
@@ -384,12 +392,12 @@ Open **http://localhost:8080** in your browser; switch between 简体中文 / En
 
 ### Offline Deployment
 
-When Docker Hub is unreachable, download `webbenchmark-web-0.14.9-image.tar` from the GitHub Release and load it:
+When Docker Hub is unreachable, download `webbenchmark-web-0.14.10-image.tar` from the GitHub Release and load it:
 
 ```bash
-docker load -i webbenchmark-web-0.14.9-image.tar
+docker load -i webbenchmark-web-0.14.10-image.tar
 docker images wc837/webbenchmark-web
-docker run -d --name webbenchmark-web -p 8080:8080 wc837/webbenchmark-web:0.14.9
+docker run -d --name webbenchmark-web -p 9445:9445 wc837/webbenchmark-web:latest
 ```
 
 ### Troubleshooting
@@ -454,7 +462,7 @@ Enable any combination of automatic stop thresholds in the **Stop Conditions** s
 No condition is enabled by default; any reached threshold triggers immediately.
 
 ```bash
-curl -X POST http://localhost:8080/api/start -H 'Content-Type: application/json' \
+curl -X POST http://localhost:9445/api/start -H 'Content-Type: application/json' \
   -d '{"Target":"http://host.docker.internal:8000/","Concurrency":4,"Stop":{"MaxDurationSec":300,"MaxDownloadGB":2,"MaxFailed":100}}'
 ```
 
@@ -504,15 +512,15 @@ curl -X POST http://localhost:8080/api/start -H 'Content-Type: application/json'
 Example:
 
 ```bash
-curl -X POST http://localhost:8080/api/start \
+curl -X POST http://localhost:9445/api/start \
   -H 'Content-Type: application/json' \
   -d '{"Target":"http://host.docker.internal:8000/","Concurrency":4,"Protocol":"http1"}'
 
-curl -s http://localhost:8080/api/status | jq '{running, stopReason, bytes, failed}'
+curl -s http://localhost:9445/api/status | jq '{running, stopReason, bytes, failed}'
 
 # Multi-task: create a task, then start t2
-curl -X POST http://localhost:8080/api/tasks
-curl -X POST http://localhost:8080/api/tasks/t2/start -H 'Content-Type: application/json' \
+curl -X POST http://localhost:9445/api/tasks
+curl -X POST http://localhost:9445/api/tasks/t2/start -H 'Content-Type: application/json' \
   -d '{"Target":"http://host.docker.internal:8000/","Concurrency":4,"NoProbe":true}'
 ```
 
@@ -520,7 +528,7 @@ curl -X POST http://localhost:8080/api/tasks/t2/start -H 'Content-Type: applicat
 
 | Variable / Flag | Default | Description |
 | --- | --- | --- |
-| `WB_LISTEN` / `-web-listen` | `:8080` | Web console listen address |
+| `WB_LISTEN` / `-web-listen` | `:9445` | Web console listen address |
 | `TZ` | — | Container timezone, e.g. `Asia/Shanghai` |
 | `-web` | image default CMD | Start the web console |
 | `-h` | — | Print full CLI help |

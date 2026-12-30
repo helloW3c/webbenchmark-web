@@ -15,7 +15,7 @@ const I18N = {
     configTitle: '压测配置',
     resetDefaults: '恢复默认',
     target: '目标地址',
-    targetPlaceholder: 'http://127.0.0.1:8080/ 或 https://example.com/',
+    targetPlaceholder: 'http://127.0.0.1:9445/ 或 https://example.com/',
     optional: '可选，留空',
     mode: '并发模式',
     modeAuto: '自动爬坡（推荐）',
@@ -261,7 +261,7 @@ const I18N = {
     copyrightPrefix: "本项目源于",
     copyrightAnd: "与",
     msgServerAutoSaved: "已自动添加/更新 {n} 台服务器",
-    subscribeTip: "需填写一个 HTTP/HTTPS 链接，其响应正文为纯文本的单个目标 URL（如 http://127.0.0.1:8080/）；每 30 秒自动刷新，填写后优先于「目标地址」。",
+    subscribeTip: "需填写一个 HTTP/HTTPS 链接，其响应正文为纯文本的单个目标 URL（如 http://127.0.0.1:9445/）；每 30 秒自动刷新，填写后优先于「目标地址」。",
     chartPreset: "刷新速率",
     chartOpt: "最近 {sec} 秒 · 每 {step} 秒采样",
     clientLimits: "授权限制",
@@ -274,9 +274,28 @@ const I18N = {
     saveToken: "保存链接",
     btnAddToken: "新增链接",
     tokenTableTitle: "分享链接管理",
-    tokenTableDesc: "每条链接对应一个独立 token，可分别启用、停用、复制、编辑、重新授权与删除；支持同一 IP:端口 下分享多个 token。",
+    tokenTableDesc: "每条链接对应一个独立分享码，可分别启用、停用、复制、编辑、重新授权与删除；支持同一 IP:端口 下分享多个分享码。",
     refresh: "刷新",
-    colToken: "Token",
+    colToken: "分享码",
+    shareResultTitle: "分享码结果",
+    colTokenLimits: "授权限制",
+    colTokenTraffic: "流量（已用 / 剩余）",
+    serverTableTitle: "已添加服务器",
+    colServerNote: "备注",
+    colServerCode: "分享码",
+    colServerStatus: "状态",
+    btnServerAll: "全选",
+    btnServerInvert: "反选",
+    btnServerDeleteSelected: "删除选中",
+    btnEditNote: "编辑备注",
+    btnSaveNote: "保存",
+    btnCancelNote: "取消",
+    serverNoNote: "无备注",
+    serverNotePlaceholder: "输入备注（最多 60 字）",
+    drawerStartSelected: "开始选中",
+    drawerPauseSelected: "暂停选中",
+    tabRename: "重命名任务",
+    tabRenamePrompt: "请输入新的任务名称（留空恢复默认）：",
     colTokenStatus: "状态",
     colTokenUsed: "已用流量",
     colTokenRemain: "剩余",
@@ -328,7 +347,7 @@ const I18N = {
     configTitle: 'Benchmark Configuration',
     resetDefaults: 'Reset Defaults',
     target: 'Target URL',
-    targetPlaceholder: 'http://127.0.0.1:8080/ or https://example.com/',
+    targetPlaceholder: 'http://127.0.0.1:9445/ or https://example.com/',
     optional: 'Optional, leave blank',
     mode: 'Concurrency Mode',
     modeAuto: 'Auto ramp',
@@ -574,7 +593,7 @@ const I18N = {
     copyrightPrefix: "Based on",
     copyrightAnd: "and",
     msgServerAutoSaved: "Automatically added/updated {n} server(s)",
-    subscribeTip: "Enter an HTTP/HTTPS URL whose response body is a single plain-text target URL (e.g. http://127.0.0.1:8080/). Refreshed every 30s; takes precedence over Target URL.",
+    subscribeTip: "Enter an HTTP/HTTPS URL whose response body is a single plain-text target URL (e.g. http://127.0.0.1:9445/). Refreshed every 30s; takes precedence over Target URL.",
     chartPreset: "Refresh rate",
     chartOpt: "Last {sec}s · sampled every {step}s",
     clientLimits: "Authorization limits",
@@ -587,9 +606,28 @@ const I18N = {
     saveToken: "Save link",
     btnAddToken: "Add link",
     tokenTableTitle: "Share link management",
-    tokenTableDesc: "Each link has its own token and can be enabled, disabled, copied, edited, re-authorized or deleted; multiple tokens on the same IP:port are supported.",
+    tokenTableDesc: "Each link has its own share code and can be enabled, disabled, copied, edited, re-authorized or deleted; multiple share codes on the same IP:port are supported.",
     refresh: "Refresh",
-    colToken: "Token",
+    colToken: "Share code",
+    shareResultTitle: "Share code result",
+    colTokenLimits: "Authorization limits",
+    colTokenTraffic: "Traffic (used / left)",
+    serverTableTitle: "Saved servers",
+    colServerNote: "Note",
+    colServerCode: "Share code",
+    colServerStatus: "Status",
+    btnServerAll: "Select all",
+    btnServerInvert: "Invert",
+    btnServerDeleteSelected: "Delete selected",
+    btnEditNote: "Edit note",
+    btnSaveNote: "Save",
+    btnCancelNote: "Cancel",
+    serverNoNote: "No note",
+    serverNotePlaceholder: "Enter a note (max 60 chars)",
+    drawerStartSelected: "Start selected",
+    drawerPauseSelected: "Pause selected",
+    tabRename: "Rename task",
+    tabRenamePrompt: "Enter a new task name (leave blank to reset):",
     colTokenStatus: "Status",
     colTokenUsed: "Traffic used",
     colTokenRemain: "Remaining",
@@ -641,7 +679,7 @@ const I18N = {
     configTitle: 'ベンチマーク設定',
     resetDefaults: '既定値に戻す',
     target: '対象 URL',
-    targetPlaceholder: 'http://127.0.0.1:8080/ または https://example.com/',
+    targetPlaceholder: 'http://127.0.0.1:9445/ または https://example.com/',
     optional: '任意（空欄可）',
     mode: '並列モード',
     modeAuto: '自動ランプアップ（推奨）',
@@ -887,7 +925,7 @@ const I18N = {
     copyrightPrefix: "本プロジェクトは次に基づきます",
     copyrightAnd: "および",
     msgServerAutoSaved: "{n} 台のサーバーを自動追加／更新しました",
-    subscribeTip: "レスポンス本文が単一のプレーンテキスト目標 URL（例: http://127.0.0.1:8080/）である HTTP/HTTPS リンクを入力してください。30 秒ごとに更新され、「ターゲット URL」より優先されます。",
+    subscribeTip: "レスポンス本文が単一のプレーンテキスト目標 URL（例: http://127.0.0.1:9445/）である HTTP/HTTPS リンクを入力してください。30 秒ごとに更新され、「ターゲット URL」より優先されます。",
     chartPreset: "更新間隔",
     chartOpt: "直近 {sec} 秒 · {step} 秒ごとにサンプリング",
     clientLimits: "認可制限",
@@ -900,9 +938,28 @@ const I18N = {
     saveToken: "リンクを保存",
     btnAddToken: "リンクを追加",
     tokenTableTitle: "共有リンク管理",
-    tokenTableDesc: "各リンクは独立したトークンを持ち、有効化・無効化・コピー・編集・再認可・削除ができます。同一 IP:ポート で複数のトークンを共有できます。",
+    tokenTableDesc: "各リンクは独立した共有コードを持ち、有効化・無効化・コピー・編集・再認可・削除ができます。同一 IP:ポート で複数の共有コードを共有できます。",
     refresh: "更新",
-    colToken: "トークン",
+    colToken: "共有コード",
+    shareResultTitle: "共有コード結果",
+    colTokenLimits: "認証制限",
+    colTokenTraffic: "トラフィック（使用済み / 残り）",
+    serverTableTitle: "登録済みサーバー",
+    colServerNote: "メモ",
+    colServerCode: "共有コード",
+    colServerStatus: "状態",
+    btnServerAll: "すべて選択",
+    btnServerInvert: "反転",
+    btnServerDeleteSelected: "選択を削除",
+    btnEditNote: "メモを編集",
+    btnSaveNote: "保存",
+    btnCancelNote: "キャンセル",
+    serverNoNote: "メモなし",
+    serverNotePlaceholder: "メモを入力（最大 60 文字）",
+    drawerStartSelected: "選択を開始",
+    drawerPauseSelected: "選択を一時停止",
+    tabRename: "タスク名を変更",
+    tabRenamePrompt: "新しいタスク名を入力してください（空欄で既定に戻す）：",
     colTokenStatus: "状態",
     colTokenUsed: "使用トラフィック",
     colTokenRemain: "残り",
@@ -954,7 +1011,7 @@ const I18N = {
     configTitle: 'Настройки теста',
     resetDefaults: 'Сбросить настройки',
     target: 'Целевой URL',
-    targetPlaceholder: 'http://127.0.0.1:8080/ или https://example.com/',
+    targetPlaceholder: 'http://127.0.0.1:9445/ или https://example.com/',
     optional: 'Необязательно',
     mode: 'Режим конкуренции',
     modeAuto: 'Автоматическое наращивание (рекомендуется)',
@@ -1200,7 +1257,7 @@ const I18N = {
     copyrightPrefix: "Проект основан на",
     copyrightAnd: "и",
     msgServerAutoSaved: "Автоматически добавлено/обновлено серверов: {n}",
-    subscribeTip: "Укажите HTTP/HTTPS-ссылку, тело ответа которой содержит один целевой URL в виде простого текста (например, http://127.0.0.1:8080/). Обновляется каждые 30 с; имеет приоритет над «Целевым адресом».",
+    subscribeTip: "Укажите HTTP/HTTPS-ссылку, тело ответа которой содержит один целевой URL в виде простого текста (например, http://127.0.0.1:9445/). Обновляется каждые 30 с; имеет приоритет над «Целевым адресом».",
     chartPreset: "Частота обновления",
     chartOpt: "Последние {sec} с · замер каждые {step} с",
     clientLimits: "Ограничения доступа",
@@ -1213,9 +1270,28 @@ const I18N = {
     saveToken: "Сохранить ссылку",
     btnAddToken: "Добавить ссылку",
     tokenTableTitle: "Управление ссылками",
-    tokenTableDesc: "Каждая ссылка имеет свой токен; доступны включение, отключение, копирование, редактирование, повторная авторизация и удаление. Несколько токенов на одном IP:порт поддерживаются.",
+    tokenTableDesc: "Каждая ссылка имеет свой код доступа; доступны включение, отключение, копирование, редактирование, повторная авторизация и удаление. Несколько кодов на одном IP:порт поддерживаются.",
     refresh: "Обновить",
-    colToken: "Токен",
+    colToken: "Код доступа",
+    shareResultTitle: "Результат кода доступа",
+    colTokenLimits: "Ограничения",
+    colTokenTraffic: "Трафик (использовано / осталось)",
+    serverTableTitle: "Сохранённые серверы",
+    colServerNote: "Примечание",
+    colServerCode: "Код доступа",
+    colServerStatus: "Статус",
+    btnServerAll: "Выбрать все",
+    btnServerInvert: "Инвертировать",
+    btnServerDeleteSelected: "Удалить выбранные",
+    btnEditNote: "Изменить примечание",
+    btnSaveNote: "Сохранить",
+    btnCancelNote: "Отмена",
+    serverNoNote: "Без примечания",
+    serverNotePlaceholder: "Введите примечание (до 60 символов)",
+    drawerStartSelected: "Запустить выбранные",
+    drawerPauseSelected: "Остановить выбранные",
+    tabRename: "Переименовать задачу",
+    tabRenamePrompt: "Введите новое имя задачи (пусто — сбросить):",
     colTokenStatus: "Статус",
     colTokenUsed: "Использовано",
     colTokenRemain: "Остаток",
@@ -1267,7 +1343,7 @@ const I18N = {
     configTitle: '壓力測試設定',
     resetDefaults: '還原預設',
     target: '目標網址',
-    targetPlaceholder: 'http://127.0.0.1:8080/ 或 https://example.com/',
+    targetPlaceholder: 'http://127.0.0.1:9445/ 或 https://example.com/',
     optional: '選填，可留空',
     mode: '並行模式',
     modeAuto: '自動爬坡（建議）',
@@ -1513,7 +1589,7 @@ const I18N = {
     copyrightPrefix: "本專案源於",
     copyrightAnd: "與",
     msgServerAutoSaved: "已自動新增／更新 {n} 台伺服器",
-    subscribeTip: "需填寫一個 HTTP/HTTPS 連結，其回應正文為純文字的單一目標 URL（如 http://127.0.0.1:8080/）；每 30 秒自動更新，填寫後優先於「目標位址」。",
+    subscribeTip: "需填寫一個 HTTP/HTTPS 連結，其回應正文為純文字的單一目標 URL（如 http://127.0.0.1:9445/）；每 30 秒自動更新，填寫後優先於「目標位址」。",
     chartPreset: "更新速率",
     chartOpt: "最近 {sec} 秒 · 每 {step} 秒取樣",
     clientLimits: "授權限制",
@@ -1526,9 +1602,28 @@ const I18N = {
     saveToken: "儲存連結",
     btnAddToken: "新增連結",
     tokenTableTitle: "分享連結管理",
-    tokenTableDesc: "每條連結對應一個獨立 token，可分別啟用、停用、複製、編輯、重新授權與刪除；支援同一 IP:連接埠 下分享多個 token。",
+    tokenTableDesc: "每條連結對應一個獨立分享碼，可分別啟用、停用、複製、編輯、重新授權與刪除；支援同一 IP:連接埠 下分享多個分享碼。",
     refresh: "重新整理",
-    colToken: "Token",
+    colToken: "分享碼",
+    shareResultTitle: "分享碼結果",
+    colTokenLimits: "授權限制",
+    colTokenTraffic: "流量（已用 / 剩餘）",
+    serverTableTitle: "已新增伺服器",
+    colServerNote: "備註",
+    colServerCode: "分享碼",
+    colServerStatus: "狀態",
+    btnServerAll: "全選",
+    btnServerInvert: "反選",
+    btnServerDeleteSelected: "刪除選取",
+    btnEditNote: "編輯備註",
+    btnSaveNote: "儲存",
+    btnCancelNote: "取消",
+    serverNoNote: "無備註",
+    serverNotePlaceholder: "輸入備註（最多 60 字）",
+    drawerStartSelected: "開始選取",
+    drawerPauseSelected: "暫停選取",
+    tabRename: "重新命名任務",
+    tabRenamePrompt: "請輸入新的任務名稱（留空則恢復預設）：",
     colTokenStatus: "狀態",
     colTokenUsed: "已用流量",
     colTokenRemain: "剩餘",
@@ -1580,7 +1675,7 @@ const I18N = {
     configTitle: 'Configuración de la prueba',
     resetDefaults: 'Restablecer valores',
     target: 'URL de destino',
-    targetPlaceholder: 'http://127.0.0.1:8080/ o https://example.com/',
+    targetPlaceholder: 'http://127.0.0.1:9445/ o https://example.com/',
     optional: 'Opcional, dejar vacío',
     mode: 'Modo de concurrencia',
     modeAuto: 'Rampa automática (recomendado)',
@@ -1826,7 +1921,7 @@ const I18N = {
     copyrightPrefix: "Este proyecto se basa en",
     copyrightAnd: "y",
     msgServerAutoSaved: "Servidores añadidos/actualizados automáticamente: {n}",
-    subscribeTip: "Introduzca una URL HTTP/HTTPS cuyo cuerpo de respuesta sea una única URL de destino en texto plano (p. ej. http://127.0.0.1:8080/). Se actualiza cada 30 s y tiene prioridad sobre «Dirección de destino».",
+    subscribeTip: "Introduzca una URL HTTP/HTTPS cuyo cuerpo de respuesta sea una única URL de destino en texto plano (p. ej. http://127.0.0.1:9445/). Se actualiza cada 30 s y tiene prioridad sobre «Dirección de destino».",
     chartPreset: "Velocidad de actualización",
     chartOpt: "Últimos {sec} s · muestreo cada {step} s",
     clientLimits: "Límites de autorización",
@@ -1839,9 +1934,28 @@ const I18N = {
     saveToken: "Guardar enlace",
     btnAddToken: "Añadir enlace",
     tokenTableTitle: "Gestión de enlaces",
-    tokenTableDesc: "Cada enlace tiene su propio token y se puede activar, desactivar, copiar, editar, reautorizar o eliminar; se admiten varios tokens en un mismo IP:puerto.",
+    tokenTableDesc: "Cada enlace tiene su propio código de acceso y se puede activar, desactivar, copiar, editar, reautorizar o eliminar; se admiten varios códigos en un mismo IP:puerto.",
     refresh: "Actualizar",
-    colToken: "Token",
+    colToken: "Código de acceso",
+    shareResultTitle: "Resultado del código",
+    colTokenLimits: "Límites de acceso",
+    colTokenTraffic: "Tráfico (usado / restante)",
+    serverTableTitle: "Servidores guardados",
+    colServerNote: "Nota",
+    colServerCode: "Código de acceso",
+    colServerStatus: "Estado",
+    btnServerAll: "Seleccionar todos",
+    btnServerInvert: "Invertir",
+    btnServerDeleteSelected: "Eliminar seleccionados",
+    btnEditNote: "Editar nota",
+    btnSaveNote: "Guardar",
+    btnCancelNote: "Cancelar",
+    serverNoNote: "Sin nota",
+    serverNotePlaceholder: "Introduzca una nota (máx. 60 caracteres)",
+    drawerStartSelected: "Iniciar seleccionados",
+    drawerPauseSelected: "Pausar seleccionados",
+    tabRename: "Renombrar tarea",
+    tabRenamePrompt: "Introduzca un nuevo nombre (vacío para restablecer):",
     colTokenStatus: "Estado",
     colTokenUsed: "Tráfico usado",
     colTokenRemain: "Restante",
@@ -1893,6 +2007,7 @@ const LS_SELECTED = 'webbench.selectedHosts.v1';
 const LS_CHART = 'webbench.chartPreset.v1';
 const LS_SESSION = 'webbench.session.v1';
 const LS_DRAWER = 'webbench.drawerCollapsed.v1';
+const LS_TABNAMES = 'webbench.tabNames.v1';
 const LANG_TAGS = { zh: 'zh-CN', en: 'en', ja: 'ja', ru: 'ru', 'zh-TW': 'zh-TW', es: 'es' };
 
 // 实时速率曲线刷新速率：窗口秒数 = 90 × 采样间隔，曲线恒定 90 点。
@@ -1941,7 +2056,13 @@ let selectedTaskIds = new Set();
 let overviewRenderPending = false;
 let lastOverviewRender = 0;
 let relayServers = [];
+let selectedServerKeys = new Set();
 let relayTokens = [];
+let tabNames = {};
+try {
+  const savedNames = JSON.parse(localStorage.getItem(LS_TABNAMES) || '{}');
+  if (savedNames && typeof savedNames === 'object') tabNames = savedNames;
+} catch (e) {}
 let editingTokenId = null;
 let lastRelayInfo = null;
 let chartPreset = parseInt(localStorage.getItem(LS_CHART) || '0', 10) || 0;
@@ -1950,7 +2071,8 @@ let lastTaskChartDraw = 0;
 let lastOverviewChartDraw = 0;
 let selectedHosts = new Set(['local']);
 let selectedTokenIds = new Set();
-let drawerCollapsed = localStorage.getItem(LS_DRAWER) === '1';
+let drawerCollapsed = localStorage.getItem(LS_DRAWER) === '1'
+  || (localStorage.getItem(LS_DRAWER) === null && window.innerWidth <= 720);
 let authenticated = false;
 let shareBase64 = true;
 let serverSaveTimer = null;
@@ -2325,9 +2447,27 @@ function isRemoteTask(ui) {
   return !!(ui && ui.summary && ui.summary.host);
 }
 
-function tabTitle(ui, idx) {
+function tabTitle(ui, idx, id) {
+  const custom = id && tabNames[id];
+  if (custom && String(custom).trim()) return String(custom).trim();
   const key = isRemoteTask(ui) ? 'tabRemoteName' : 'tabLocalName';
   return t(key).replace('{n}', idx);
+}
+function persistTabNames() {
+  try { localStorage.setItem(LS_TABNAMES, JSON.stringify(tabNames)); } catch (e) {}
+}
+function renameTab(id) {
+  const ui = taskUI[id];
+  if (!ui) return;
+  const current = tabTitle(ui, taskOrder.indexOf(id) + 1, id);
+  const next = window.prompt(t('tabRenamePrompt'), current);
+  if (next === null) return;
+  const trimmed = next.trim();
+  if (trimmed) tabNames[id] = trimmed;
+  else delete tabNames[id];
+  persistTabNames();
+  renderTabBar();
+  renderOverview();
 }
 
 function renderTabBar() {
@@ -2336,7 +2476,7 @@ function renderTabBar() {
   for (const id of taskOrder) {
     const ui = taskUI[id] || (taskUI[id] = makeUI(taskDrafts[id]));
     const idx = taskOrder.indexOf(id) + 1;
-    const label = tabTitle(ui, idx);
+    const label = tabTitle(ui, idx, id);
     const row = document.createElement('div');
     row.className = 'drawer-task';
     const chk = document.createElement('input');
@@ -2363,13 +2503,20 @@ function renderTabBar() {
     sub.className = 'tab-sub';
     sub.textContent = tabSubText(ui);
     main.append(title, sub);
+    const rename = document.createElement('button');
+    rename.type = 'button';
+    rename.className = 'tab-rename';
+    rename.dataset.renameId = id;
+    rename.title = t('tabRename');
+    rename.textContent = '✎';
+    rename.addEventListener('click', (e) => { e.stopPropagation(); renameTab(id); });
     const close = document.createElement('button');
     close.type = 'button';
     close.className = 'tab-close';
     close.dataset.closeId = id;
     close.title = t('tabClose');
     close.textContent = '×';
-    item.append(dot, main, close);
+    item.append(dot, main, rename, close);
     row.append(chk, item);
     list.appendChild(row);
   }
@@ -2380,15 +2527,47 @@ function renderTabBar() {
 }
 
 function updateCloseSelectedButton() {
-  const btn = $('btnCloseSelected');
-  btn.hidden = selectedTaskIds.size === 0;
-  btn.textContent = t('drawerCloseSelected') + ' (' + selectedTaskIds.size + ')';
+  const n = selectedTaskIds.size;
+  const items = [
+    ['btnStartSelected', 'drawerStartSelected'],
+    ['btnPauseSelected', 'drawerPauseSelected'],
+    ['btnCloseSelected', 'drawerCloseSelected'],
+  ];
+  for (const [id, key] of items) {
+    const btn = $(id);
+    btn.hidden = n === 0;
+    btn.textContent = t(key) + ' (' + n + ')';
+  }
 }
 
 function applyDrawerState() {
   document.body.classList.toggle('drawer-collapsed', drawerCollapsed);
   $('btnDrawerCollapse').textContent = drawerCollapsed ? '▶' : '◀';
   $('btnDrawerCollapse').title = t('drawerCollapse');
+}
+
+async function startSelectedTasks() {
+  const ids = [...selectedTaskIds].filter((id) => taskUI[id] && !isRemoteTask(taskUI[id]));
+  for (const id of ids) {
+    let cfg = taskUI[id].config;
+    if (id === activeId && view === 'task') {
+      cfg = collectConfig();
+      saveConfig();
+    }
+    if (!cfg || (!cfg.Target && !cfg.SubscribeURL)) continue;
+    try {
+      await api('/api/tasks/' + encodeURIComponent(id) + '/start', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(cfg),
+      });
+    } catch (e) {}
+  }
+  renderTabBar();
+}
+
+async function pauseSelectedTasks() {
+  const ids = [...selectedTaskIds].filter((id) => taskUI[id] && taskState(taskUI[id]) === 'running');
+  await Promise.all(ids.map((id) => api('/api/tasks/' + encodeURIComponent(id) + '/stop', { method: 'POST' }).catch(() => {})));
+  renderTabBar();
 }
 
 async function closeSelectedTasks() {
@@ -2512,6 +2691,7 @@ async function closeTask(id) {
   }
   // 按 id 幂等移除，绝不使用删除前的下标 splice：SSE 的 tasks 事件可能已更新 taskOrder。
   delete taskUI[id];
+  if (delete tabNames[id]) persistTabNames();
   taskOrder = taskOrder.filter((x) => x !== id);
   if (activeId === id) activeId = null;
   if (view === 'task') {
@@ -2778,7 +2958,6 @@ function showLogin() {
   $('loginView').hidden = false;
   $('appBody').hidden = true;
   $('taskDrawer').hidden = true;
-  $('btnDrawerToggle').hidden = true;
   document.querySelector('.copyright:not(.login-copyright)').hidden = true;
   $('loginPassword').value = '';
   $('loginMessage').textContent = '';
@@ -2789,7 +2968,6 @@ function showApp() {
   $('loginView').hidden = true;
   $('appBody').hidden = false;
   $('taskDrawer').hidden = false;
-  $('btnDrawerToggle').hidden = false;
   document.querySelector('.copyright:not(.login-copyright)').hidden = false;
 }
 async function checkAuth() {
@@ -3043,7 +3221,7 @@ function renderOverview() {
     chk.className = 'ov-row-check';
     chk.dataset.checkId = id;
     chk.checked = selectedTaskIds.has(id);
-    chk.title = tabTitle(ui, taskOrder.indexOf(id) + 1);
+    chk.title = tabTitle(ui, taskOrder.indexOf(id) + 1, id);
     chk.addEventListener('change', () => {
       if (chk.checked) selectedTaskIds.add(id); else selectedTaskIds.delete(id);
       syncOverviewSelection(pageIDs);
@@ -3052,7 +3230,7 @@ function renderOverview() {
     tr.appendChild(chkTd);
     const cells = [
       isRemoteTask(ui) ? t('remoteTask').replace('{host}', ui.summary.host) : t('localTask'),
-      tabTitle(ui, taskOrder.indexOf(id) + 1),
+      tabTitle(ui, taskOrder.indexOf(id) + 1, id),
       t('status' + status.charAt(0).toUpperCase() + status.slice(1)),
       s.target || ui.config.Target || '—',
       formatRate(s.nowRate) + '/s',
@@ -3215,9 +3393,28 @@ async function loadRelayClient() {
   try {
     const info = await api('/api/relay/client');
     $('setPassword').value = info.password || '';
-    $('setPort').value = info.port || info.listenPort || 8080;
+    $('setPort').value = info.port || info.listenPort || 9445;
     if (!$('clientResult').hidden) renderShareInfo(info);
   } catch (e) {}
+}
+
+function decodeShareCodeToKey(line) {
+  const s = String(line || '').trim();
+  const plain = (raw) => {
+    const x = String(raw || '').trim().replace(/^https?:\/\//, '').replace(/\/$/, '');
+    const p = x.split(':');
+    if (p.length < 2) return null;
+    return p[0] + ':' + p[1] + ':' + (p.slice(2).join(':') || '');
+  };
+  const direct = plain(s);
+  if (direct) return direct;
+  try {
+    const binary = atob(s);
+    const dec = decodeURIComponent(Array.from(binary, (c) => '%' + c.charCodeAt(0).toString(16).padStart(2, '0')).join(''));
+    return plain(dec);
+  } catch (e) {
+    return null;
+  }
 }
 
 async function loadRelayServers() {
@@ -3240,38 +3437,114 @@ async function loadRelayServers() {
   } catch (e) {}
 }
 
+function updateServerSelectionUI() {
+  const total = relayServers.length;
+  $('srvCheckAll').checked = total > 0 && selectedServerKeys.size === total;
+  $('btnServerDeleteSelected').hidden = selectedServerKeys.size === 0;
+}
+
+function saveServerNote(key, note) {
+  const items = relayServers.map((s) => ({ code: hostKey(s), note: hostKey(s) === key ? note : (s.note || '') }));
+  saveServerLines(items, false);
+}
+
+function deleteSelectedServers() {
+  const items = relayServers.filter((s) => !selectedServerKeys.has(hostKey(s)))
+    .map((s) => ({ code: hostKey(s), note: s.note || '' }));
+  selectedServerKeys.clear();
+  saveServerLines(items, false);
+}
+
 function renderServerList() {
-  const box = $('serverList');
-  box.innerHTML = '';
-  if (!relayServers.length) {
-    const empty = document.createElement('div');
-    empty.className = 'hint';
-    empty.textContent = t('serverEmpty');
-    box.appendChild(empty);
-    return;
+  const body = $('serverTableBody');
+  body.innerHTML = '';
+  $('serverList').hidden = relayServers.length > 0;
+  for (const key of [...selectedServerKeys]) {
+    if (!relayServers.some((s) => hostKey(s) === key)) selectedServerKeys.delete(key);
   }
+  updateServerSelectionUI();
   for (const s of relayServers) {
-    const row = document.createElement('div');
-    row.className = 'server-item';
-    const addr = document.createElement('span');
-    addr.className = 'server-addr';
-    addr.textContent = hostKey(s);
+    const key = hostKey(s);
+    const tr = document.createElement('tr');
+    const chkCell = document.createElement('td');
+    const chk = document.createElement('input');
+    chk.type = 'checkbox'; chk.className = 'task-check'; chk.checked = selectedServerKeys.has(key);
+    chk.addEventListener('change', () => {
+      if (chk.checked) selectedServerKeys.add(key); else selectedServerKeys.delete(key);
+      updateServerSelectionUI();
+    });
+    chkCell.appendChild(chk); tr.appendChild(chkCell);
+
+    const noteCell = document.createElement('td');
+    const renderNoteView = () => {
+      noteCell.innerHTML = '';
+      const span = document.createElement('span');
+      span.textContent = s.note || t('serverNoNote');
+      if (!s.note) span.style.color = 'var(--muted)';
+      const edit = document.createElement('button');
+      edit.type = 'button'; edit.className = 'row-btn'; edit.textContent = t('btnEditNote');
+      edit.style.marginLeft = '8px';
+      edit.addEventListener('click', () => {
+        noteCell.innerHTML = '';
+        const input = document.createElement('input');
+        input.type = 'text'; input.className = 'note-input'; input.maxLength = 60;
+        input.value = s.note || ''; input.placeholder = t('serverNotePlaceholder');
+        const save = document.createElement('button');
+        save.type = 'button'; save.className = 'row-btn'; save.textContent = t('btnSaveNote');
+        const cancel = document.createElement('button');
+        cancel.type = 'button'; cancel.className = 'row-btn'; cancel.textContent = t('btnCancelNote');
+        const commit = () => saveServerNote(key, input.value.trim());
+        save.addEventListener('click', commit);
+        input.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') commit();
+          if (e.key === 'Escape') renderNoteView();
+        });
+        cancel.addEventListener('click', renderNoteView);
+        noteCell.append(input, save, cancel);
+        input.focus();
+      });
+      noteCell.append(span, edit);
+    };
+    renderNoteView();
+    tr.appendChild(noteCell);
+
+    const codeCell = document.createElement('td');
+    codeCell.textContent = key;
+    codeCell.title = key;
+    tr.appendChild(codeCell);
+
+    const stCell = document.createElement('td');
     const st = document.createElement('span');
     st.className = s.online ? 'host-online' : 'host-offline';
     st.textContent = s.online ? t('hostOnline') : t('hostOffline');
+    stCell.appendChild(st); tr.appendChild(stCell);
+
+    const acts = document.createElement('td');
+    acts.className = 'row-actions';
     const del = document.createElement('button');
     del.type = 'button'; del.className = 'row-btn danger'; del.textContent = t('removeServer');
-    del.addEventListener('click', () => saveServerLines(relayServers.filter((x) => hostKey(x) !== hostKey(s)).map(hostKey)));
-    row.append(addr, st, del);
-    box.appendChild(row);
+    del.addEventListener('click', () => {
+      selectedServerKeys.delete(key);
+      saveServerLines(relayServers.filter((x) => hostKey(x) !== key).map((x) => ({ code: hostKey(x), note: x.note || '' })));
+    });
+    acts.appendChild(del); tr.appendChild(acts);
+    body.appendChild(tr);
   }
 }
 
 async function saveServerLines(lines, silent) {
   try {
+    const noteByKey = new Map(relayServers.map((s) => [hostKey(s), s.note || '']));
+    const items = lines.map((line) => {
+      if (typeof line === 'string') {
+        const key = decodeShareCodeToKey(line);
+        return { code: line, note: (key && noteByKey.get(key)) || '' };
+      }
+      return line;
+    });
     const res = await api('/api/relay/servers', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ servers: lines }),
+      body: JSON.stringify({ servers: items }),
     });
     const entries = res.servers || [];
     const bad = entries.filter((e) => e.error).length;
@@ -3359,14 +3632,15 @@ function renderTokenTable() {
     pill.className = 'token-status ' + tk.status;
     pill.textContent = t('tokenStatus_' + tk.status);
     st.appendChild(pill); tr.appendChild(st);
-    cell(tk.limitGB ? String(tk.maxGB) + ' GB' : t('tokenUnlimited'));
-    cell(tk.limitMinutes ? tk.maxMinutes + ' ' + t('limitMinutesUnit') : t('tokenUnlimited'));
-    cell(tk.limitDate ? (tk.deadlineLocal || '—') : t('tokenUnlimited'));
-    cell(formatBytes(tk.bytesUsed || 0));
+    const limits = [];
+    if (tk.limitGB) limits.push(String(tk.maxGB) + ' GB');
+    if (tk.limitMinutes) limits.push(tk.maxMinutes + ' ' + t('limitMinutesUnit'));
+    if (tk.limitDate) limits.push(tk.deadlineLocal || '—');
+    cell(limits.length ? limits.join(' · ') : t('tokenUnlimited'));
     let remain = t('tokenUnlimited');
     if (tk.limitGB) remain = t('tokenTrafficLeft').replace('{n}', (tk.remainingGB || 0).toFixed(3));
     else if (tk.limitDate || tk.limitMinutes) remain = t('tokenTimeLeft').replace('{n}', formatDuration(tk.remainingSec || 0));
-    cell(remain);
+    cell(formatBytes(tk.bytesUsed || 0) + ' / ' + remain);
     const acts = document.createElement('td');
     acts.className = 'token-actions';
     const btn = (label, fn, danger) => {
@@ -3451,7 +3725,7 @@ async function loadBasicSettings() {
   try {
     const d = await api('/api/basic');
     if (document.activeElement !== $('setBasicPassword')) $('setBasicPassword').value = d.password || '';
-    if (document.activeElement !== $('setBasicPort')) $('setBasicPort').value = d.port || 8080;
+    if (document.activeElement !== $('setBasicPort')) $('setBasicPort').value = d.port || 9445;
   } catch (e) {}
 }
 async function saveBasicSettings() {
@@ -3524,6 +3798,12 @@ function bindUI() {
     if (closeBtn) {
       e.stopPropagation();
       closeTask(closeBtn.dataset.closeId);
+      return;
+    }
+    const renameBtn = e.target.closest('.tab-rename');
+    if (renameBtn) {
+      e.stopPropagation();
+      renameTab(renameBtn.dataset.renameId);
       return;
     }
     const item = e.target.closest('.drawer-item');
@@ -3751,13 +4031,9 @@ function bindUI() {
         }
         setClientMsg(t('clientGenOk'), true);
       } else {
-        // 无密码或未设限制时，同样建立一条随机 token 链接并展示其分享码，
-        // 确保「分享链接管理」始终出现对应记录。
-        const res = await tokenAction('create', limits);
-        if (!res) return;
-        const tk = (res.tokens || []).slice(-1)[0];
-        if (tk) renderShareInfo(Object.assign({}, info, { password: tk.token, codes: tk.codes }));
-        setClientMsg(t('msgTokenAdded'), true);
+        // 无密码时直接展示 IP:端口: 免密分享码，不生成随机 token 覆盖用户分享码。
+        // 「分享链接管理」仅管理带 token 或带授权限制的链接。
+        setClientMsg(t('clientGenOk'), true);
       }
     } catch (err) {
       setClientMsg(t('clientGenFail') + err.message, false);
@@ -3853,6 +4129,19 @@ function bindUI() {
   $('btnSaveServers').addEventListener('click', () => {
     saveServerLines($('setServers').value.split(/\r?\n/));
   });
+  $('srvCheckAll').addEventListener('change', () => {
+    selectedServerKeys = $('srvCheckAll').checked ? new Set(relayServers.map(hostKey)) : new Set();
+    renderServerList();
+  });
+  $('btnServerAll').addEventListener('click', () => {
+    selectedServerKeys = new Set(relayServers.map(hostKey));
+    renderServerList();
+  });
+  $('btnServerInvert').addEventListener('click', () => {
+    selectedServerKeys = new Set(relayServers.map(hostKey).filter((k) => !selectedServerKeys.has(k)));
+    renderServerList();
+  });
+  $('btnServerDeleteSelected').addEventListener('click', deleteSelectedServers);
   // 服务端分享码输入即时解析（明文或 Base64），无需等待点击提交。
   $('setServers').addEventListener('input', () => {
     clearTimeout(serverSaveTimer);
@@ -3873,12 +4162,7 @@ function bindUI() {
     });
   });
 
-  // 左侧抽屉菜单：汉堡展开、小三角收起、批量关闭任务
-  $('btnDrawerToggle').addEventListener('click', () => {
-    drawerCollapsed = !drawerCollapsed;
-    localStorage.setItem(LS_DRAWER, drawerCollapsed ? '1' : '0');
-    applyDrawerState();
-  });
+  // 左侧抽屉菜单：小三角展开/收起、批量操作任务
   $('btnDrawerCollapse').addEventListener('click', () => {
     drawerCollapsed = !drawerCollapsed;
     localStorage.setItem(LS_DRAWER, drawerCollapsed ? '1' : '0');
@@ -3890,6 +4174,8 @@ function bindUI() {
     for (const id of ids) await closeTask(id);
     renderTabBar();
   });
+  $('btnStartSelected').addEventListener('click', startSelectedTasks);
+  $('btnPauseSelected').addEventListener('click', pauseSelectedTasks);
   $('btnCloseSelected').addEventListener('click', closeSelectedTasks);
 
   // 登录事件由 bindLoginEvents 在 checkAuth 后统一绑定

@@ -659,13 +659,27 @@ func (m *taskManager) handler() http.Handler {
 			writeWebJSON(w, http.StatusOK, map[string]interface{}{"servers": m.relayServersWithStatus()})
 		case http.MethodPost:
 			var body struct {
-				Servers []string `json:"servers"`
+				Servers []json.RawMessage `json:"servers"`
 			}
 			if err := json.NewDecoder(io.LimitReader(r.Body, 1<<18)).Decode(&body); err != nil {
 				writeWebJSON(w, http.StatusBadRequest, map[string]string{"error": err.Error()})
 				return
 			}
-			entries := m.setRelayServers(body.Servers)
+			items := make([]serverConfigItem, 0, len(body.Servers))
+			for _, raw := range body.Servers {
+				var code string
+				if err := json.Unmarshal(raw, &code); err == nil {
+					items = append(items, serverConfigItem{Code: strings.TrimSpace(code)})
+					continue
+				}
+				var item serverConfigItem
+				if err := json.Unmarshal(raw, &item); err != nil {
+					writeWebJSON(w, http.StatusBadRequest, map[string]string{"error": "invalid server entry"})
+					return
+				}
+				items = append(items, serverConfigItem{Code: strings.TrimSpace(item.Code), Note: normalizeServerNote(item.Note)})
+			}
+			entries := m.setRelayServerItems(items)
 			writeWebJSON(w, http.StatusOK, map[string]interface{}{"servers": entries})
 		default:
 			http.Error(w, "method not allowed", http.StatusMethodNotAllowed)

@@ -2,13 +2,13 @@
 
 | 项目 / Item | 内容 / Value |
 | --- | --- |
-| 文档版本 / Doc version | `0.14.9-web`（2026-12-30） |
+| 文档版本 / Doc version | `0.14.10-web`（2026-12-30） |
 | 产品 / Product | WebBenchmark Web Console（Docker Hub: `wc837/webbenchmark-web`；GitHub: `helloW3c/webbenchmark-web`） |
 | 上游引擎 / Upstream core | [maintell/webBenchmark](https://github.com/maintell/webBenchmark) v0.14（MIT） |
 | 状态 / Status | 已实现并验收 / Implemented and verified |
 | 读者 / Audience | 产品、研发、测试、部署运维 / Product, engineering, QA, operations |
 
-> 本文档定义 `0.14.9-web` 的功能需求、交互规则、接口契约与验收标准。中文在前，English follows.
+> 本文档定义 `0.14.10-web` 的功能需求、交互规则、接口契约与验收标准。中文在前，English follows.
 
 ---
 
@@ -18,7 +18,7 @@
 
 已有的 Web 压测控制台支持多任务标签页、六语言界面、明暗主题与条件停止，但当并行任务数量增加、或需要把压测负载分摊到多台局域网主机时，操作者缺少「一屏掌握全局」的总览入口，也无法从一台控制端统一向多台机器下发任务。
 
-`0.14.9-web` 的目标：
+`0.14.10-web` 的目标：
 
 1. **全局可观测**：提供默认首页总仪表盘，汇总本机与所有远程任务的实时吞吐量、请求结果与资源指标，并以可分页表格检索全部任务。
 2. **分布式可控**：提供客户端 / 服务端设置页，以分享码建立主机信任关系，支持从服务端勾选本机与多台远程主机并一键下发同一压测配置。
@@ -119,10 +119,30 @@
 
 | 编号 | 需求 |
 | --- | --- |
-| FR-09-1 | 任务标签改为左侧抽屉式汉堡菜单，小三角可收起到最左侧；顺序为总仪表盘、+ 新建任务、任务标签、底部关闭所有 |
+| FR-09-1 | 任务标签为左侧抽屉式菜单，小三角可收起到最左侧（顶栏不再设重复 ☰ 按钮）；顺序为总仪表盘、+ 新建任务、任务标签、底部关闭所有 |
 | FR-09-2 | 任务标签支持多选后「关闭选中」与「关闭所有」 |
 | FR-09-3 | 所有页面底部版权信息指向 `https://github.com/helloW3c/webbenchmark-web` 与 `https://github.com/maintell/webBenchmark` |
 | FR-09-4 | 压测配置「目标主机」更名为「客户端」，六语言同步一致 |
+
+### FR-10 设置页布局、全站自适应与默认端口（0.14.10）
+
+| 编号 | 需求 |
+| --- | --- |
+| FR-10-1 | 设置页左侧 tab 顺序为基础设置 → 客户端与服务端设置 → 清理缓存，默认打开基础设置 |
+| FR-10-2 | 客户端表单与分享码结果并排铺满；分享链接管理压缩为 6 列紧凑表格；服务端设置改为带备注的表格；消除右侧大片留白 |
+| FR-10-3 | 所有页面在桌面 / 平板 / 手机宽度下自适应、无横向溢出；窄屏抽屉折叠为图标条并可覆盖展开 |
+| FR-10-4 | 顶栏与登录页 logo、标题左对齐；删除重复的 ☰ 按钮，保留抽屉小三角 |
+| FR-10-5 | Web 控制台默认监听端口由 `8080` 改为 `9445`，Go 默认值、Dockerfile、compose 与示例同步 |
+
+### FR-11 服务器备注、任务标签管理与无密码分享修复（0.14.10）
+
+| 编号 | 需求 |
+| --- | --- |
+| FR-11-1 | 访问密码留空点击「生成分享码」仅展示 `IP:端口:` 分享码，不自动生成随机 token 覆盖；分享链接管理列名统一为「分享码」，六语言同步 |
+| FR-11-2 | 服务器表格支持行内编辑备注（最长 60 字），后端持久化至 `config/relay-servers.json`；`/api/relay/servers` 兼容字符串与 `{code, note}` |
+| FR-11-3 | 服务器表格支持全选、反选与批量删除选中 |
+| FR-11-4 | 任务标签支持重命名并本地持久化，总仪表盘任务名实时同步 |
+| FR-11-5 | 任务标签多选支持「开始选中」（仅本地任务，按标签草稿配置）与「暂停选中」（含远程任务，仅停止不关闭标签） |
 
 ## 5. 非功能需求
 
@@ -132,7 +152,7 @@
 | 隔离性 | 每个任务在独立子进程中运行并分配独立 loopback 端口；单任务异常不影响其他任务与父进程 |
 | 资源 | 镜像 `linux/amd64`、非 root 运行、约 18 MB；前端资源 `go:embed` 内嵌，无外部静态文件依赖 |
 | 安全 | 远程下发支持密码鉴权；分享码不外泄密码以外的敏感信息；仅限授权目标压测 |
-| 可用性 | 已发布 Docker Hub 镜像 `0.14.9` / `latest` 与 GitHub Release `v0.14.9-web`（源码包、离线镜像、SHA256 校验和） |
+| 可用性 | 已发布 Docker Hub 镜像 `0.14.10` / `latest` 与 GitHub Release `v0.14.10-web`（源码包、离线镜像、SHA256 校验和） |
 
 ## 6. 交互规则与边界条件
 
@@ -204,7 +224,7 @@
 
 The existing web benchmarking console provides multi-task tabs, six languages, light/dark themes and stop conditions. As parallel task counts grow and load must be spread across multiple LAN hosts, operators lack a single "whole picture" entry point and a way to dispatch one configuration to many machines from one control console.
 
-`0.14.9-web` goals:
+`0.14.10-web` goals:
 
 1. **Global observability**: an aggregate overview dashboard as the default landing page, summarizing live throughput, request outcomes and resource metrics for all local and remote tasks, with a paginated task table.
 2. **Distributed control**: client/server settings pages that establish host trust via share codes, allowing the server to select the local machine plus multiple remote hosts and dispatch one benchmark configuration in one click.
@@ -310,6 +330,26 @@ The existing web benchmarking console provides multi-task tabs, six languages, l
 | FR-09-3 | Every page footer credits `https://github.com/helloW3c/webbenchmark-web` and `https://github.com/maintell/webBenchmark` |
 | FR-09-4 | "Target hosts" is renamed to **Clients** with exact six-language parity |
 
+### FR-10 Settings Layout, Responsiveness and Default Port (0.14.10)
+
+| ID | Requirement |
+| --- | --- |
+| FR-10-1 | Settings sidebar order is Basic Settings → Client & Server Settings → Clear Cache; Basic Settings is the default pane |
+| FR-10-2 | Client form and share-code result fill two balanced columns; share-link management uses a compact 6-column table; server settings uses a table with notes; no large empty column on either side |
+| FR-10-3 | All pages adapt to desktop, tablet and mobile viewports without horizontal overflow; narrow screens collapse the drawer to an icon bar that can overlay-expand |
+| FR-10-4 | Top bar and login view logo/title are left-aligned; the duplicate hamburger button is removed while the drawer collapse triangle remains |
+| FR-10-5 | Web console default listen port changes from `8080` to `9445` in Go flags, Dockerfile, compose and all examples |
+
+### FR-11 Server Notes, Task-Tab Controls and Password-less Share Fix (0.14.10)
+
+| ID | Requirement |
+| --- | --- |
+| FR-11-1 | Clicking "Generate share code" with an empty password shows only the `IP:port:` code without creating a random token; share-link management column is renamed to **Share code** across all six languages |
+| FR-11-2 | Saved-server table supports inline note editing (max 60 chars) persisted in `config/relay-servers.json`; `/api/relay/servers` accepts both strings and `{code, note}` objects |
+| FR-11-3 | Server table supports select all, invert and batch delete selected |
+| FR-11-4 | Task tabs support renaming, persisted locally and synced live to the overview table |
+| FR-11-5 | Multi-selected task tabs support **Start selected** (local tasks using saved drafts) and **Pause selected** (including remote tasks, stopping without closing tabs) |
+
 ## 5. Non-Functional Requirements
 
 | Category | Requirement |
@@ -318,7 +358,7 @@ The existing web benchmarking console provides multi-task tabs, six languages, l
 | Isolation | Each task runs in a separate child process on its own loopback port; a failing task does not affect others or the parent |
 | Footprint | `linux/amd64` image, non-root user, ~18 MB; frontend embedded via `go:embed`, no external static assets |
 | Security | Password authentication for remote dispatch; no sensitive data beyond the password in share codes; authorized targets only |
-| Availability | Published Docker Hub tags `0.14.9` / `latest` and GitHub Release `v0.14.9-web` with source archives, offline image and SHA256 checksums |
+| Availability | Published Docker Hub tags `0.14.10` / `latest` and GitHub Release `v0.14.10-web` with source archives, offline image and SHA256 checksums |
 
 ## 6. Interaction Rules and Edge Cases
 

@@ -13,7 +13,7 @@ RUN apk add --no-cache ca-certificates tzdata \
 WORKDIR /app
 COPY --from=builder /out/webbenchmark /usr/local/bin/webbenchmark
 USER webbench
-ENV WB_LISTEN=:8080
-EXPOSE 8080
+ENV WB_LISTEN=:9445
+EXPOSE 9445
 ENTRYPOINT ["/usr/local/bin/webbenchmark"]
 CMD ["-web"]

@@ -621,15 +621,16 @@ func requestWebConsolePort(port int) error {
 func runMultiTaskWebServer(listen string, parentPID int) error {
 	manager := newTaskManager(parentPID)
 	manager.setRelayListenPort(listen)
+	manager.loadPersistedServers()
 	manager.ensureAtLeastOne()
 
 	_, portStr, err := net.SplitHostPort(listen)
 	if err != nil {
-		portStr = "8080"
+		portStr = "9445"
 	}
 	basePort, _ := strconv.Atoi(portStr)
 	if basePort <= 0 {
-		basePort = 8080
+		basePort = 9445
 	}
 	basicSettings.init(basePort, requestWebConsolePort)
 

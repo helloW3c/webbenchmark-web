@@ -99,7 +99,7 @@ var (
 
 	// Web 控制台模式：Docker 容器默认以 -web 启动，提供多语言、多任务网页前端与实时 API。
 	webMode      = flag.Bool("web", false, "start the multilingual multi-task web console (REST + SSE)")
-	webListen    = flag.String("web-listen", envOr("WB_LISTEN", ":8080"), "listen address for the web console (env: WB_LISTEN)")
+	webListen    = flag.String("web-listen", envOr("WB_LISTEN", ":9445"), "listen address for the web console (env: WB_LISTEN)")
 	webWorker    = flag.Bool("web-worker", false, "internal: run a single-task worker process")
 	workerParent = flag.Int("worker-parent", 0, "internal: parent PID for worker cleanup")
 )
@@ -542,7 +542,7 @@ Examples:
       run the master: web console on https://<host>:8443 plus the agent control plane
   webBenchmark -join wb1_xxxxx
       run as an agent and join the cluster with the credential printed by the console
-  webBenchmark -web -web-listen :8080
+  webBenchmark -web -web-listen :9445
       start the multilingual multi-task web console used by the Docker image
 
 `)

@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"net/http"
 	"net/http/httptest"
+	"path/filepath"
 	"strings"
 	"testing"
 	"time"
@@ -332,5 +333,49 @@ func TestRelayTokenDateLimitAndBatchStop(t *testing.T) {
 	h.ServeHTTP(rec, req)
 	if rec.Code != 401 {
 		t.Fatal("revoked token should return 401")
+	}
+}
+
+func TestRelayServerNotesPersist(t *testing.T) {
+	dir := t.TempDir()
+	oldDir, oldName, oldPath := serverConfigDir, serverConfigName, serverConfigPath
+	serverConfigDir = dir
+	serverConfigName = "relay-servers.json"
+	serverConfigPath = filepath.Join(dir, serverConfigName)
+	defer func() {
+		serverConfigDir, serverConfigName, serverConfigPath = oldDir, oldName, oldPath
+	}()
+
+	m := newTaskManager(0)
+	entries := m.setRelayServerItems([]serverConfigItem{
+		{Code: "192.168.1.10:9445:abc", Note: "机房 A 主节点"},
+		{Code: "192.168.1.11:9445:", Note: "免密测试机"},
+	})
+	if len(entries) != 2 || entries[0].Note != "机房 A 主节点" || entries[1].Note != "免密测试机" {
+		t.Fatalf("notes not applied: %+v", entries)
+	}
+	restored := newTaskManager(0)
+	restored.loadPersistedServers()
+	restored.relayMu.Lock()
+	got := append([]relayServer(nil), restored.relayServers...)
+	restored.relayMu.Unlock()
+	if len(got) != 2 || got[0].Note != "机房 A 主节点" || got[1].Password != "" || got[1].Note != "免密测试机" {
+		t.Fatalf("persisted notes not restored: %+v", got)
+	}
+	// 修改备注后按同一分享码更新，不应产生重复行。
+	updated := m.setRelayServerItems([]serverConfigItem{
+		{Code: "192.168.1.10:9445:abc", Note: "机房 B"},
+		{Code: "192.168.1.11:9445:", Note: "免密测试机"},
+	})
+	if len(updated) != 2 || updated[0].Note != "机房 B" {
+		t.Fatalf("note update failed: %+v", updated)
+	}
+	items := loadServerConfig()
+	if len(items) != 2 || items[0].Note != "机房 B" {
+		t.Fatalf("persisted file not updated: %+v", items)
+	}
+	m.setRelayServers(nil)
+	if got := loadServerConfig(); len(got) != 0 {
+		t.Fatalf("clear should remove persisted servers: %+v", got)
 	}
 }

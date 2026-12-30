@@ -20,6 +20,7 @@ type relayServer struct {
 	Host     string `json:"host"`
 	Password string `json:"password"`
 	Key      string `json:"key"`
+	Note     string `json:"note,omitempty"`
 }
 
 // relayServerEntry 用于前端展示与错误提示。
@@ -28,6 +29,7 @@ type relayServerEntry struct {
 	Password string `json:"password"`
 	Key      string `json:"key"`
 	Raw      string `json:"raw"`
+	Note     string `json:"note,omitempty"`
 	Online   bool   `json:"online"`
 	Error    string `json:"error,omitempty"`
 }
@@ -221,24 +223,67 @@ func (m *taskManager) updateRelayClient(password string, port int) (relayClientI
 }
 
 func (m *taskManager) setRelayServers(lines []string) []relayServerEntry {
-	servers := make([]relayServer, 0, len(lines))
-	entries := make([]relayServerEntry, 0, len(lines))
+	items := make([]serverConfigItem, 0, len(lines))
 	for _, line := range lines {
-		if strings.TrimSpace(line) == "" {
+		items = append(items, serverConfigItem{Code: strings.TrimSpace(line)})
+	}
+	return m.setRelayServerItems(items)
+}
+
+// setRelayServerItems 解析分享码与备注，去重、持久化并更新内存中的服务器列表。
+func (m *taskManager) setRelayServerItems(items []serverConfigItem) []relayServerEntry {
+	servers := make([]relayServer, 0, len(items))
+	entries := make([]relayServerEntry, 0, len(items))
+	persisted := make([]serverConfigItem, 0, len(items))
+	seen := make(map[string]bool)
+	for _, it := range items {
+		line := strings.TrimSpace(it.Code)
+		if line == "" {
 			continue
 		}
+		note := normalizeServerNote(it.Note)
 		rs, err := parseShareCode(line)
 		if err != nil {
-			entries = append(entries, relayServerEntry{Raw: strings.TrimSpace(line), Error: err.Error()})
+			entries = append(entries, relayServerEntry{Raw: line, Note: note, Error: err.Error()})
 			continue
 		}
+		if seen[rs.Key] {
+			continue
+		}
+		seen[rs.Key] = true
+		rs.Note = note
 		servers = append(servers, rs)
-		entries = append(entries, relayServerEntry{Host: rs.Host, Password: rs.Password, Key: rs.Key, Raw: strings.TrimSpace(line)})
+		persisted = append(persisted, serverConfigItem{Code: rs.Host + ":" + rs.Password, Note: note})
+		entries = append(entries, relayServerEntry{Host: rs.Host, Password: rs.Password, Key: rs.Key, Raw: rs.Host + ":" + rs.Password, Note: note})
 	}
 	m.relayMu.Lock()
 	m.relayServers = servers
 	m.relayMu.Unlock()
+	if len(persisted) == 0 {
+		_ = clearServerConfig()
+	} else {
+		_ = saveServerConfig(persisted)
+	}
 	return entries
+}
+
+// loadPersistedServers 启动时从 config/relay-servers.json 恢复服务器列表与备注。
+func (m *taskManager) loadPersistedServers() {
+	items := loadServerConfig()
+	servers := make([]relayServer, 0, len(items))
+	seen := make(map[string]bool)
+	for _, it := range items {
+		rs, err := parseShareCode(it.Code)
+		if err != nil || seen[rs.Key] {
+			continue
+		}
+		seen[rs.Key] = true
+		rs.Note = normalizeServerNote(it.Note)
+		servers = append(servers, rs)
+	}
+	m.relayMu.Lock()
+	m.relayServers = servers
+	m.relayMu.Unlock()
 }
 
 func (m *taskManager) relayServersWithStatus() []relayServerEntry {
@@ -248,7 +293,7 @@ func (m *taskManager) relayServersWithStatus() []relayServerEntry {
 	entries := make([]relayServerEntry, 0, len(servers))
 	client := &http.Client{Timeout: 1500 * time.Millisecond}
 	for _, rs := range servers {
-		e := relayServerEntry{Host: rs.Host, Password: rs.Password, Key: rs.Key, Raw: rs.Host + ":" + rs.Password}
+		e := relayServerEntry{Host: rs.Host, Password: rs.Password, Key: rs.Key, Raw: rs.Host + ":" + rs.Password, Note: rs.Note}
 		req, err := http.NewRequest(http.MethodGet, "http://"+rs.Host+"/api/health", nil)
 		if err == nil {
 			m.applyRemoteAuth(req, rs.Password)
