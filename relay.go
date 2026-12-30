@@ -3,6 +3,7 @@ package main
 import (
 	"bufio"
 	"bytes"
+	"encoding/base64"
 	"encoding/json"
 	"fmt"
 	"io"
@@ -49,8 +50,23 @@ type dispatchEntry struct {
 	Error    string `json:"error,omitempty"`
 }
 
-// parseShareCode 解析 "IP:端口:密码"（密码允许为空，例如 "192.168.1.10:8080:"）。
+// parseShareCode 解析 "IP:端口:密码" 或该字符串的标准 Base64 编码。
+// 密码允许为空，例如 "192.168.1.10:8080:"；明文与 Base64 可混用。
 func parseShareCode(line string) (relayServer, error) {
+	s := strings.TrimSpace(line)
+	if rs, err := parseShareCodePlain(s); err == nil {
+		return rs, nil
+	}
+	if decoded, err := base64.StdEncoding.DecodeString(s); err == nil {
+		if rs, e := parseShareCodePlain(string(decoded)); e == nil {
+			return rs, nil
+		}
+	}
+	return relayServer{}, fmt.Errorf("invalid format, expected IP:PORT:PASSWORD or base64")
+}
+
+// parseShareCodePlain 仅解析明文 "IP:端口:密码"。
+func parseShareCodePlain(line string) (relayServer, error) {
 	s := strings.TrimSpace(line)
 	s = strings.TrimPrefix(s, "http://")
 	s = strings.TrimPrefix(s, "https://")
@@ -80,6 +96,11 @@ func parseShareCode(line string) (relayServer, error) {
 	}
 	h := net.JoinHostPort(host, strconv.Itoa(port))
 	return relayServer{Host: h, Password: pass, Key: h + ":" + pass}, nil
+}
+
+// encodeShareCodeBase64 将明文分享码编码为无前缀的标准 Base64。
+func encodeShareCodeBase64(plain string) string {
+	return base64.StdEncoding.EncodeToString([]byte(plain))
 }
 
 // localIPv4Addresses 返回本机非回环 IPv4 地址，供生成分享码使用。
@@ -169,7 +190,6 @@ func (m *taskManager) updateRelayClient(password string, port int) (relayClientI
 		return relayClientInfo{}, fmt.Errorf("invalid port")
 	}
 	m.relayMu.Lock()
-	defer m.relayMu.Unlock()
 	if m.relayExtraLn != nil {
 		_ = m.relayExtraLn.Close()
 		m.relayExtraLn = nil
@@ -177,6 +197,7 @@ func (m *taskManager) updateRelayClient(password string, port int) (relayClientI
 	if port != m.relayListenPort {
 		ln, err := net.Listen("tcp", fmt.Sprintf("0.0.0.0:%d", port))
 		if err != nil {
+			m.relayMu.Unlock()
 			return relayClientInfo{}, fmt.Errorf("listen port %d failed: %w", port, err)
 		}
 		m.relayExtraLn = ln
@@ -186,14 +207,17 @@ func (m *taskManager) updateRelayClient(password string, port int) (relayClientI
 	m.relayPort = port
 	m.syncPrimaryTokenLocked(password)
 	ips := localIPv4Addresses()
-	return relayClientInfo{
+	info := relayClientInfo{
 		Password:   password,
 		Port:       port,
 		ListenPort: m.relayListenPort,
 		IPs:        ips,
 		Codes:      shareCodesFor(ips, port, password),
 		Extra:      m.relayExtraLn != nil,
-	}, nil
+	}
+	m.relayMu.Unlock()
+	m.broadcastTokens()
+	return info, nil
 }
 
 func (m *taskManager) setRelayServers(lines []string) []relayServerEntry {

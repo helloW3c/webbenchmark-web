@@ -1,24 +1,46 @@
-# Release 0.14.8-web 发布说明
+# Release 0.14.9-web 发布说明 / Release Notes
 
 > 本文件可直接用作 GitHub Release 正文；中文在前，English 在后。
-> This file is ready to paste as the GitHub Release body — Chinese first, English follows. Current release: `0.14.8-web`.
+> 本文件可直接用作 GitHub Release 正文；中文在前，English 在后。当前发布版本为 `0.14.9-web`。
+> This file is ready to paste as the GitHub Release body — Chinese first, English follows. The published release is `0.14.9-web`.
 
 ---
 
 ## 中文
 
+### 本次更新（0.14.9-web）
+
+本轮围绕**登录鉴权、配置持久化、分享码安全与界面布局**做集中增强，已构建、验证并同步发布至 Docker Hub 与 GitHub Release。
+
+| 项目 | 内容 |
+| --- | --- |
+| **设置页左侧标题 tab** | 设置页改为左侧导航 + 右侧内容，包含「客户端与服务端设置」「基础设置」「清理缓存」三个标题 tab |
+| **基础设置与登录鉴权** | 新增登录密码（0–64 位）与 Web 控制台自定义端口（1–65535），保存至 `config/config-set.json`；设置密码后所有 `/api/*`（含 SSE）需登录，会话令牌通过 cookie + `X-WebBench-Session` 保持；远程下发由 `X-WebBench-Token` 独立鉴权不受影响。登录页提供「忘记密码？」悬浮说明，指导删除 `config/config-set.json` 即可清除密码与自定义端口；后端每秒监测文件，删除后自动恢复免密与默认端口并重新监听，无需重启 |
+| **自定义端口立即生效** | 保存基础设置后在进程内立即重监听新端口并自动跳转到新地址（Docker 部署需同步映射该端口）；一键还原或删除 config 文件后回到启动端口 |
+| **分享链接管理修复与批量停权** | 修复点击「生成分享码」后链接管理未出现对应记录的问题（无密码/无限制时也会自动建立随机 token 链接）；表格新增首列复选框，支持「批量停止授权」「全部停止授权」，停用即结束该链接下发的全部测试 |
+| **Base64 分享码** | 客户端分享码复制区新增「Base64 编码分享码」勾选，**默认选中**，将 `IP:端口:密码` 编码为标准无前缀 Base64，避免明文暴露服务器信息；服务端设置支持明文与 Base64 混合输入，输入时即时解析添加/更新服务器列表 |
+| **授权日期限制** | 客户端授权限制新增「日期限制」（日期 + 具体时刻，按服务器本地时间）；与流量限制、有效时长并存时任一达标即关闭链接授权并结束测试 |
+| **一键还原** | 清理缓存新增「一键还原」：删除 `config/config-set.json`（清除密码与自定义端口）、清空浏览器全部本地缓存与后端日志/服务器列表/链接并还原到初始状态 |
+| **左侧抽屉式任务菜单** | 任务标签改为左侧抽屉：顶部汉堡按钮与小三角可收起到最左侧；顺序为「总仪表盘」→「+ 新建任务」→「任务标签」→ 底部「关闭所有」；任务标签支持多选后「关闭选中」 |
+| **版权信息** | 所有页面底部展示版权信息，指向 `https://github.com/helloW3c/webbenchmark-web` 与 `https://github.com/maintell/webBenchmark` |
+| **命名与六语言同步** | 压测配置中「目标主机」统一改为「客户端」；国际化字典由 285 键扩充至 325 键，六语言零差异，明暗主题适配 |
+
+验证：141 项 Go 测试通过（另有 1 项上游 `TestProgressAggregation` TempDir 清理竞态在 0.14.7 基线上同样失败）；双实例 Playwright 端到端覆盖抽屉收起/多选关闭/关闭所有、设置页三个 tab、生成分享码即出现链接记录、默认 Base64 复制与明文切换、日期限制、批量/全部停止授权、基础设置密码与动态端口切换、登录与忘记密码悬浮说明、删除 config 文件自动重置、一键还原、服务端明文/Base64 实时添加、六语言与主题，JS 错误 0；Docker 镜像构建与容器冒烟通过。
+
+---
+
 ### 发布概览
 
-基于 [maintell/webBenchmark](https://github.com/maintell/webBenchmark) v0.14 核心压测引擎的容器化 Web 控制台。`0.14.5` 起提供**总仪表盘首页**、**客户端 / 服务端设置**与**主机选择及远程任务下发**三大能力；`0.14.6` 修复分享码复制与任务标签竞态；`0.14.7` 重构目标主机选择并加入批量暂停与渲染节流。本版本 `0.14.8` 聚焦**客户端授权的精细化治理与交互体验**：每条分享链接可独立设置**流量上限**与**授权时长**，任一达标即自动关闭授权并结束相关测试；新增**多 token 分享链接表格**统一增删改与启停；并带来目标主机上移、订阅地址格式说明、一键清理缓存与**实时曲线 7 档刷新速率**。
+基于 [maintell/webBenchmark](https://github.com/maintell/webBenchmark) v0.14 核心压测引擎的容器化 Web 控制台。`0.14.5` 起提供**总仪表盘首页**、**客户端 / 服务端设置**与**主机选择及远程任务下发**三大能力；`0.14.6` 修复分享码复制与任务标签竞态；`0.14.7` 重构目标主机选择并加入批量暂停与渲染节流。`0.14.8` 聚焦**客户端授权的精细化治理与交互体验**（每条分享链接独立设置流量上限与授权时长、多 token 分享链接表格、目标主机上移、订阅地址格式说明、一键清理缓存与实时曲线 7 档刷新速率）。本版本 `0.14.9` 进一步聚焦**登录鉴权、配置持久化、分享码安全与界面重构**：新增 `config/config-set.json` 持久化登录密码与自定义控制台端口、设置页左侧标题 tab、默认 Base64 分享码与服务端实时解析、日期限制与批量停权、一键还原，以及左侧抽屉式任务菜单与全站版权信息。
 
 随本版本同步发布中英双语[需求规格说明书](REQUIREMENTS.md)，包含功能需求、交互规则、接口契约与验收标准。
 
-- **版本号**：`0.14.8-web`（对应上游 `0.14`）
-- **镜像地址**：`wc837/webbenchmark-web:latest`、`wc837/webbenchmark-web:0.14.8`
-- **镜像摘要**：`sha256:172bc557633eff054b29d901253485fc626999767c41a2f36cc00c08c37a28e7`
+- **版本号**：`0.14.9-web`（对应上游 `0.14`）
+- **镜像地址**：`wc837/webbenchmark-web:latest`、`wc837/webbenchmark-web:0.14.9`
+- **镜像摘要**：`sha256:60d83fbd3346210d443282f56cb714045e5e49da93a9c79b579ecdf12ba30fa9`
 - **许可证**：MIT（见 `LICENSE`）
 
-### 本次更新（0.14.8-web）
+### 0.14.8-web 更新内容（历史版本）
 
 | 项目 | 内容 |
 | --- | --- |
@@ -93,7 +115,7 @@
 **方式一：直接拉取 Docker Hub 镜像**
 
 ```bash
-docker run -d --name webbenchmark-web -p 8080:8080 wc837/webbenchmark-web:0.14.8
+docker run -d --name webbenchmark-web -p 8080:8080 wc837/webbenchmark-web:0.14.9
 ```
 
 浏览器打开 `http://localhost:8080`，默认进入总仪表盘；点击标签栏 `+` 新建并行任务，点击右上角 ⚙ 配置客户端 / 服务端。
@@ -101,16 +123,16 @@ docker run -d --name webbenchmark-web -p 8080:8080 wc837/webbenchmark-web:0.14.8
 **方式二：解压源码包后用 compose 构建**
 
 ```bash
-tar -xzf webbenchmark-docker-0.14.8.tar.gz
-cd webbenchmark-docker-0.14.8
+tar -xzf webbenchmark-docker-0.14.9.tar.gz
+cd webbenchmark-docker-0.14.9
 docker compose up -d --build
 ```
 
 **方式三：离线加载镜像包**
 
 ```bash
-docker load -i webbenchmark-web-0.14.8-image.tar
-docker run -d --name webbenchmark-web -p 8080:8080 wc837/webbenchmark-web:0.14.8
+docker load -i webbenchmark-web-0.14.9-image.tar
+docker run -d --name webbenchmark-web -p 8080:8080 wc837/webbenchmark-web:0.14.9
 ```
 
 > 压测宿主机上的服务时，目标地址填 `http://host.docker.internal:<端口>/`，或在 `docker run` 中使用 `--network=host`。
@@ -120,9 +142,9 @@ docker run -d --name webbenchmark-web -p 8080:8080 wc837/webbenchmark-web:0.14.8
 
 | 文件 | 说明 |
 | --- | --- |
-| `webbenchmark-docker-0.14.8.tar.gz` | 完整源码 + 前端 + Docker 配置 + 双语文档与需求规格（Linux/macOS） |
-| `webbenchmark-docker-0.14.8.zip` | 同上（Windows 友好） |
-| `webbenchmark-web-0.14.8-image.tar` | `docker save` 导出的离线镜像，可 `docker load` 直接运行 |
+| `webbenchmark-docker-0.14.9.tar.gz` | 完整源码 + 前端 + Docker 配置 + 双语文档与需求规格（Linux/macOS） |
+| `webbenchmark-docker-0.14.9.zip` | 同上（Windows 友好） |
+| `webbenchmark-web-0.14.9-image.tar` | `docker save` 导出的离线镜像，可 `docker load` 直接运行 |
 | `SHA256SUMS.txt` | 上述文件的 SHA256 校验和 |
 
 校验：
@@ -144,21 +166,21 @@ sha256sum -c SHA256SUMS.txt
 1. 将本目录推送到 `main` 分支：
    ```bash
    git add .
-   git commit -m "Release 0.14.8-web: per-token traffic/time limits, share-link table, cache clear and chart presets"
+   git commit -m "Release 0.14.9-web: login auth, config persistence, Base64 share codes, date limits and drawer menu"
    git push -u origin main
    ```
-2. 进入仓库 **Releases → Draft a new release**，Tag 填 `v0.14.8-web`，标题填 `0.14.8-web — 授权限制与分享链接管理 / Token Limits & Share Link Management`，正文粘贴本 `RELEASE_NOTES.md`。
-3. 上传 `webbenchmark-docker-0.14.8.tar.gz`、`webbenchmark-docker-0.14.8.zip`、`SHA256SUMS.txt`（可选附离线镜像 tar）并发布。
+2. 进入仓库 **Releases → Draft a new release**，Tag 填 `v0.14.9-web`，标题填 `0.14.9-web — 登录鉴权与界面重构 / Login Auth, Config Persistence & Drawer Menu`，正文粘贴本 `RELEASE_NOTES.md`。
+3. 上传 `webbenchmark-docker-0.14.9.tar.gz`、`webbenchmark-docker-0.14.9.zip`、`SHA256SUMS.txt`（可选附离线镜像 tar）并发布。
 
 命令行方式（已安装并登录 [gh](https://cli.github.com/) 时）：
 
 ```bash
-gh release create v0.14.8-web \
-  --title "0.14.8-web — 授权限制与分享链接管理 / Token Limits & Share Link Management" \
+gh release create v0.14.9-web \
+  --title "0.14.9-web — 登录鉴权与界面重构 / Login Auth, Config Persistence & Drawer Menu" \
   --notes-file RELEASE_NOTES.md \
-  webbenchmark-docker-0.14.8.tar.gz \
-  webbenchmark-docker-0.14.8.zip \
-  webbenchmark-web-0.14.8-image.tar \
+  webbenchmark-docker-0.14.9.tar.gz \
+  webbenchmark-docker-0.14.9.zip \
+  webbenchmark-web-0.14.9-image.tar \
   SHA256SUMS.txt
 ```
 
@@ -166,18 +188,39 @@ gh release create v0.14.8-web \
 
 ## English
 
+### Updated in 0.14.9-web
+
+This release focuses on **login authentication, persistent configuration, share-code privacy and layout redesign**; built, verified and published to Docker Hub and GitHub Release.
+
+| Item | Details |
+| --- | --- |
+| **Settings sidebar tabs** | Settings now uses a left navigation + right content layout with three titled tabs: **Client & Server Settings**, **Basic Settings**, and **Clear Cache** |
+| **Basic Settings & login auth** | Adds a login password (0–64 chars) and a custom web console port (1–65535) persisted in `config/config-set.json`. Once a password is set, all `/api/*` endpoints (including SSE) require login; sessions are held via cookie + `X-WebBench-Session`. Remote dispatch uses `X-WebBench-Token` and is unaffected. The login page offers a **Forgot password?** hover tooltip explaining that deleting `config/config-set.json` clears password and custom port; the backend watches the file every second and automatically restores password-less access and the default port without a restart |
+| **Instant custom port** | Saving Basic Settings immediately re-listens on the new port inside the running process and redirects the browser (Docker must map the new port); restore / config deletion returns to the startup port |
+| **Share-link fix & batch revoke** | Fixes missing link-table entries after clicking "Generate share code" (a random token link is now created even without a password/limits). The table gains a checkbox column with **Revoke selected** and **Revoke all**, stopping all tests dispatched through revoked links |
+| **Base64 share codes** | Share-code copy adds a **Base64-encode share code** checkbox, **checked by default**, encoding `IP:port:password` as standard prefix-free Base64 to avoid exposing server details; server settings accept plain and Base64 codes mixed and add them as you type |
+| **Date limit for authorization** | Client authorization limits add a **Date limit** (date + time, server local time); combined with traffic and duration limits, meeting any one closes the link authorization and ends its tests |
+| **One-click restore** | Clear Cache adds **One-click restore**: deletes `config/config-set.json` (clears password and custom port), browser-local data, backend logs, server list and tokens, returning to the initial state |
+| **Left drawer task menu** | Task tabs become a left drawer with a hamburger button and a small triangle to collapse to the far left; order is **Overview Dashboard** → **+ New Task** → **Task tabs** → **Close all** at the bottom; task tabs support multi-select and **Close selected** |
+| **Copyright** | Every page footer credits `https://github.com/helloW3c/webbenchmark-web` and `https://github.com/maintell/webBenchmark` |
+| **Naming & six-language parity** | "Target hosts" is renamed to **Clients**; the i18n dictionary grows from 285 to 325 keys with exact parity and light/dark theme support |
+
+Validation: 141 Go tests pass (one upstream `TestProgressAggregation` TempDir cleanup race fails identically on the 0.14.7 baseline); two-instance Playwright E2E covers drawer collapse/multi-select/close all, three settings tabs, link creation on Generate share code, default Base64 copy and plain toggle, date limit, batch/all revoke, password and dynamic port switch, login and forgot-password tooltip, config-file deletion auto-reset, one-click restore, instant plain/Base64 server addition, six languages and themes, with 0 JS errors; Docker image build and container smoke test pass.
+
+---
+
 ### Release Overview
 
-A containerized web benchmarking console built on the [maintell/webBenchmark](https://github.com/maintell/webBenchmark) v0.14 core engine. Since `0.14.5` it ships three major capabilities: an **Overview Dashboard** as the default landing page, **Client / Server Settings**, and **Host Selection with Remote Task Dispatch**; `0.14.6` fixed share-code copy and tab race issues; `0.14.7` redesigned the host picker and added batch stop and render coalescing. This `0.14.8` release focuses on **fine-grained client authorization and usability**: each share link gets its own **traffic limit** and **authorization duration**, and meeting either one automatically closes that link's authorization and ends its tests; a **multi-token share link table** manages CRUD and enable/disable; plus a repositioned host picker, a subscription-URL format hint, one-click cache clearing and **7 chart refresh-rate presets**.
+A containerized web benchmarking console built on the [maintell/webBenchmark](https://github.com/maintell/webBenchmark) v0.14 core engine. Since `0.14.5` it ships three major capabilities: an **Overview Dashboard** as the default landing page, **Client / Server Settings**, and **Host Selection with Remote Task Dispatch**; `0.14.6` fixed share-code copy and tab race issues; `0.14.7` redesigned the host picker and added batch stop and render coalescing. `0.14.8` focused on **fine-grained client authorization and usability**: per-link traffic and duration limits, a multi-token share link table, a repositioned host picker, a subscription-URL format hint, one-click cache clearing and **7 chart refresh-rate presets**. This `0.14.9` release focuses on **login authentication, persistent configuration, share-code privacy and layout redesign**: `config/config-set.json` for a login password and custom console port, settings sidebar tabs, default Base64 share codes with instant server-side parsing, date limits and batch revoke, one-click restore, and a collapsible left drawer task menu with footer credits.
 
 A bilingual [Software Requirements Specification](REQUIREMENTS.md) ships with this release, covering functional requirements, interaction rules, API contract and acceptance criteria.
 
-- **Version**: `0.14.8-web` (based on upstream `0.14`)
-- **Image**: `wc837/webbenchmark-web:latest`, `wc837/webbenchmark-web:0.14.8`
-- **Digest**: `sha256:172bc557633eff054b29d901253485fc626999767c41a2f36cc00c08c37a28e7`
+- **Version**: `0.14.9-web` (based on upstream `0.14`)
+- **Image**: `wc837/webbenchmark-web:latest`, `wc837/webbenchmark-web:0.14.9`
+- **Digest**: `sha256:60d83fbd3346210d443282f56cb714045e5e49da93a9c79b579ecdf12ba30fa9`
 - **License**: MIT (see `LICENSE`)
 
-### Updated in 0.14.8-web
+### Updated in 0.14.8-web (previous release)
 
 | Item | Details |
 | --- | --- |
@@ -252,7 +295,7 @@ Validation: 138 Go tests pass (one upstream `TestProgressAggregation` TempDir cl
 **Option 1: Pull from Docker Hub**
 
 ```bash
-docker run -d --name webbenchmark-web -p 8080:8080 wc837/webbenchmark-web:0.14.8
+docker run -d --name webbenchmark-web -p 8080:8080 wc837/webbenchmark-web:0.14.9
 ```
 
 Open `http://localhost:8080` for the overview dashboard; click `+` to add a parallel task, or ⚙ for client/server settings.
@@ -260,16 +303,16 @@ Open `http://localhost:8080` for the overview dashboard; click `+` to add a para
 **Option 2: Build from the source archive**
 
 ```bash
-tar -xzf webbenchmark-docker-0.14.8.tar.gz
-cd webbenchmark-docker-0.14.8
+tar -xzf webbenchmark-docker-0.14.9.tar.gz
+cd webbenchmark-docker-0.14.9
 docker compose up -d --build
 ```
 
 **Option 3: Load the offline image**
 
 ```bash
-docker load -i webbenchmark-web-0.14.8-image.tar
-docker run -d --name webbenchmark-web -p 8080:8080 wc837/webbenchmark-web:0.14.8
+docker load -i webbenchmark-web-0.14.9-image.tar
+docker run -d --name webbenchmark-web -p 8080:8080 wc837/webbenchmark-web:0.14.9
 ```
 
 > To benchmark a service on the host machine, use `http://host.docker.internal:<port>/` or `--network=host`.
@@ -279,9 +322,9 @@ docker run -d --name webbenchmark-web -p 8080:8080 wc837/webbenchmark-web:0.14.8
 
 | File | Description |
 | --- | --- |
-| `webbenchmark-docker-0.14.8.tar.gz` | Full source + frontend + Docker config + bilingual docs and requirements spec (Linux/macOS) |
-| `webbenchmark-docker-0.14.8.zip` | Same contents (Windows friendly) |
-| `webbenchmark-web-0.14.8-image.tar` | Offline image exported with `docker save` |
+| `webbenchmark-docker-0.14.9.tar.gz` | Full source + frontend + Docker config + bilingual docs and requirements spec (Linux/macOS) |
+| `webbenchmark-docker-0.14.9.zip` | Same contents (Windows friendly) |
+| `webbenchmark-web-0.14.9-image.tar` | Offline image exported with `docker save` |
 | `SHA256SUMS.txt` | SHA256 checksums of the archives |
 
 ```bash
@@ -301,20 +344,20 @@ sha256sum -c SHA256SUMS.txt
 1. Push this directory to `main`:
    ```bash
    git add .
-   git commit -m "Release 0.14.8-web: per-token traffic/time limits, share-link table, cache clear and chart presets"
+   git commit -m "Release 0.14.9-web: login auth, config persistence, Base64 share codes, date limits and drawer menu"
    git push -u origin main
    ```
-2. In the repository, open **Releases → Draft a new release**, set tag `v0.14.8-web`, title `0.14.8-web — 目标主机弹层多选与批量暂停 / Host Picker Redesign & Batch Stop`, and paste this `RELEASE_NOTES.md` as the body.
-3. Upload `webbenchmark-docker-0.14.8.tar.gz`, `webbenchmark-docker-0.14.8.zip`, `SHA256SUMS.txt` (optionally the offline image tar) and publish.
+2. In the repository, open **Releases → Draft a new release**, set tag `v0.14.9-web`, title `0.14.9-web — 登录鉴权与界面重构 / Login Auth, Config Persistence & Drawer Menu`, and paste this `RELEASE_NOTES.md` as the body.
+3. Upload `webbenchmark-docker-0.14.9.tar.gz`, `webbenchmark-docker-0.14.9.zip`, `SHA256SUMS.txt` (optionally the offline image tar) and publish.
 
 With [gh](https://cli.github.com/) authenticated:
 
 ```bash
-gh release create v0.14.8-web \
-  --title "0.14.8-web — 授权限制与分享链接管理 / Token Limits & Share Link Management" \
+gh release create v0.14.9-web \
+  --title "0.14.9-web — 登录鉴权与界面重构 / Login Auth, Config Persistence & Drawer Menu" \
   --notes-file RELEASE_NOTES.md \
-  webbenchmark-docker-0.14.8.tar.gz \
-  webbenchmark-docker-0.14.8.zip \
-  webbenchmark-web-0.14.8-image.tar \
+  webbenchmark-docker-0.14.9.tar.gz \
+  webbenchmark-docker-0.14.9.zip \
+  webbenchmark-web-0.14.9-image.tar \
   SHA256SUMS.txt
 ```

@@ -1,13 +1,13 @@
 # WebBenchmark Web Console / WebBenchmark 网页压测控制台
 
 [![Docker Hub](https://img.shields.io/badge/Docker%20Hub-wc837%2Fwebbenchmark--web-blue?logo=docker)](https://hub.docker.com/r/wc837/webbenchmark-web)
-[![Version](https://img.shields.io/badge/version-0.14.8-brightgreen)](https://hub.docker.com/r/wc837/webbenchmark-web/tags)
+[![Version](https://img.shields.io/badge/version-0.14.9-blue)](https://hub.docker.com/r/wc837/webbenchmark-web/tags)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![中文 / English](https://img.shields.io/badge/docs-%E4%B8%AD%E6%96%87%20%2F%20English-orange)](README.md)
 
-> 基于 [maintell/webBenchmark](https://github.com/maintell/webBenchmark) v0.14 核心引擎的容器化 Web 压测工具：**六语言网页前端**、明暗主题、实时指标、自动并发爬坡、条件停止、多分享链接授权限制与 REST/SSE 接口。
+> 基于 [maintell/webBenchmark](https://github.com/maintell/webBenchmark) v0.14 核心引擎的容器化 Web 压测工具：**六语言网页前端**、明暗主题、实时指标、自动并发爬坡、条件停止、多分享链接授权限制、登录密码与自定义端口、Base64 分享码、左侧抽屉任务菜单与 REST/SSE 接口。
 >
-> A containerized web benchmarking console on the [maintell/webBenchmark](https://github.com/maintell/webBenchmark) v0.14 core engine: **six-language web UI**, light/dark themes, live telemetry, auto ramp-up, stop conditions, multi-link authorization limits and REST/SSE APIs.
+> A containerized web benchmarking console on the [maintell/webBenchmark](https://github.com/maintell/webBenchmark) v0.14 core engine: **six-language web UI**, light/dark themes, live telemetry, auto ramp-up, stop conditions, multi-link authorization limits, login password & custom port, Base64 share codes, left drawer task menu and REST/SSE APIs.
 
 ---
 
@@ -98,7 +98,14 @@ services:
 docker compose up -d
 ```
 
-> 建议固定版本标签以保证可复现：`wc837/webbenchmark-web:0.14.8`。
+> 建议固定版本标签以保证可复现：`wc837/webbenchmark-web:0.14.9`。
+
+### 0.14.9 更新要点
+
+- **基础设置与登录**：右上角 ⚙ → 左侧「基础设置」可设置登录密码与 Web 控制台端口，保存至 `config/config-set.json`；设置密码后访问全部 API 与 SSE 需登录。忘记密码时删除 `config/config-set.json` 即可清除密码与自定义端口（后端每秒自动检测，无需重启），登录页「忘记密码？」悬浮提示同样说明该方法。
+- **Docker 配置文件挂载**：`docker-compose.yml` 已挂载 `./config:/app/config`。首次使用宿主机目录时请确保容器用户（uid 10001）可写：`mkdir -p config && chmod 777 config`。若修改控制台端口，请同步修改 `-p` 或 compose 的端口映射。
+- **分享码安全与授权**：复制分享码默认勾选 Base64 编码（无前缀标准 Base64）；服务端设置可直接粘贴明文或 Base64 分享码并即时解析添加。分享链接管理支持多选「批量停止授权」「全部停止授权」，授权限制支持流量、有效时长与日期+时刻三类条件，任一达标即关闭授权并结束测试。
+- **界面调整**：设置页改为左侧标题 tab（客户端与服务端设置 / 基础设置 / 清理缓存）；任务标签改为左侧抽屉式汉堡菜单（可小三角收起，含总仪表盘、+ 新建任务、多选关闭、关闭所有）；配置面板「目标主机」更名为「客户端」；所有页面底部展示项目版权来源。「清理缓存」新增「一键还原」。
 
 ## Docker Hub 镜像使用说明
 
@@ -107,17 +114,17 @@ docker compose up -d
 | 项目 | 值 |
 | --- | --- |
 | 镜像名 | `wc837/webbenchmark-web` |
-| 可用标签 | `latest`（跟随最新发布）、`0.14.8`（固定版本，推荐生产使用） |
-| 版本摘要 | `sha256:172bc557633eff054b29d901253485fc626999767c41a2f36cc00c08c37a28e7` |
+| 可用标签 | `latest`（跟随最新发布）、`0.14.9`（固定版本，推荐生产使用） |
+| 版本摘要 | `sha256:60d83fbd3346210d443282f56cb714045e5e49da93a9c79b579ecdf12ba30fa9` |
 | 平台架构 | `linux/amd64` |
 
 ### 拉取与启动
 
 ```bash
-docker pull wc837/webbenchmark-web:0.14.8
+docker pull wc837/webbenchmark-web:0.14.9
 docker run -d --name webbenchmark-web \
   -p 8080:8080 -e TZ=Asia/Shanghai --restart unless-stopped \
-  wc837/webbenchmark-web:0.14.8
+  wc837/webbenchmark-web:0.14.9
 curl http://localhost:8080/api/health
 ```
 
@@ -129,12 +136,12 @@ curl http://localhost:8080/api/health
 
 ### 离线环境部署
 
-无法访问 Docker Hub 时，可从 GitHub Release 下载 `webbenchmark-web-0.14.8-image.tar` 并导入：
+无法访问 Docker Hub 时，可从 GitHub Release 下载 `webbenchmark-web-0.14.9-image.tar` 并导入：
 
 ```bash
-docker load -i webbenchmark-web-0.14.8-image.tar
+docker load -i webbenchmark-web-0.14.9-image.tar
 docker images wc837/webbenchmark-web
-docker run -d --name webbenchmark-web -p 8080:8080 wc837/webbenchmark-web:0.14.8
+docker run -d --name webbenchmark-web -p 8080:8080 wc837/webbenchmark-web:0.14.9
 ```
 
 ### 常见问题
@@ -157,9 +164,9 @@ docker run -d --name webbenchmark-web -p 8080:8080 wc837/webbenchmark-web:0.14.8
 
 **总仪表盘（首页）**：默认展示所有任务（本机 + 远程）的汇总速率卡、45 秒总速率曲线与总运行指标，向下滚动是任务表格，每行显示主机、任务、状态、目标地址、当前 / 平均 / 峰值速率、总下载量、完成请求、失败（超时/拒绝）、时长、并发 / 阶段、进程 CPU、整机 CPU / softirq、内存 / 系统内存与负载，并提供「查看 / 停止 / 关闭」操作。主机列标明「本地任务」或「远程任务（IP:端口）」，标签标题同样区分「本地任务 N」/「远程任务 N」，请求与失败数以千分位分隔显示。表格首列提供复选框与表头全选，可点击「暂停选中」或「暂停所有」批量停止运行中的任务（保留标签与历史指标）。表格默认每页 20 个任务，可切换 10 / 20 / 50 每页，支持上一页 / 下一页。
 
-**目标主机选择**：位于配置面板最上方、目标地址之上，可先选客户端再填测试地址，默认显示「本机」；点击后向下展开多选弹层，包含本机与所有已登记的远程服务器（附在线状态圆点），提供「全选」「反选」与「已选 n / 总 m 台」计数，触发器显示「本机 +N 台」。点击「开始测试」时向所有勾选主机下发同一份配置；远程客户端自动新增任务标签并显示实时数据，服务端同步生成远程标签（`r` 前缀）并在总仪表盘汇总。
+**客户端选择**（原「目标主机」）：位于配置面板最上方、目标地址之上，可先选客户端再填测试地址，默认显示「本机」；点击后向下展开多选弹层，包含本机与所有已登记的远程服务器（附在线状态圆点），提供「全选」「反选」与「已选 n / 总 m 台」计数，触发器显示「本机 +N 台」。点击「开始测试」时向所有勾选主机下发同一份配置；远程客户端自动新增任务标签并显示实时数据，服务端同步生成远程标签（`r` 前缀）并在总仪表盘汇总。
 
-**单任务视图**：点击「总仪表盘」标签可返回首页；点击 `+` 以当前配置新建任务，点击任务标签切换配置与仪表盘，点击 `×` 自动停止并关闭该任务；顶栏徽章显示当前运行任务总数。每个本机任务由父进程分配独立端口并运行在独立子进程中，配置、指标、曲线、日志与导出互不干扰；切换标签不会中断实时数据，刷新页面后标签列表与配置自动恢复。页面下方分为左右两栏：
+**左侧抽屉式任务菜单**：顶栏汉堡按钮与左侧小三角可展开/收起菜单；自上而下为「总仪表盘」→「+ 新建任务」→「任务标签」，最底部为「关闭所有」；任务标签支持多选后「关闭选中」。标签点击切换配置与仪表盘，`×` 自动停止并关闭该任务。每个本机任务由父进程分配独立端口并运行在独立子进程中，配置、指标、曲线、日志与导出互不干扰；切换标签不会中断实时数据，刷新页面后标签列表与配置自动恢复。页面下方分为左右两栏：
 
 - **左侧：配置面板**：目标主机弹层多选、目标地址、并发模式、协议、请求头/POST、高级与爬坡参数、条件停止；高级选项中的「订阅地址」附有格式说明（响应正文为纯文本目标 URL 的 HTTP/HTTPS 链接，每 30 秒刷新）；开始/停止/恢复默认，配置保存在浏览器本地。
 - **右侧：实时仪表盘**：连接与运行状态、六语言与主题切换、速率指标卡、实时速率曲线、系统资源、爬坡明细、日志与 JSON/CSV 导出。
@@ -170,10 +177,12 @@ docker run -d --name webbenchmark-web -p 8080:8080 wc837/webbenchmark-web:0.14.8
 
 点击右上角 ⚙ 打开设置页：
 
-- **客户端设置**：输入 0-16 位访问密码（留空表示不校验；点击「随机生成 6 位」自动生成）与对外端口（默认当前 Web 控制台监听端口；若填写其他端口，后端会额外监听该端口，需确保容器已映射该端口）。还可勾选**流量限制**（GB）与**时间限制**（授权有效分钟数）：生成/新增链接时生效，多个条件同时启用时**任一达标即关闭该链接授权并结束测试**。点击「生成分享码」后，底部显示检测到的本机 IP、端口、密码与每条 `IP:端口:密码` 分享码，可点击复制。
-- **分享链接管理（表格框）**：可分享多个 token，每条链接独立统计。表格显示 token、状态（生效中 / 已停用 / 流量用尽 / 已到期）、流量限制、时间限制、已用流量与剩余量，并提供复制、编辑、启用/停用、重新授权（清零用量并重新计时）与删除操作；支持同一 `IP:端口` 下存在多条链接，服务端可分别添加并在「目标主机」弹层中分别勾选。
-- **服务端设置**：将其他客户端生成的分享码一行一个粘贴并提交；后端校验格式并检测在线状态，提交后自动出现在配置面板的「目标主机」弹层中。
-- **清理缓存**：右上角设置页提供「一键清理日志」（清空所有任务的后端与前端运行日志）与「一键清理所有缓存」（清空浏览器本地配置、任务草稿、日志、语言/主题、主机列表、曲线档位与后端日志，并刷新回初始状态），**不影响正在运行的任务**。
+- **客户端设置（0.14.9 修复）**：点击「生成分享码」后「分享链接管理」必定出现对应链接记录（无密码/无限制时自动生成随机 token 链接）；输入 0-16 位访问密码（留空表示不校验；点击「随机生成 6 位」自动生成）与对外端口（默认当前 Web 控制台监听端口；若填写其他端口，后端会额外监听该端口，需确保容器已映射该端口）。还可勾选**流量限制**（GB）、**时间限制**（授权有效分钟数）与**日期限制**（日期 + 具体时刻，服务器本地时间）：生成/新增链接时生效，多个条件同时启用时**任一达标即关闭该链接授权并结束测试**。点击「生成分享码」后，底部显示检测到的本机 IP、端口、密码与每条 `IP:端口:密码` 分享码，默认勾选 **Base64 编码**以避免明文暴露服务器信息，可切换明文并一键复制。
+- **分享链接管理（表格框）**：可分享多个 token，每条链接独立统计。表格显示 token、状态（生效中 / 已停用 / 流量用尽 / 已到期）、流量限制、时间限制、已用流量与剩余量，并提供首列多选「批量停止授权」「全部停止授权」，以及复制、编辑、启用/停用、重新授权（清零用量并重新计时）与删除操作；支持同一 `IP:端口` 下存在多条链接，服务端可分别添加并在「客户端」弹层中分别勾选。
+- **服务端设置**：将明文或 Base64 分享码一行一个粘贴，输入时即时解析添加（也可点击「提交服务器」）；后端校验格式并检测在线状态，随后自动出现在配置面板的「客户端」弹层中。
+- **基础设置**：设置登录密码（0–64 位）与 Web 控制台端口（1–65535），保存至 `config/config-set.json` 并立即重监听；设置密码后进入界面需登录，登录页「忘记密码？」悬浮说明指导删除该文件清除密码与自定义端口。
+- **清理缓存**：「一键清理日志」「一键清理所有缓存」（不影响运行中的任务）与「一键还原」（删除 config 设置、密码、自定义端口及全部缓存/临时文件）。
+- **版权信息**：所有页面底部标明本项目源于 `https://github.com/helloW3c/webbenchmark-web` 与 `https://github.com/maintell/webBenchmark`。
 
 
 > 远程下发请求会携带 `X-WebBench-Remote: 1` 与 `X-WebBench-Token: <密码>`；任一条生效中的链接 token 匹配即放行，已停用、到期或流量耗尽的 token 返回 401。链接达到限制时后端自动停止该链接下发的全部测试（保留任务标签与历史数据）。容器部署时请确保分享码中的 IP:端口在对方网络可达（必要时使用 `--network=host` 或映射额外端口）。
@@ -337,7 +346,14 @@ Then run:
 docker compose up -d
 ```
 
-> Pin the version tag for reproducible deployments: `wc837/webbenchmark-web:0.14.8`.
+> Pin the version tag for reproducible deployments: `wc837/webbenchmark-web:0.14.9`.
+
+### 0.14.9 Highlights
+
+- **Basic Settings & login**: ⚙ → **Basic Settings** sets a login password and web console port, persisted in `config/config-set.json`. With a password set, all APIs and SSE require login. Delete `config/config-set.json` to clear both password and custom port (watched every second, no restart needed); the login page's **Forgot password?** hover tooltip explains this.
+- **Docker config mount**: `docker-compose.yml` mounts `./config:/app/config`. On first run make the host directory writable by the container user (uid 10001): `mkdir -p config && chmod 777 config`. When changing the console port, update `-p` / compose port mapping accordingly.
+- **Share-code privacy & authorization**: share-code copying defaults to prefix-free standard Base64; server settings accept plain and Base64 codes mixed and parse them as you type. The share-link table supports multi-select **Revoke selected** / **Revoke all**; authorization limits support traffic, validity duration and date+time, with any one closing the link and ending its tests.
+- **UI changes**: settings uses left sidebar tabs (Client & Server Settings / Basic Settings / Clear Cache); task tabs become a collapsible left drawer (Overview Dashboard, + New Task, multi-select close, Close all); "Target hosts" is renamed to **Clients**; every page footer credits the upstream projects. **Clear Cache** adds **One-click restore**.
 
 ## Docker Hub Image Guide
 
@@ -346,17 +362,17 @@ The official image is published on Docker Hub: **[https://hub.docker.com/r/wc837
 | Item | Value |
 | --- | --- |
 | Image | `wc837/webbenchmark-web` |
-| Tags | `latest` (tracks the newest release), `0.14.8` (pinned version, recommended for production) |
-| Digest | `sha256:172bc557633eff054b29d901253485fc626999767c41a2f36cc00c08c37a28e7` |
+| Tags | `latest` (tracks the newest release), `0.14.9` (pinned version, recommended for production) |
+| Digest | `sha256:60d83fbd3346210d443282f56cb714045e5e49da93a9c79b579ecdf12ba30fa9` |
 | Platform | `linux/amd64` |
 
 ### Pull & Run
 
 ```bash
-docker pull wc837/webbenchmark-web:0.14.8
+docker pull wc837/webbenchmark-web:0.14.9
 docker run -d --name webbenchmark-web \
   -p 8080:8080 -e TZ=Asia/Shanghai --restart unless-stopped \
-  wc837/webbenchmark-web:0.14.8
+  wc837/webbenchmark-web:0.14.9
 curl http://localhost:8080/api/health
 ```
 
@@ -368,12 +384,12 @@ Open **http://localhost:8080** in your browser; switch between 简体中文 / En
 
 ### Offline Deployment
 
-When Docker Hub is unreachable, download `webbenchmark-web-0.14.8-image.tar` from the GitHub Release and load it:
+When Docker Hub is unreachable, download `webbenchmark-web-0.14.9-image.tar` from the GitHub Release and load it:
 
 ```bash
-docker load -i webbenchmark-web-0.14.8-image.tar
+docker load -i webbenchmark-web-0.14.9-image.tar
 docker images wc837/webbenchmark-web
-docker run -d --name webbenchmark-web -p 8080:8080 wc837/webbenchmark-web:0.14.8
+docker run -d --name webbenchmark-web -p 8080:8080 wc837/webbenchmark-web:0.14.9
 ```
 
 ### Troubleshooting
@@ -396,9 +412,9 @@ A container has its own network namespace: `127.0.0.1` inside the container refe
 
 **Overview dashboard (home)**: opens by default with aggregate rate cards, a 45-second aggregate throughput chart and aggregate system metrics for all local and remote tasks. Below is a task table showing host, task, status, target, current / average / peak rate, total download, completed requests, failures (timeout/rejected), elapsed time, concurrency / phase, process CPU, system CPU / softirq, memory / system memory and load, plus Open / Stop / Close actions. The host column shows "Local task" or "Remote task (IP:port)", tab titles use "Local task N" / "Remote task N", and request/failure counts use thousands separators. The first column has checkboxes plus a header select-all, with **Stop selected** and **Stop all** buttons to batch-stop running tasks while keeping their tabs and history. It defaults to 20 tasks per page, with 10 / 20 / 50 options and Previous / Next buttons.
 
-**Target host selection**: at the very top of the configuration panel, above **Target URL**, so you pick clients first and fill in the test address afterwards; displaying "Local" by default; clicking it opens a downward pop-up with Local and every registered remote server (with online indicators), Select all / Invert buttons and an "n / m selected" counter, while the trigger shows "Local +N". Clicking **Start** dispatches the same config to every checked host; remote clients automatically add a live task tab and the server mirrors it (`r`-prefixed) in both the tab bar and the overview dashboard.
+**Client selection** (formerly "Target hosts"): at the very top of the configuration panel, above **Target URL**, so you pick clients first and fill in the test address afterwards; displaying "Local" by default; clicking it opens a downward pop-up with Local and every registered remote server (with online indicators), Select all / Invert buttons and an "n / m selected" counter, while the trigger shows "Local +N". Clicking **Start** dispatches the same config to every checked host; remote clients automatically add a live task tab and the server mirrors it (`r`-prefixed) in both the tab bar and the overview dashboard.
 
-**Single-task view**: click the Overview tab to return home; click `+` to create a task with the current config, select a task tab to switch its config and dashboard, and click `×` to stop and close that task. The top badge shows the total running count. Each local task gets its own loopback port and runs in an isolated child process, with independent config, metrics, chart, logs and export; switching tabs never interrupts live data, and reloading restores the tab list and configs. Below it are two columns:
+**Left drawer task menu**: a hamburger button in the top bar and a small triangle collapse/expand the left drawer; from top to bottom it has Overview Dashboard, + New Task, task tabs, and Close all at the bottom. Task tabs support multi-select and Close selected; `×` stops and closes a task. Each local task gets its own loopback port and runs in an isolated child process, with independent config, metrics, chart, logs and export; switching tabs never interrupts live data, and reloading restores the tab list and configs. Below it are two columns:
 
 - **Left: Configuration**: target hosts pop-up, target, mode, protocol, headers/POST, advanced & ramp parameters, stop conditions; the Subscription URL field under Advanced includes a format hint (an HTTP/HTTPS link whose plain-text response body is a single target URL, refreshed every 30s); start/stop/reset, auto-saved in browser local storage.
 - **Right: Live Dashboard**: connection & run status, language & theme switch, rate cards, live rate chart, system metrics, ramp table, logs and JSON/CSV export.
@@ -409,10 +425,12 @@ A container has its own network namespace: `127.0.0.1` inside the container refe
 
 Click ⚙ in the top-right corner to open the settings page:
 
-- **Client Settings**: enter a 0-16 character access password (empty = no authentication; click "Generate 6-digit" for a random one) and a public port (defaults to the current Web console listen port; specifying another port makes the backend listen on it as well, so map that port in Docker). A **traffic limit** (GB) and a **time limit** (authorization minutes) can be enabled; they apply when generating or adding links, and when both are enabled **meeting either one closes that link's authorization and ends its test**. "Generate share code" shows local IPs, port, password and every `IP:port:password` code, all copyable.
-- **Share link management (table)**: multiple tokens can be shared, each tracked independently. The table shows token, status (active / disabled / traffic exhausted / expired), traffic limit, time limit, traffic used and remaining, with copy, edit, enable/disable, re-authorize (reset usage and timer) and delete actions; multiple links on the same `IP:port` are supported and can be added and selected separately on the server side.
-- **Server Settings**: paste share codes from other clients, one server per line, and submit; the backend validates formats and checks online status, then adds them to the **Target hosts** pop-up in the configuration panel.
-- **Clear cache**: the settings page offers "Clear all logs" (wipes backend and frontend run logs for all tasks) and "Clear all cache" (wipes browser-local config, task drafts, logs, language/theme, host list, chart preset and backend logs, then reloads to the initial state); **running tasks are not affected**.
+- **Client Settings**: enter a 0-16 character access password (empty = no authentication; click "Generate 6-digit" for a random one) and a public port (defaults to the current Web console listen port; specifying another port makes the backend listen on it as well, so map that port in Docker). Clicking "Generate share code" always creates a visible entry in the share-link table (a random token link is created when password and limits are empty). A **traffic limit** (GB), a **time limit** (authorization minutes) and a **date limit** (date + time, server local time) can be enabled; they apply when generating or adding links, and when both are enabled **meeting either one closes that link's authorization and ends its test**. "Generate share code" shows local IPs, port, password and every `IP:port:password` code; **Base64 encoding is checked by default** to avoid exposing server details, with a plain-text toggle.
+- **Share link management (table)**: multiple tokens can be shared, each tracked independently. The table shows token, status (active / disabled / traffic exhausted / expired), traffic limit, time limit, traffic used and remaining, with a checkbox column for **Revoke selected** / **Revoke all**, plus copy, edit, enable/disable, re-authorize (reset usage and timer) and delete actions; multiple links on the same `IP:port` are supported and can be added and selected separately on the server side.
+- **Server Settings**: paste plain or Base64 share codes from other clients, one per line; they are parsed and added as you type (Submit is also available); the backend validates formats and checks online status, it parses plain and Base64 codes as you type and adds them to the **Clients** pop-up in the configuration panel.
+- **Basic Settings**: sets a login password (0–64 chars) and web console port (1–65535) saved in `config/config-set.json` with immediate re-listening; a password protects the UI with a login page whose **Forgot password?** hover tooltip explains deleting that file to clear password and custom port.
+- **Clear cache**: "Clear all logs", "Clear all cache" (running tasks not affected) and **One-click restore** (deletes config settings, password, custom port and all caches / temp files).
+- **Copyright**: every page footer credits `https://github.com/helloW3c/webbenchmark-web` and `https://github.com/maintell/webBenchmark`.
 
 
 > Remote dispatch sends `X-WebBench-Remote: 1` and `X-WebBench-Token: <password>`; any active link token is accepted, while disabled, expired or exhausted tokens return 401. When a link hits a limit, the backend stops every test dispatched through that link (task tabs and history are kept). Ensure the `IP:port` in a share code is reachable from the dispatching host (use `--network=host` or publish the extra port when needed).

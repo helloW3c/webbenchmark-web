@@ -2,13 +2,13 @@
 
 | 项目 / Item | 内容 / Value |
 | --- | --- |
-| 文档版本 / Doc version | `0.14.8-web`（2026-12-29） |
+| 文档版本 / Doc version | `0.14.9-web`（2026-12-30） |
 | 产品 / Product | WebBenchmark Web Console（Docker Hub: `wc837/webbenchmark-web`；GitHub: `helloW3c/webbenchmark-web`） |
 | 上游引擎 / Upstream core | [maintell/webBenchmark](https://github.com/maintell/webBenchmark) v0.14（MIT） |
 | 状态 / Status | 已实现并验收 / Implemented and verified |
 | 读者 / Audience | 产品、研发、测试、部署运维 / Product, engineering, QA, operations |
 
-> 本文档定义 `0.14.8-web` 的功能需求、交互规则、接口契约与验收标准。中文在前，English follows.
+> 本文档定义 `0.14.9-web` 的功能需求、交互规则、接口契约与验收标准。中文在前，English follows.
 
 ---
 
@@ -18,7 +18,7 @@
 
 已有的 Web 压测控制台支持多任务标签页、六语言界面、明暗主题与条件停止，但当并行任务数量增加、或需要把压测负载分摊到多台局域网主机时，操作者缺少「一屏掌握全局」的总览入口，也无法从一台控制端统一向多台机器下发任务。
 
-`0.14.8-web` 的目标：
+`0.14.9-web` 的目标：
 
 1. **全局可观测**：提供默认首页总仪表盘，汇总本机与所有远程任务的实时吞吐量、请求结果与资源指标，并以可分页表格检索全部任务。
 2. **分布式可控**：提供客户端 / 服务端设置页，以分享码建立主机信任关系，支持从服务端勾选本机与多台远程主机并一键下发同一压测配置。
@@ -95,6 +95,35 @@
 - **FR-06-2 一键清理日志**：右上角设置页提供「一键清理日志」，清空全部任务的后端与前端运行日志，不影响任务、曲线与配置。
 - **FR-06-3 一键清理所有缓存**：提供「一键清理所有缓存」，需二次确认；清空浏览器本地配置、任务草稿、日志、语言 / 主题、主机列表、选中状态、曲线档位，以及后端日志与服务器列表，刷新后回到初始状态；**不停止或删除正在运行的任务**。
 
+### FR-07 基础设置、登录鉴权与一键还原（0.14.9）
+
+| 编号 | 需求 |
+| --- | --- |
+| FR-07-1 | 设置页左侧提供「客户端与服务端设置」「基础设置」「清理缓存」三个标题 tab |
+| FR-07-2 | 基础设置可设置 0–64 位登录密码与 1–65535 控制台监听端口，持久化至 `config/config-set.json`；保存后立即重监听并跳转 |
+| FR-07-3 | 设置密码后所有 `/api/*`（含 SSE）需登录，会话通过 cookie 与 `X-WebBench-Session` 保持；`X-WebBench-Remote: 1` 远程请求由 token 独立鉴权 |
+| FR-07-4 | 登录页「忘记密码？」悬浮说明指导删除 `config/config-set.json`；后端每秒检测文件删除，自动清除密码与自定义端口并恢复默认监听，无需重启 |
+| FR-07-5 | 清理缓存「一键还原」删除 `config/config-set.json`、清空浏览器本地全部缓存与后端日志/服务器列表/链接，恢复初始状态 |
+
+### FR-08 分享码安全、日期限制与批量停权（0.14.9）
+
+| 编号 | 需求 |
+| --- | --- |
+| FR-08-1 | 客户端复制分享码默认勾选 Base64 编码（无前缀标准 Base64），可切换明文 |
+| FR-08-2 | 服务端设置接受明文与 Base64 分享码混合输入，输入时即时解析添加/更新服务器列表 |
+| FR-08-3 | 点击「生成分享码」后「分享链接管理」必须出现对应链接记录 |
+| FR-08-4 | 授权限制新增「日期限制」（日期 + 具体时刻，服务器本地时间），与流量/时长任一达标即关闭授权并结束相关测试 |
+| FR-08-5 | 分享链接管理支持多选「批量停止授权」与「全部停止授权」 |
+
+### FR-09 左侧抽屉菜单与版权信息（0.14.9）
+
+| 编号 | 需求 |
+| --- | --- |
+| FR-09-1 | 任务标签改为左侧抽屉式汉堡菜单，小三角可收起到最左侧；顺序为总仪表盘、+ 新建任务、任务标签、底部关闭所有 |
+| FR-09-2 | 任务标签支持多选后「关闭选中」与「关闭所有」 |
+| FR-09-3 | 所有页面底部版权信息指向 `https://github.com/helloW3c/webbenchmark-web` 与 `https://github.com/maintell/webBenchmark` |
+| FR-09-4 | 压测配置「目标主机」更名为「客户端」，六语言同步一致 |
+
 ## 5. 非功能需求
 
 | 类别 | 要求 |
@@ -103,7 +132,7 @@
 | 隔离性 | 每个任务在独立子进程中运行并分配独立 loopback 端口；单任务异常不影响其他任务与父进程 |
 | 资源 | 镜像 `linux/amd64`、非 root 运行、约 18 MB；前端资源 `go:embed` 内嵌，无外部静态文件依赖 |
 | 安全 | 远程下发支持密码鉴权；分享码不外泄密码以外的敏感信息；仅限授权目标压测 |
-| 可用性 | 已发布 Docker Hub 镜像 `0.14.8` / `latest` 与 GitHub Release `v0.14.8-web`（源码包、离线镜像、SHA256 校验和） |
+| 可用性 | 已发布 Docker Hub 镜像 `0.14.9` / `latest` 与 GitHub Release `v0.14.9-web`（源码包、离线镜像、SHA256 校验和） |
 
 ## 6. 交互规则与边界条件
 
@@ -175,7 +204,7 @@
 
 The existing web benchmarking console provides multi-task tabs, six languages, light/dark themes and stop conditions. As parallel task counts grow and load must be spread across multiple LAN hosts, operators lack a single "whole picture" entry point and a way to dispatch one configuration to many machines from one control console.
 
-`0.14.8-web` goals:
+`0.14.9-web` goals:
 
 1. **Global observability**: an aggregate overview dashboard as the default landing page, summarizing live throughput, request outcomes and resource metrics for all local and remote tasks, with a paginated task table.
 2. **Distributed control**: client/server settings pages that establish host trust via share codes, allowing the server to select the local machine plus multiple remote hosts and dispatch one benchmark configuration in one click.
@@ -252,6 +281,35 @@ The existing web benchmarking console provides multi-task tabs, six languages, l
 - **FR-06-2 Clear all logs**: a "Clear all logs" button in the settings page wipes backend and frontend run logs for all tasks without touching tasks, charts or config.
 - **FR-06-3 Clear all cache**: a "Clear all cache" button requiring confirmation wipes browser-local config, task drafts, logs, language / theme, host list, selection, chart preset, plus backend logs and server list, then reloads to the initial state; **running tasks are neither stopped nor deleted**.
 
+### FR-07 Basic Settings, Login Auth and One-Click Restore (0.14.9)
+
+| ID | Requirement |
+| --- | --- |
+| FR-07-1 | Settings page uses left sidebar tabs: Client & Server Settings, Basic Settings, Clear Cache |
+| FR-07-2 | Basic Settings configures a 0–64 char login password and 1–65535 console port persisted in `config/config-set.json`; saving immediately re-listens and redirects |
+| FR-07-3 | With a password set, all `/api/*` (including SSE) require login via cookie + `X-WebBench-Session`; `X-WebBench-Remote: 1` requests use independent token auth |
+| FR-07-4 | Login page "Forgot password?" hover tooltip explains deleting `config/config-set.json`; the backend watches the file every second and auto-restores password-less access and the default port without restart |
+| FR-07-5 | One-click restore deletes `config/config-set.json`, browser-local data, backend logs, server list and tokens |
+
+### FR-08 Share-Code Privacy, Date Limit and Batch Revoke (0.14.9)
+
+| ID | Requirement |
+| --- | --- |
+| FR-08-1 | Share-code copying defaults to prefix-free standard Base64, with a plain-text toggle |
+| FR-08-2 | Server settings accept mixed plain and Base64 codes and parse them as you type |
+| FR-08-3 | Clicking "Generate share code" must create a visible entry in the share-link table |
+| FR-08-4 | Authorization limits add a Date limit (date + time, server local time); meeting any of traffic / duration / date closes the link and ends its tests |
+| FR-08-5 | Share-link table supports multi-select Revoke selected and Revoke all |
+
+### FR-09 Left Drawer Menu and Copyright (0.14.9)
+
+| ID | Requirement |
+| --- | --- |
+| FR-09-1 | Task tabs become a left drawer with a hamburger button and a small triangle to collapse; order is Overview Dashboard, + New Task, task tabs, Close all at the bottom |
+| FR-09-2 | Task tabs support multi-select Close selected and Close all |
+| FR-09-3 | Every page footer credits `https://github.com/helloW3c/webbenchmark-web` and `https://github.com/maintell/webBenchmark` |
+| FR-09-4 | "Target hosts" is renamed to **Clients** with exact six-language parity |
+
 ## 5. Non-Functional Requirements
 
 | Category | Requirement |
@@ -260,7 +318,7 @@ The existing web benchmarking console provides multi-task tabs, six languages, l
 | Isolation | Each task runs in a separate child process on its own loopback port; a failing task does not affect others or the parent |
 | Footprint | `linux/amd64` image, non-root user, ~18 MB; frontend embedded via `go:embed`, no external static assets |
 | Security | Password authentication for remote dispatch; no sensitive data beyond the password in share codes; authorized targets only |
-| Availability | Published Docker Hub tags `0.14.8` / `latest` and GitHub Release `v0.14.8-web` with source archives, offline image and SHA256 checksums |
+| Availability | Published Docker Hub tags `0.14.9` / `latest` and GitHub Release `v0.14.9-web` with source archives, offline image and SHA256 checksums |
 
 ## 6. Interaction Rules and Edge Cases
 

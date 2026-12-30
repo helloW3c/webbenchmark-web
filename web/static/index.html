@@ -9,6 +9,7 @@
 </head>
 <body>
 <header class="topbar">
+  <button id="btnDrawerToggle" class="drawer-hamburger" type="button" aria-label="Menu" data-i18n-title="drawerToggle">☰</button>
   <div class="brand">
     <img class="logo" src="/lemon-bolt.svg" alt="WebBenchmark" data-i18n-title="appTitle" title="网页服务器性能测试">
     <div>
@@ -32,22 +33,36 @@
   </div>
 </header>
 
-<div class="tabbar">
-  <div class="tabbar-label" data-i18n="tabBarLabel">任务标签</div>
-  <div id="overviewTab" class="tab-item overview-tab active" role="tab">
-    <span class="tab-dot"></span>
-    <div class="tab-main">
-      <span class="tab-title" data-i18n="overviewTab">总仪表盘</span>
-      <span id="overviewTabSub" class="tab-sub"></span>
-    </div>
+<!-- 左侧抽屉式任务菜单 -->
+<aside id="taskDrawer" class="task-drawer" aria-label="Task menu">
+  <div class="drawer-head">
+    <span class="drawer-title" data-i18n="tabBarLabel">任务菜单</span>
+    <button id="btnDrawerCollapse" class="drawer-collapse" type="button" data-i18n-title="drawerCollapse" title="收起菜单">◀</button>
   </div>
-  <div id="tabList" class="tab-list"></div>
-  <button id="btnNewTab" class="tab-add" type="button" data-i18n-title="tabNew" title="新建任务">
-    <span class="tab-add-icon">+</span><span data-i18n="tabNew">新建任务</span>
-  </button>
-  <div id="tabRunningCount" class="tab-running-count"></div>
-</div>
+  <div class="drawer-scroll">
+    <div id="overviewTab" class="drawer-item overview-tab active" role="tab">
+      <span class="drawer-icon">▦</span>
+      <span class="drawer-text">
+        <span class="tab-title" data-i18n="overviewTab">总仪表盘</span>
+        <span id="overviewTabSub" class="tab-sub"></span>
+      </span>
+    </div>
+    <div class="drawer-divider"></div>
+    <button id="btnNewTab" class="drawer-item drawer-new" type="button" data-i18n-title="tabNew" title="新建任务">
+      <span class="drawer-icon">＋</span><span class="drawer-text" data-i18n="tabNew">新建任务</span>
+    </button>
+    <div class="drawer-divider"></div>
+    <div class="drawer-section-label" data-i18n="tabBarLabel">任务标签</div>
+    <div id="tabList" class="drawer-tasks"></div>
+    <div id="tabRunningCount" class="tab-running-count"></div>
+  </div>
+  <div class="drawer-foot">
+    <button id="btnCloseSelected" class="btn btn-danger btn-sm" type="button" data-i18n="drawerCloseSelected" hidden>关闭选中</button>
+    <button id="btnCloseAll" class="btn btn-ghost btn-sm" type="button" data-i18n="drawerCloseAll">关闭所有</button>
+  </div>
+</aside>
 
+<div id="appBody" class="app-body">
 <!-- 首页：总仪表盘 -->
 <section id="overviewView" class="overview-view">
   <div class="rate-cards">
@@ -168,7 +183,7 @@
     <div class="config-body">
       <div id="hostPicker" class="host-picker">
         <div class="host-picker-head">
-          <span class="host-picker-label" data-i18n="hostSelect">目标主机</span>
+          <span class="host-picker-label" data-i18n="hostSelect">客户端</span>
           <button id="btnHostToggle" class="host-picker-trigger" type="button" aria-expanded="false">
             <span id="hostPickerText">本机</span><span class="host-caret">▾</span>
           </button>
@@ -455,109 +470,189 @@
   </section>
 </main>
 
-<!-- 客户端与服务端设置页 -->
+<!-- 设置页：左侧标题 tab + 右侧内容 -->
 <section id="settingsView" class="settings-view" hidden>
   <div class="panel">
     <div class="panel-head">
-      <h2 data-i18n="settingsTitle">客户端与服务端设置</h2>
+      <h2 data-i18n="settingsTitle">设置</h2>
       <button id="btnSettingsBack" class="btn btn-ghost btn-sm" type="button" data-i18n="settingsBack">返回总仪表盘</button>
     </div>
-    <div class="settings-grid">
-      <div class="settings-card">
-        <h3 data-i18n="clientSettings">客户端设置</h3>
-        <p class="settings-desc" data-i18n="clientDesc">设置访问密码与对外端口，生成分享码后供服务端添加。密码 0-16 位，0 位表示无需密码。</p>
-        <div class="field">
-          <label for="setPassword" data-i18n="clientPassword">访问密码（0-16 位）</label>
-          <div class="field-row">
-            <input id="setPassword" type="text" maxlength="16" autocomplete="off" placeholder="留空则无需密码">
-            <button id="btnRandomPass" class="btn btn-ghost btn-sm" type="button" data-i18n="randomPassword">随机生成 6 位</button>
+    <div class="settings-shell">
+      <nav class="settings-nav" aria-label="Settings sections">
+        <button class="settings-nav-btn active" type="button" data-pane="relay" data-i18n="settingsRelayTab">客户端与服务端设置</button>
+        <button class="settings-nav-btn" type="button" data-pane="basic" data-i18n="settingsBasicTab">基础设置</button>
+        <button class="settings-nav-btn" type="button" data-pane="cache" data-i18n="settingsCacheTab">清理缓存</button>
+      </nav>
+      <div class="settings-content">
+        <div id="paneRelay" class="settings-pane">
+          <div class="settings-grid">
+            <div class="settings-card">
+              <h3 data-i18n="clientSettings">客户端设置</h3>
+              <p class="settings-desc" data-i18n="clientDesc">设置访问密码与对外端口，生成分享码后供服务端添加。密码 0-16 位，0 位表示无需密码。</p>
+              <div class="field">
+                <label for="setPassword" data-i18n="clientPassword">访问密码（0-16 位）</label>
+                <div class="field-row">
+                  <input id="setPassword" type="text" maxlength="16" autocomplete="off" placeholder="留空则无需密码">
+                  <button id="btnRandomPass" class="btn btn-ghost btn-sm" type="button" data-i18n="randomPassword">随机生成 6 位</button>
+                </div>
+              </div>
+              <div class="field">
+                <label for="setPort" data-i18n="clientPort">对外端口</label>
+                <input id="setPort" type="number" min="1" max="65535" value="8080">
+              </div>
+
+              <div class="limit-box">
+                <h4 data-i18n="clientLimits">授权限制</h4>
+                <p class="settings-desc" data-i18n="clientLimitsDesc">生成或新增分享链接时生效；每条链接独立统计，任一条件达标即关闭该链接授权并结束测试。</p>
+                <div class="limit-row">
+                  <label class="check"><input id="setLimitGB" type="checkbox"><span data-i18n="limitTraffic">流量限制</span></label>
+                  <div class="limit-input"><input id="setLimitGBVal" type="number" min="0.001" max="1000000" step="0.1" value="1" disabled><span data-i18n="stopGB">GB</span></div>
+                </div>
+                <div class="limit-row">
+                  <label class="check"><input id="setLimitMinutes" type="checkbox"><span data-i18n="limitTime">时间限制</span></label>
+                  <div class="limit-input"><input id="setLimitMinutesVal" type="number" min="1" max="10080" step="1" value="60" disabled><span data-i18n="limitMinutesUnit">分钟</span></div>
+                </div>
+                <div class="limit-row">
+                  <label class="check"><input id="setLimitDate" type="checkbox"><span data-i18n="limitDate">日期限制</span></label>
+                  <div class="limit-input"><input id="setLimitDateVal" type="datetime-local" disabled></div>
+                </div>
+                <div class="field-hint" data-i18n="limitHint">多个条件同时启用时，任一达标即停止并结束测试；1 GB = 1073741824 字节；日期按服务器本地时间判定。</div>
+              </div>
+
+              <div class="action-bar settings-actions">
+                <button id="btnGenShare" class="btn btn-primary" type="button" data-i18n="generateShare">生成分享码</button>
+                <button id="btnCancelEdit" class="btn btn-ghost btn-sm" type="button" data-i18n="cancelEdit" hidden>取消编辑</button>
+              </div>
+              <div id="clientResult" class="share-result" hidden>
+                <div class="field"><label data-i18n="localIP">本机 IP</label><div id="shareIPs" class="copy-line"></div></div>
+                <div class="field"><label data-i18n="clientPort">端口</label><div id="sharePort" class="copy-line"></div></div>
+                <div class="field"><label data-i18n="clientPassword">密码</label><div id="sharePassword" class="copy-line"></div></div>
+                <div class="field">
+                  <label class="check"><input id="chkShareBase64" type="checkbox" checked><span data-i18n="shareBase64">Base64 编码分享码（隐藏服务器信息）</span></label>
+                  <label id="shareCodeLabel" data-i18n="shareCode">分享码（IP:端口:密码）</label>
+                  <pre id="shareCodes" class="share-codes"></pre>
+                  <button id="btnCopyShare" class="btn btn-ghost btn-sm" type="button" data-i18n="copyShare">复制分享码</button>
+                </div>
+              </div>
+              <div id="clientMessage" class="form-message" aria-live="polite"></div>
+            </div>
+
+            <div class="settings-card settings-card-wide">
+              <h3 data-i18n="tokenTableTitle">分享链接管理</h3>
+              <p class="settings-desc" data-i18n="tokenTableDesc">每条链接对应一个独立 token，可分别启用、停用、复制、编辑、重新授权与删除；支持同一 IP:端口 下分享多个 token。</p>
+              <div class="token-toolbar">
+                <button id="btnAddToken" class="btn btn-primary btn-sm" type="button" data-i18n="btnAddToken">新增链接</button>
+                <button id="btnStopSelectedTokens" class="btn btn-danger btn-sm" type="button" data-i18n="btnStopSelectedTokens">批量停止授权</button>
+                <button id="btnStopAllTokens" class="btn btn-danger btn-sm" type="button" data-i18n="btnStopAllTokens">全部停止授权</button>
+                <button id="btnRefreshTokens" class="btn btn-ghost btn-sm" type="button" data-i18n="refresh">刷新</button>
+                <span id="tokenMessage" class="hint"></span>
+              </div>
+              <div class="table-wrap">
+                <table class="token-table">
+                  <thead>
+                    <tr>
+                      <th class="col-check"><input id="tokCheckAll" type="checkbox" aria-label="Select all"></th>
+                      <th data-i18n="colToken">Token</th>
+                      <th data-i18n="colTokenStatus">状态</th>
+                      <th data-i18n="limitTraffic">流量限制</th>
+                      <th data-i18n="limitTime">时间限制</th>
+                      <th data-i18n="limitDate">日期限制</th>
+                      <th data-i18n="colTokenUsed">已用流量</th>
+                      <th data-i18n="colTokenRemain">剩余</th>
+                      <th data-i18n="colActions">操作</th>
+                    </tr>
+                  </thead>
+                  <tbody id="tokenTableBody"></tbody>
+                </table>
+                <div id="tokenTableEmpty" class="table-empty" data-i18n="tokenNoTokens">暂无分享链接，点击「新增链接」创建</div>
+              </div>
+            </div>
+
+            <div class="settings-card">
+              <h3 data-i18n="serverSettings">服务端设置</h3>
+              <p class="settings-desc" data-i18n="serverDesc">将其他客户端生成的分享码（明文或 Base64）粘贴到下方，输入时即时解析添加；也可在「客户端」中勾选并远程下发任务。</p>
+              <div class="field">
+                <label for="setServers" data-i18n="serverCodesLabel">服务器分享码（一行一个）</label>
+                <textarea id="setServers" rows="8" placeholder="192.168.1.10:8080:123456&#10;192.168.1.11:8080:654321"></textarea>
+              </div>
+              <button id="btnSaveServers" class="btn btn-primary" type="button" data-i18n="saveServers">提交服务器</button>
+              <div id="serverList" class="server-list"></div>
+              <div id="serverMessage" class="form-message" aria-live="polite"></div>
+            </div>
           </div>
         </div>
-        <div class="field">
-          <label for="setPort" data-i18n="clientPort">对外端口</label>
-          <input id="setPort" type="number" min="1" max="65535" value="8080">
-        </div>
 
-        <div class="limit-box">
-          <h4 data-i18n="clientLimits">授权限制</h4>
-          <p class="settings-desc" data-i18n="clientLimitsDesc">生成或新增分享链接时生效；每条链接独立统计，任一条件达标即关闭该链接授权并结束测试。</p>
-          <div class="limit-row">
-            <label class="check"><input id="setLimitGB" type="checkbox"><span data-i18n="limitTraffic">流量限制</span></label>
-            <div class="limit-input"><input id="setLimitGBVal" type="number" min="0.001" max="1000000" step="0.1" value="1" disabled><span data-i18n="stopGB">GB</span></div>
-          </div>
-          <div class="limit-row">
-            <label class="check"><input id="setLimitMinutes" type="checkbox"><span data-i18n="limitTime">时间限制</span></label>
-            <div class="limit-input"><input id="setLimitMinutesVal" type="number" min="1" max="10080" step="1" value="60" disabled><span data-i18n="limitMinutesUnit">分钟</span></div>
-          </div>
-          <div class="field-hint" data-i18n="limitHint">多个条件同时启用时，任一达标即停止并结束测试；1 GB = 1073741824 字节。</div>
-        </div>
-
-        <div class="action-bar settings-actions">
-          <button id="btnGenShare" class="btn btn-primary" type="button" data-i18n="generateShare">生成分享码</button>
-          <button id="btnCancelEdit" class="btn btn-ghost btn-sm" type="button" data-i18n="cancelEdit" hidden>取消编辑</button>
-        </div>
-        <div id="clientResult" class="share-result" hidden>
-          <div class="field"><label data-i18n="localIP">本机 IP</label><div id="shareIPs" class="copy-line"></div></div>
-          <div class="field"><label data-i18n="clientPort">端口</label><div id="sharePort" class="copy-line"></div></div>
-          <div class="field"><label data-i18n="clientPassword">密码</label><div id="sharePassword" class="copy-line"></div></div>
-          <div class="field">
-            <label data-i18n="shareCode">分享码（IP:端口:密码）</label>
-            <pre id="shareCodes" class="share-codes"></pre>
-            <button id="btnCopyShare" class="btn btn-ghost btn-sm" type="button" data-i18n="copyShare">复制分享码</button>
+        <div id="paneBasic" class="settings-pane" hidden>
+          <div class="settings-grid">
+            <div class="settings-card">
+              <h3 data-i18n="basicSettings">基础设置</h3>
+              <p class="settings-desc" data-i18n="basicDesc">设置进入控制台的登录密码与 Web 控制台监听端口；配置保存在 config/config-set.json。</p>
+              <div class="field">
+                <label for="setBasicPassword" data-i18n="basicPassword">登录密码（留空则不启用登录）</label>
+                <div class="field-row">
+                  <input id="setBasicPassword" type="password" autocomplete="new-password" maxlength="64">
+                  <button id="btnToggleBasicPwd" class="btn btn-ghost btn-sm" type="button" data-i18n="showPassword">显示</button>
+                </div>
+              </div>
+              <div class="field">
+                <label for="setBasicPort" data-i18n="basicPort">Web 控制台端口</label>
+                <input id="setBasicPort" type="number" min="1" max="65535" value="8080">
+              </div>
+              <div class="field-hint" data-i18n="basicHint">保存后立即切换到新端口（Docker 需同步映射该端口）。忘记密码时删除 config 文件夹中的 config-set.json 即可清除密码与自定义端口。</div>
+              <div class="action-bar settings-actions">
+                <button id="btnSaveBasic" class="btn btn-primary" type="button" data-i18n="saveBasic">保存基础设置</button>
+              </div>
+              <div id="basicMessage" class="form-message" aria-live="polite"></div>
+            </div>
           </div>
         </div>
-        <div id="clientMessage" class="form-message" aria-live="polite"></div>
-      </div>
 
-      <div class="settings-card settings-card-wide">
-        <h3 data-i18n="tokenTableTitle">分享链接管理</h3>
-        <p class="settings-desc" data-i18n="tokenTableDesc">每条链接对应一个独立 token，可分别启用、停用、复制、编辑、重新授权与删除；支持同一 IP:端口 下分享多个 token。</p>
-        <div class="token-toolbar">
-          <button id="btnAddToken" class="btn btn-primary btn-sm" type="button" data-i18n="btnAddToken">新增链接</button>
-          <button id="btnRefreshTokens" class="btn btn-ghost btn-sm" type="button" data-i18n="refresh">刷新</button>
-          <span id="tokenMessage" class="hint"></span>
+        <div id="paneCache" class="settings-pane" hidden>
+          <div class="settings-grid">
+            <div class="settings-card">
+              <h3 data-i18n="cacheTitle">清理缓存</h3>
+              <p class="settings-desc" data-i18n="cacheDesc">一键清理运行日志、清空浏览器本地缓存，或使用一键还原彻底清除 config 设置、密码、自定义端口与全部缓存/临时文件。</p>
+              <div class="cache-actions">
+                <button id="btnClearAllLogs" class="btn btn-ghost btn-sm" type="button" data-i18n="btnClearAllLogs">一键清理日志</button>
+                <button id="btnClearCache" class="btn btn-ghost btn-sm" type="button" data-i18n="btnClearCache">一键清理所有缓存</button>
+                <button id="btnRestore" class="btn btn-danger btn-sm" type="button" data-i18n="btnRestore">一键还原</button>
+              </div>
+              <div id="cacheMessage" class="form-message" aria-live="polite"></div>
+            </div>
+          </div>
         </div>
-        <div class="table-wrap">
-          <table class="token-table">
-            <thead>
-              <tr>
-                <th data-i18n="colToken">Token</th>
-                <th data-i18n="colTokenStatus">状态</th>
-                <th data-i18n="limitTraffic">流量限制</th>
-                <th data-i18n="limitTime">时间限制</th>
-                <th data-i18n="colTokenUsed">已用流量</th>
-                <th data-i18n="colTokenRemain">剩余</th>
-                <th data-i18n="colActions">操作</th>
-              </tr>
-            </thead>
-            <tbody id="tokenTableBody"></tbody>
-          </table>
-          <div id="tokenTableEmpty" class="table-empty" data-i18n="tokenNoTokens">暂无分享链接，点击「新增链接」创建</div>
-        </div>
-      </div>
-
-      <div class="settings-card">
-        <h3 data-i18n="serverSettings">服务端设置</h3>
-        <p class="settings-desc" data-i18n="serverDesc">将其他客户端生成的分享码粘贴到下方，一行一个服务器；提交后可在「目标主机」中勾选并远程下发任务。</p>
-        <div class="field">
-          <label for="setServers" data-i18n="serverCodesLabel">服务器分享码（一行一个）</label>
-          <textarea id="setServers" rows="8" placeholder="192.168.1.10:8080:123456&#10;192.168.1.11:8080:654321"></textarea>
-        </div>
-        <button id="btnSaveServers" class="btn btn-primary" type="button" data-i18n="saveServers">提交服务器</button>
-        <div id="serverList" class="server-list"></div>
-        <div id="serverMessage" class="form-message" aria-live="polite"></div>
-      </div>
-
-      <div class="settings-card">
-        <h3 data-i18n="cacheTitle">清理缓存</h3>
-        <p class="settings-desc" data-i18n="cacheDesc">一键清理运行日志，或清空浏览器本地全部缓存还原到最初状态；不会影响正在运行的任务。</p>
-        <div class="cache-actions">
-          <button id="btnClearAllLogs" class="btn btn-ghost btn-sm" type="button" data-i18n="btnClearAllLogs">一键清理日志</button>
-          <button id="btnClearCache" class="btn btn-danger btn-sm" type="button" data-i18n="btnClearCache">一键清理所有缓存</button>
-        </div>
-        <div id="cacheMessage" class="form-message" aria-live="polite"></div>
       </div>
     </div>
+  </div>
+</section>
+</div><!-- /appBody -->
+
+<footer class="copyright">
+  <span data-i18n="copyrightPrefix">本项目源于</span>
+  <a href="https://github.com/helloW3c/webbenchmark-web" target="_blank" rel="noopener">https://github.com/helloW3c/webbenchmark-web</a>
+  <span data-i18n="copyrightAnd">与</span>
+  <a href="https://github.com/maintell/webBenchmark" target="_blank" rel="noopener">https://github.com/maintell/webBenchmark</a>
+</footer>
+
+<!-- 登录界面 -->
+<section id="loginView" class="login-view" hidden>
+  <div class="login-card">
+    <img class="logo" src="/lemon-bolt.svg" alt="WebBenchmark">
+    <h2 data-i18n="loginTitle">请输入访问密码</h2>
+    <p class="settings-desc" data-i18n="loginDesc">本控制台已启用密码保护，请输入密码后进入。</p>
+    <input id="loginPassword" type="password" autocomplete="current-password" placeholder="访问密码" data-i18n-placeholder="loginPasswordPlaceholder">
+    <div id="loginMessage" class="form-message" aria-live="polite"></div>
+    <button id="btnLogin" class="btn btn-primary" type="button" data-i18n="btnLogin">登录</button>
+    <div class="forgot-wrap">
+      <button id="btnForgotPwd" class="forgot-link" type="button" data-i18n="forgotPassword">忘记密码？</button>
+      <div id="forgotTooltip" class="forgot-tooltip" data-i18n="forgotPasswordTip">进入 config 文件夹删除 config-set.json 文件，即可清除登录密码与自定义端口，然后刷新页面。</div>
+    </div>
+  </div>
+  <div class="copyright login-copyright">
+    <span data-i18n="copyrightPrefix">本项目源于</span>
+    <a href="https://github.com/helloW3c/webbenchmark-web" target="_blank" rel="noopener">https://github.com/helloW3c/webbenchmark-web</a>
+    <span data-i18n="copyrightAnd">与</span>
+    <a href="https://github.com/maintell/webBenchmark" target="_blank" rel="noopener">https://github.com/maintell/webBenchmark</a>
   </div>
 </section>
 

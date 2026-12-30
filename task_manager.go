@@ -582,6 +582,7 @@ func (m *taskManager) handler() http.Handler {
 	}
 	fileServer := http.FileServer(http.FS(staticRoot))
 	mux := http.NewServeMux()
+	basicSettings.registerAuthRoutes(mux)
 
 	mux.HandleFunc("/api/health", func(w http.ResponseWriter, r *http.Request) {
 		writeWebJSON(w, http.StatusOK, map[string]string{"status": "ok", "version": version})
@@ -641,8 +642,12 @@ func (m *taskManager) handler() http.Handler {
 			Scope string `json:"scope"`
 		}
 		_ = json.NewDecoder(io.LimitReader(r.Body, 1<<16)).Decode(&body)
-		if body.Scope == "all" {
+		if body.Scope == "all" || body.Scope == "restore" {
 			m.setRelayServers(nil)
+		}
+		if body.Scope == "restore" {
+			_ = basicSettings.restore()
+			m.resetTokens()
 		}
 		cleared := m.clearAllLogs()
 		writeWebJSON(w, http.StatusOK, map[string]interface{}{"status": "cleared", "scope": body.Scope, "logs": cleared})
@@ -818,7 +823,7 @@ func (m *taskManager) handler() http.Handler {
 		}
 		fileServer.ServeHTTP(w, r)
 	})
-	return m.remoteAuthMiddleware(mux)
+	return m.remoteAuthMiddleware(basicSettings.authMiddleware(mux))
 }
 
 // workerParentAlive 供子进程周期性检测父进程是否仍然存在。

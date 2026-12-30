@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"io"
 	"io/fs"
+	"net"
 	"net/http"
 	"os"
 	"os/signal"
@@ -599,12 +600,40 @@ func runWebServer(listen string, worker bool, parentPID int) error {
 	return server.ListenAndServe()
 }
 
+type portReloadRequest struct {
+	port int
+	resp chan error
+}
+
+var portReloadCh = make(chan portReloadRequest, 1)
+
+// requestWebConsolePort 在进程内立即把 Web 控制台切换到新监听端口。
+func requestWebConsolePort(port int) error {
+	req := portReloadRequest{port: port, resp: make(chan error, 1)}
+	select {
+	case portReloadCh <- req:
+	case <-time.After(3 * time.Second):
+		return fmt.Errorf("port reload timed out")
+	}
+	return <-req.resp
+}
+
 func runMultiTaskWebServer(listen string, parentPID int) error {
 	manager := newTaskManager(parentPID)
 	manager.setRelayListenPort(listen)
 	manager.ensureAtLeastOne()
 
-	// 授权时长到点后即使没有新的远程请求，也要主动关闭并结束相关测试。
+	_, portStr, err := net.SplitHostPort(listen)
+	if err != nil {
+		portStr = "8080"
+	}
+	basePort, _ := strconv.Atoi(portStr)
+	if basePort <= 0 {
+		basePort = 8080
+	}
+	basicSettings.init(basePort, requestWebConsolePort)
+
+	// 授权时长/流量/日期到点后即使没有新的远程请求，也要主动关闭并结束相关测试。
 	go func() {
 		ticker := time.NewTicker(time.Second)
 		defer ticker.Stop()
@@ -621,11 +650,40 @@ func runMultiTaskWebServer(listen string, parentPID int) error {
 		os.Exit(0)
 	}()
 
+	ln, err := net.Listen("tcp", listen)
+	if err != nil {
+		return err
+	}
 	server := &http.Server{
-		Addr:              listen,
 		Handler:           manager.handler(),
 		ReadHeaderTimeout: 10 * time.Second,
 	}
 	fmt.Fprintf(os.Stderr, "webBenchmark %s multi-task web console listening on %s\n", version, listen)
-	return server.ListenAndServe()
+	go func() { _ = server.Serve(ln) }()
+	if configuredPort := basicSettings.effectivePort(); configuredPort != basePort {
+		go func() { _ = requestWebConsolePort(configuredPort) }()
+	}
+
+	// 基础设置修改端口后立即重监听；失败时保留旧监听不中断服务。
+	for req := range portReloadCh {
+		addr := fmt.Sprintf(":%d", req.port)
+		newLn, e := net.Listen("tcp", addr)
+		if e != nil {
+			req.resp <- e
+			continue
+		}
+		ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
+		_ = server.Shutdown(ctx)
+		cancel()
+		server = &http.Server{
+			Handler:           manager.handler(),
+			ReadHeaderTimeout: 10 * time.Second,
+		}
+		ln = newLn
+		manager.setRelayListenPort(addr)
+		go func() { _ = server.Serve(ln) }()
+		fmt.Fprintf(os.Stderr, "webBenchmark %s multi-task web console reloaded on %s\n", version, addr)
+		req.resp <- nil
+	}
+	return nil
 }

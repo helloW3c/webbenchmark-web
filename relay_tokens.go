@@ -18,21 +18,23 @@ const bytesPerGB = float64(1 << 30)
 // relayToken 表示一条可独立分享、独立限流/限时的授权链接。
 // 每条链接对应一个 token，服务端把它填进分享码的密码段。
 type relayToken struct {
-	ID           string   `json:"id"`
-	Token        string   `json:"token"`
-	Enabled      bool     `json:"enabled"`
-	LimitGB      bool     `json:"limitGB"`
-	MaxGB        float64  `json:"maxGB"`
-	LimitMinutes bool     `json:"limitMinutes"`
-	MaxMinutes   int      `json:"maxMinutes"`
-	CreatedAtMs  int64    `json:"createdAtMs"`
-	ExpireAtMs   int64    `json:"expireAtMs"`
-	BytesUsed    uint64   `json:"bytesUsed"`
-	Reason       string   `json:"reason,omitempty"`
-	Codes        []string `json:"codes"`
-	Status       string   `json:"status"`
-	RemainingSec int64    `json:"remainingSec"`
-	RemainingGB  float64  `json:"remainingGB"`
+	ID            string   `json:"id"`
+	Token         string   `json:"token"`
+	Enabled       bool     `json:"enabled"`
+	LimitGB       bool     `json:"limitGB"`
+	MaxGB         float64  `json:"maxGB"`
+	LimitMinutes  bool     `json:"limitMinutes"`
+	MaxMinutes    int      `json:"maxMinutes"`
+	LimitDate     bool     `json:"limitDate"`
+	DeadlineLocal string   `json:"deadlineLocal,omitempty"`
+	CreatedAtMs   int64    `json:"createdAtMs"`
+	ExpireAtMs    int64    `json:"expireAtMs"`
+	BytesUsed     uint64   `json:"bytesUsed"`
+	Reason        string   `json:"reason,omitempty"`
+	Codes         []string `json:"codes"`
+	Status        string   `json:"status"`
+	RemainingSec  int64    `json:"remainingSec"`
+	RemainingGB   float64  `json:"remainingGB"`
 }
 
 type authTokenCtxKey struct{}
@@ -48,6 +50,29 @@ func randomTokenValue() string {
 		return fmt.Sprintf("%06d", time.Now().UnixNano()%900000+100000)
 	}
 	return fmt.Sprintf("%06d", n.Int64()+100000)
+}
+
+// parseDeadlineLocal 按服务器本地时区解析日期+时刻（如 2026-12-31T18:30）。
+func parseDeadlineLocal(s string) (int64, error) {
+	s = strings.TrimSpace(s)
+	if s == "" {
+		return 0, fmt.Errorf("empty deadline")
+	}
+	for _, layout := range []string{"2006-01-02T15:04", "2006-01-02T15:04:05", "2006-01-02 15:04"} {
+		if tm, err := time.ParseInLocation(layout, s, time.Local); err == nil {
+			return tm.UnixMilli(), nil
+		}
+	}
+	return 0, fmt.Errorf("invalid deadline %q", s)
+}
+
+func (m *taskManager) resetTokens() {
+	m.relayMu.Lock()
+	m.relayTokens = nil
+	m.relayTokenSeq = 0
+	m.relayPassword = ""
+	m.relayMu.Unlock()
+	m.broadcastTokens()
 }
 
 // tokenViewLocked 生成前端表格用的只读视图，状态与剩余量按当前时间实时计算。
@@ -68,7 +93,7 @@ func (m *taskManager) tokenViewLocked(t *relayToken, now time.Time) relayToken {
 	default:
 		v.Status = "active"
 	}
-	if t.LimitMinutes {
+	if t.LimitMinutes || t.LimitDate {
 		left := (t.ExpireAtMs - now.UnixMilli()) / 1000
 		if left < 0 {
 			left = 0
@@ -150,7 +175,7 @@ func (m *taskManager) enforceTokenLimits() {
 		if t.LimitGB && t.MaxGB > 0 && float64(t.BytesUsed) >= t.MaxGB*bytesPerGB {
 			reason = "traffic"
 		}
-		if reason == "" && t.LimitMinutes && t.MaxMinutes > 0 && now.UnixMilli() >= t.ExpireAtMs {
+		if reason == "" && (t.LimitMinutes || t.LimitDate) && t.ExpireAtMs > 0 && now.UnixMilli() >= t.ExpireAtMs {
 			reason = "time"
 		}
 		if reason != "" {
@@ -241,7 +266,7 @@ func (m *taskManager) remoteAuthMiddleware(next http.Handler) http.Handler {
 					if !t.Enabled || t.Reason != "" || subtle.ConstantTimeCompare([]byte(t.Token), []byte(given)) != 1 {
 						continue
 					}
-					if t.LimitMinutes && t.MaxMinutes > 0 && now >= t.ExpireAtMs {
+					if (t.LimitMinutes || t.LimitDate) && t.ExpireAtMs > 0 && now >= t.ExpireAtMs {
 						continue
 					}
 					if t.LimitGB && t.MaxGB > 0 && float64(t.BytesUsed) >= t.MaxGB*bytesPerGB {
@@ -270,20 +295,24 @@ func (m *taskManager) remoteAuthMiddleware(next http.Handler) http.Handler {
 }
 
 type tokenAction struct {
-	Action       string   `json:"action"`
-	ID           string   `json:"id"`
-	Token        string   `json:"token"`
-	Enabled      *bool    `json:"enabled"`
-	LimitGB      *bool    `json:"limitGB"`
-	MaxGB        *float64 `json:"maxGB"`
-	LimitMinutes *bool    `json:"limitMinutes"`
-	MaxMinutes   *int     `json:"maxMinutes"`
+	Action        string   `json:"action"`
+	ID            string   `json:"id"`
+	IDs           []string `json:"ids"`
+	All           bool     `json:"all"`
+	Token         string   `json:"token"`
+	Enabled       *bool    `json:"enabled"`
+	LimitGB       *bool    `json:"limitGB"`
+	MaxGB         *float64 `json:"maxGB"`
+	LimitMinutes  *bool    `json:"limitMinutes"`
+	MaxMinutes    *int     `json:"maxMinutes"`
+	LimitDate     *bool    `json:"limitDate"`
+	DeadlineLocal *string  `json:"deadlineLocal"`
 }
 
-// applyTokenAction 处理链接表格的新增/编辑/启停/删除/重新授权。
+// applyTokenAction 处理链接表格的新增/编辑/启停/批量停止授权/删除/重新授权。
 func (m *taskManager) applyTokenAction(a tokenAction) ([]relayToken, error) {
 	now := time.Now()
-	var stoppedToken string
+	var stopped []string
 	m.relayMu.Lock()
 	find := func(id string) *relayToken {
 		for _, t := range m.relayTokens {
@@ -293,12 +322,53 @@ func (m *taskManager) applyTokenAction(a tokenAction) ([]relayToken, error) {
 		}
 		return nil
 	}
-	refreshExpiry := func(t *relayToken) {
-		if t.LimitMinutes && t.MaxMinutes > 0 {
+	refreshExpiry := func(t *relayToken) error {
+		if t.LimitDate {
+			ms, err := parseDeadlineLocal(t.DeadlineLocal)
+			if err != nil {
+				return err
+			}
+			t.ExpireAtMs = ms
+		} else if t.LimitMinutes && t.MaxMinutes > 0 {
 			t.ExpireAtMs = now.UnixMilli() + int64(t.MaxMinutes)*60000
 		} else {
 			t.ExpireAtMs = 0
 		}
+		return nil
+	}
+	applyFields := func(t *relayToken) error {
+		if a.LimitGB != nil {
+			t.LimitGB = *a.LimitGB
+		}
+		if a.MaxGB != nil {
+			t.MaxGB = *a.MaxGB
+		}
+		if a.LimitMinutes != nil {
+			t.LimitMinutes = *a.LimitMinutes
+		}
+		if a.MaxMinutes != nil {
+			t.MaxMinutes = *a.MaxMinutes
+		}
+		if a.LimitDate != nil {
+			t.LimitDate = *a.LimitDate
+		}
+		if a.DeadlineLocal != nil {
+			t.DeadlineLocal = strings.TrimSpace(*a.DeadlineLocal)
+		}
+		if t.LimitGB && (t.MaxGB <= 0 || t.MaxGB > 1000000) {
+			return fmt.Errorf("invalid maxGB")
+		}
+		if t.LimitMinutes && (t.MaxMinutes < 1 || t.MaxMinutes > 10080) {
+			return fmt.Errorf("invalid maxMinutes")
+		}
+		if t.LimitDate {
+			ms, err := parseDeadlineLocal(t.DeadlineLocal)
+			if err != nil {
+				return err
+			}
+			t.ExpireAtMs = ms
+		}
+		return refreshExpiry(t)
 	}
 	switch a.Action {
 	case "create":
@@ -318,27 +388,10 @@ func (m *taskManager) applyTokenAction(a tokenAction) ([]relayToken, error) {
 		}
 		t := &relayToken{ID: fmt.Sprintf("k%d", m.relayTokenSeq+1), Token: token, Enabled: true, CreatedAtMs: now.UnixMilli()}
 		m.relayTokenSeq++
-		if a.LimitGB != nil {
-			t.LimitGB = *a.LimitGB
-		}
-		if a.MaxGB != nil {
-			t.MaxGB = *a.MaxGB
-		}
-		if a.LimitMinutes != nil {
-			t.LimitMinutes = *a.LimitMinutes
-		}
-		if a.MaxMinutes != nil {
-			t.MaxMinutes = *a.MaxMinutes
-		}
-		if t.LimitGB && (t.MaxGB <= 0 || t.MaxGB > 1000000) {
+		if err := applyFields(t); err != nil {
 			m.relayMu.Unlock()
-			return nil, fmt.Errorf("invalid maxGB")
+			return nil, err
 		}
-		if t.LimitMinutes && (t.MaxMinutes < 1 || t.MaxMinutes > 10080) {
-			m.relayMu.Unlock()
-			return nil, fmt.Errorf("invalid maxMinutes")
-		}
-		refreshExpiry(t)
 		m.relayTokens = append(m.relayTokens, t)
 	case "update":
 		t := find(a.ID)
@@ -363,32 +416,27 @@ func (m *taskManager) applyTokenAction(a tokenAction) ([]relayToken, error) {
 			t.Enabled = *a.Enabled
 			if *a.Enabled {
 				t.Reason = ""
-				refreshExpiry(t)
 			} else {
-				stoppedToken = t.Token
+				t.Reason = "manual"
+				stopped = append(stopped, t.Token)
 			}
 		}
-		if a.LimitGB != nil {
-			t.LimitGB = *a.LimitGB
-		}
-		if a.MaxGB != nil {
-			t.MaxGB = *a.MaxGB
-		}
-		if a.LimitMinutes != nil {
-			t.LimitMinutes = *a.LimitMinutes
-		}
-		if a.MaxMinutes != nil {
-			t.MaxMinutes = *a.MaxMinutes
-		}
-		if t.LimitGB && (t.MaxGB <= 0 || t.MaxGB > 1000000) {
+		if err := applyFields(t); err != nil {
 			m.relayMu.Unlock()
-			return nil, fmt.Errorf("invalid maxGB")
+			return nil, err
 		}
-		if t.LimitMinutes && (t.MaxMinutes < 1 || t.MaxMinutes > 10080) {
-			m.relayMu.Unlock()
-			return nil, fmt.Errorf("invalid maxMinutes")
+	case "stop":
+		ids := make(map[string]bool, len(a.IDs))
+		for _, id := range a.IDs {
+			ids[id] = true
 		}
-		refreshExpiry(t)
+		for _, t := range m.relayTokens {
+			if (a.All || ids[t.ID]) && t.Enabled {
+				t.Enabled = false
+				t.Reason = "manual"
+				stopped = append(stopped, t.Token)
+			}
+		}
 	case "reset":
 		t := find(a.ID)
 		if t == nil {
@@ -397,11 +445,16 @@ func (m *taskManager) applyTokenAction(a tokenAction) ([]relayToken, error) {
 		}
 		t.Enabled, t.Reason, t.BytesUsed = true, "", 0
 		t.CreatedAtMs = now.UnixMilli()
-		refreshExpiry(t)
+		if err := refreshExpiry(t); err != nil {
+			m.relayMu.Unlock()
+			return nil, err
+		}
 	case "delete":
 		for i, t := range m.relayTokens {
 			if t.ID == a.ID {
-				stoppedToken = t.Token
+				if t.Enabled {
+					stopped = append(stopped, t.Token)
+				}
 				m.relayTokens = append(m.relayTokens[:i], m.relayTokens[i+1:]...)
 				break
 			}
@@ -412,8 +465,8 @@ func (m *taskManager) applyTokenAction(a tokenAction) ([]relayToken, error) {
 	}
 	m.relayMu.Unlock()
 	// 手动停用或删除链接同样关闭授权并结束其下发的测试。
-	if stoppedToken != "" {
-		m.stopTasksForToken(stoppedToken)
+	for _, tok := range stopped {
+		m.stopTasksForToken(tok)
 	}
 	m.broadcastTokens()
 	return m.tokenList(), nil

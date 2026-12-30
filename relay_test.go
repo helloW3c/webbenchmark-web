@@ -274,3 +274,63 @@ func TestRelayTokensMultiLinkAndLimits(t *testing.T) {
 		t.Fatalf("delete failed: %v %+v", err, del)
 	}
 }
+
+func TestParseShareCodeBase64(t *testing.T) {
+	plain := "192.168.1.10:8080:123456"
+	encoded := encodeShareCodeBase64(plain)
+	a, err := parseShareCode(plain)
+	if err != nil {
+		t.Fatal(err)
+	}
+	b, err := parseShareCode(encoded)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if a != b {
+		t.Fatalf("base64 decode mismatch: %+v vs %+v", a, b)
+	}
+	if _, err := parseShareCode("not-valid!!!"); err == nil {
+		t.Fatal("invalid code should fail")
+	}
+}
+
+func TestRelayTokenDateLimitAndBatchStop(t *testing.T) {
+	m := newTaskManager(0)
+	m.setRelayListenPort(":18099")
+	yes := true
+	deadline := time.Now().Add(-time.Minute).Format("2006-01-02T15:04")
+	a1, err := m.applyTokenAction(tokenAction{Action: "create", Token: "date1", LimitDate: &yes, DeadlineLocal: &deadline})
+	if err != nil || len(a1) != 1 || !a1[0].LimitDate {
+		t.Fatalf("create date-limited token failed: %v %+v", err, a1)
+	}
+	m.enforceTokenLimits()
+	if got := m.tokenList()[0]; got.Status != "expired" || got.Reason != "time" {
+		t.Fatalf("date limit not enforced: %+v", got)
+	}
+	_, _ = m.applyTokenAction(tokenAction{Action: "create", Token: "tk2"})
+	_, _ = m.applyTokenAction(tokenAction{Action: "create", Token: "tk3"})
+	list, err := m.applyTokenAction(tokenAction{Action: "stop", IDs: []string{a1[0].ID}})
+	if err != nil || len(list) != 3 || !list[1].Enabled || !list[2].Enabled {
+		t.Fatalf("stop by id should only disable selected token: %v %+v", err, list)
+	}
+	all, err := m.applyTokenAction(tokenAction{Action: "stop", All: true})
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, tk := range all {
+		if tk.Enabled {
+			t.Fatalf("stop all left active token: %+v", tk)
+		}
+	}
+	h := m.remoteAuthMiddleware(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		writeWebJSON(w, 200, map[string]string{"ok": "1"})
+	}))
+	req := httptest.NewRequest("GET", "/api/status", nil)
+	req.Header.Set("X-WebBench-Remote", "1")
+	req.Header.Set("X-WebBench-Token", "tk2")
+	rec := httptest.NewRecorder()
+	h.ServeHTTP(rec, req)
+	if rec.Code != 401 {
+		t.Fatal("revoked token should return 401")
+	}
+}
