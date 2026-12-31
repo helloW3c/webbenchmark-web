@@ -55,15 +55,15 @@ type roundTripperCloser interface {
 
 // newH3Transport 建立基于 QUIC 的 HTTP/3 传输。
 // -i 与地址族约束通过 Dial 钩子实现，语义和 http1/http2 路径保持一致。
-func newH3Transport(opts *benchOptions) *http3.RoundTripper {
-	tr := &http3.RoundTripper{
+func newH3Transport(opts *benchOptions) *http3.Transport {
+	tr := &http3.Transport{
 		TLSClientConfig: &tls.Config{InsecureSkipVerify: true},
 	}
 	if len(opts.customIP) == 0 && opts.family == familyAny {
 		return tr
 	}
 
-	tr.Dial = func(ctx context.Context, addr string, tlsCfg *tls.Config, cfg *quic.Config) (quic.EarlyConnection, error) {
+	tr.Dial = func(ctx context.Context, addr string, tlsCfg *tls.Config, cfg *quic.Config) (*quic.Conn, error) {
 		host, port, err := net.SplitHostPort(addr)
 		if err != nil {
 			return quic.DialAddrEarly(ctx, addr, tlsCfg, cfg)

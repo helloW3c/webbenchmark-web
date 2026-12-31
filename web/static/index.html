@@ -9,13 +9,13 @@
 </head>
 <body>
 <header class="topbar">
-  <div class="brand">
+  <button id="btnBrandHome" class="brand brand-home" type="button" data-i18n-title="homeTooltip" title="返回总仪表盘">
     <img class="logo" src="/lemon-bolt.svg" alt="WebBenchmark" data-i18n-title="appTitle" title="网页服务器性能测试">
     <div>
       <h1 data-i18n="appTitle">网页服务器性能测试</h1>
       <div class="subtitle" data-i18n="appSubtitle">基于 maintell/webBenchmark 核心引擎 · Docker Web 控制台</div>
     </div>
-  </div>
+  </button>
   <div class="top-actions">
     <span id="connBadge" class="badge badge-muted">连接中…</span>
     <span id="runBadge" class="badge badge-idle">空闲</span>
@@ -558,9 +558,20 @@
 
                 <div id="clientResult" class="share-result" hidden>
                   <h4 data-i18n="shareResultTitle">分享码结果</h4>
-                  <div class="field"><label data-i18n="localIP">本机 IP</label><div id="shareIPs" class="copy-line"></div></div>
-                  <div class="field"><label data-i18n="clientPort">端口</label><div id="sharePort" class="copy-line"></div></div>
-                  <div class="field"><label data-i18n="clientPassword">密码</label><div id="sharePassword" class="copy-line"></div></div>
+                  <div class="share-fields">
+                    <div class="field">
+                      <label for="shareIPs" data-i18n="localIPEditable">本机 IP / 域名（可编辑）</label>
+                      <div class="share-ip-wrap">
+                        <input id="shareIPs" class="share-ip-input" type="text" data-i18n-placeholder="shareIPPlaceholder" placeholder="输入 IP 或域名，多个用逗号分隔">
+                        <div class="share-ip-foot">
+                          <div id="shareIPHint" class="share-ip-hint" hidden></div>
+                          <button id="btnResetShareIP" class="btn btn-ghost btn-xs" type="button" data-i18n="btnResetShareIP">恢复自动识别</button>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="field"><label data-i18n="clientPort">端口</label><div id="sharePort" class="copy-line"></div></div>
+                    <div class="field"><label data-i18n="clientPassword">密码</label><div id="sharePassword" class="copy-line"></div></div>
+                  </div>
                   <div class="field">
                     <label class="check"><input id="chkShareBase64" type="checkbox" checked><span data-i18n="shareBase64">Base64 编码分享码（隐藏服务器信息）</span></label>
                     <label id="shareCodeLabel" data-i18n="shareCode">分享码（IP:端口:密码）</label>
@@ -649,9 +660,18 @@
               <h3 data-i18n="cacheTitle">清理缓存</h3>
               <p class="settings-desc" data-i18n="cacheDesc">一键清理运行日志、清空浏览器本地缓存，或使用一键还原彻底清除 config 设置、密码、自定义端口与全部缓存/临时文件。</p>
               <div class="cache-actions">
-                <button id="btnClearAllLogs" class="btn btn-ghost btn-sm" type="button" data-i18n="btnClearAllLogs">一键清理日志</button>
-                <button id="btnClearCache" class="btn btn-ghost btn-sm" type="button" data-i18n="btnClearCache">一键清理所有缓存</button>
-                <button id="btnRestore" class="btn btn-danger btn-sm" type="button" data-i18n="btnRestore">一键还原</button>
+                <div class="cache-item">
+                  <button id="btnClearAllLogs" class="btn btn-ghost btn-sm" type="button" data-i18n="btnClearAllLogs">一键清理日志</button>
+                  <p class="cache-desc" data-i18n="cacheLogsDesc">仅清空所有任务的运行日志（后端与前端），不影响任务、分享码、服务器列表与登录配置。</p>
+                </div>
+                <div class="cache-item">
+                  <button id="btnClearCache" class="btn btn-ghost btn-sm" type="button" data-i18n="btnClearCache">一键清理所有缓存</button>
+                  <p class="cache-desc" data-i18n="cacheAllDesc">清空浏览器本地缓存（语言、主题、任务草稿、日志、主机选择）与后端日志、已添加服务器列表并刷新；不影响运行中的任务、密码与分享码。</p>
+                </div>
+                <div class="cache-item">
+                  <button id="btnRestore" class="btn btn-danger btn-sm" type="button" data-i18n="btnRestore">一键还原</button>
+                  <p class="cache-desc" data-i18n="cacheRestoreDesc">彻底还原：删除 config/config-set.json（清除登录密码与自定义端口）、清空分享链接、服务器列表、浏览器本地缓存与后端日志并刷新。</p>
+                </div>
               </div>
               <div id="cacheMessage" class="form-message" aria-live="polite"></div>
             </div>

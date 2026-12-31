@@ -1,7 +1,7 @@
 # WebBenchmark Web Console / WebBenchmark 网页压测控制台
 
 [![Docker Hub](https://img.shields.io/badge/Docker%20Hub-wc837%2Fwebbenchmark--web-blue?logo=docker)](https://hub.docker.com/r/wc837/webbenchmark-web)
-[![Version](https://img.shields.io/badge/version-0.14.10-blue)](https://hub.docker.com/r/wc837/webbenchmark-web/tags)
+[![Version](https://img.shields.io/badge/version-0.14.11-blue)](https://hub.docker.com/r/wc837/webbenchmark-web/tags)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![中文 / English](https://img.shields.io/badge/docs-%E4%B8%AD%E6%96%87%20%2F%20English-orange)](README.md)
 
@@ -100,7 +100,7 @@ docker compose up -d
 
 > 建议直接使用 `latest` 标签获取最新发布：`wc837/webbenchmark-web:latest`。
 
-### 0.14.10 更新要点
+### 0.14.11 更新要点
 
 - **基础设置与登录**：右上角 ⚙ → 左侧「基础设置」可设置登录密码与 Web 控制台端口，保存至 `config/config-set.json`；设置密码后访问全部 API 与 SSE 需登录。忘记密码时删除 `config/config-set.json` 即可清除密码与自定义端口（后端每秒自动检测，无需重启），登录页「忘记密码？」悬浮提示同样说明该方法。
 - **Docker 配置文件挂载**：`docker-compose.yml` 已挂载 `./config:/app/config`。首次使用宿主机目录时请确保容器用户（uid 10001）可写：`mkdir -p config && chmod 777 config`。若修改控制台端口，请同步修改 `-p` 或 compose 的端口映射。
@@ -110,6 +110,8 @@ docker compose up -d
 - **无密码分享码修复**：访问密码留空时仅生成 `IP:端口:` 免密分享码，不再自动生成随机 token 覆盖分享码；「分享链接管理」仅管理带 token 或授权限制的链接，列名统一为「分享码」。
 - **服务器备注与任务标签增强**：已添加服务器表格支持行内编辑备注（后端持久化至 `config/relay-servers.json`）、全选/反选与批量删除选中；任务标签支持重命名（本地持久化并实时同步总仪表盘），多选支持「开始选中」（仅本地任务）与「暂停选中」（含远程任务、不关闭标签）。
 - **默认端口 9445**：Web 控制台默认监听端口、compose 映射与页面示例统一为 `9445`。
+- **分享码实时同步与 IP 可编辑**：点击「生成分享码」后底部分享链接管理立即新增或更新对应链接（空密码显示「免密」，同密码复用不重复）；「分享码结果」的本机 IP 可手动编辑（IP/域名，逗号分隔多个），输入后 Base64 / 明文分享码实时刷新并可「恢复自动识别」；识别到内网 IP 时显示提示，建议改为公网 IP 或域名（仅刷新结果区）。清理缓存三按钮各有说明，三项授权限制输入框左右对齐，点击顶栏 Logo 返回首页。
+- **容器与依赖安全升级**：构建镜像升级至 `golang:1.26.12-alpine3.25` → `alpine:3.25.1`（并升级 busybox 至 1.38.0-r13），Go 依赖全量更新（含修复 `CVE-2025-68121` 的 Go 1.26 标准库、`quic-go v0.67.0`、`golang.org/x/crypto v0.62.0` 等）；Trivy 扫描镜像 Critical/High/Medium 均为 0。
 
 ## Docker Hub 镜像使用说明
 
@@ -118,8 +120,8 @@ docker compose up -d
 | 项目 | 值 |
 | --- | --- |
 | 镜像名 | `wc837/webbenchmark-web` |
-| 可用标签 | `latest`（跟随最新发布，推荐）、`0.14.10`（固定版本快照） |
-| 版本摘要 | `sha256:c25057e95bc8cc0b4ac5af7b6b6f130159c85bed2987344e81db1fc9997c529e` |
+| 可用标签 | `latest`（跟随最新发布，推荐）、`0.14.11`（固定版本快照） |
+| 版本摘要 | `sha256:__DIGEST__` |
 | 平台架构 | `linux/amd64` |
 
 ### 拉取与启动
@@ -140,10 +142,10 @@ curl http://localhost:9445/api/health
 
 ### 离线环境部署
 
-无法访问 Docker Hub 时，可从 GitHub Release 下载 `webbenchmark-web-0.14.10-image.tar` 并导入：
+无法访问 Docker Hub 时，可从 GitHub Release 下载 `webbenchmark-web-0.14.11-image.tar` 并导入：
 
 ```bash
-docker load -i webbenchmark-web-0.14.10-image.tar
+docker load -i webbenchmark-web-0.14.11-image.tar
 docker images wc837/webbenchmark-web
 docker run -d --name webbenchmark-web -p 9445:9445 wc837/webbenchmark-web:latest
 ```
@@ -181,7 +183,7 @@ docker run -d --name webbenchmark-web -p 9445:9445 wc837/webbenchmark-web:latest
 
 点击右上角 ⚙ 打开设置页：
 
-- **客户端设置（0.14.10 修复）**：点击「生成分享码」后「分享链接管理」必定出现对应链接记录（无密码/无限制时自动生成随机 token 链接）；输入 0-16 位访问密码（留空表示不校验；点击「随机生成 6 位」自动生成）与对外端口（默认当前 Web 控制台监听端口；若填写其他端口，后端会额外监听该端口，需确保容器已映射该端口）。还可勾选**流量限制**（GB）、**时间限制**（授权有效分钟数）与**日期限制**（日期 + 具体时刻，服务器本地时间）：生成/新增链接时生效，多个条件同时启用时**任一达标即关闭该链接授权并结束测试**。点击「生成分享码」后，底部显示检测到的本机 IP、端口、密码与每条 `IP:端口:密码` 分享码，默认勾选 **Base64 编码**以避免明文暴露服务器信息，可切换明文并一键复制。
+- **客户端设置（0.14.11 修复）**：点击「生成分享码」后「分享链接管理」必定实时出现对应链接记录（无密码时生成显示为「免密」的链接，同密码复用不重复）；输入 0-16 位访问密码（留空表示不校验；点击「随机生成 6 位」自动生成）与对外端口（默认当前 Web 控制台监听端口；若填写其他端口，后端会额外监听该端口，需确保容器已映射该端口）。还可勾选**流量限制**（GB）、**时间限制**（授权有效分钟数）与**日期限制**（日期 + 具体时刻，服务器本地时间）：生成/新增链接时生效，多个条件同时启用时**任一达标即关闭该链接授权并结束测试**。点击「生成分享码」后，底部显示可手动编辑的本机 IP（识别到内网 IP 时给出提示）、端口、密码与每条 `IP:端口:密码` 分享码，默认勾选 **Base64 编码**以避免明文暴露服务器信息，可切换明文并一键复制。
 - **分享链接管理（表格框）**：可分享多个 token，每条链接独立统计。表格显示 token、状态（生效中 / 已停用 / 流量用尽 / 已到期）、流量限制、时间限制、已用流量与剩余量，并提供首列多选「批量停止授权」「全部停止授权」，以及复制、编辑、启用/停用、重新授权（清零用量并重新计时）与删除操作；支持同一 `IP:端口` 下存在多条链接，服务端可分别添加并在「客户端」弹层中分别勾选。
 - **服务端设置**：将明文或 Base64 分享码一行一个粘贴，输入时即时解析添加（也可点击「提交服务器」）；后端校验格式并检测在线状态，随后自动出现在配置面板的「客户端」弹层中。
 - **基础设置**：设置登录密码（0–64 位）与 Web 控制台端口（1–65535），保存至 `config/config-set.json` 并立即重监听；设置密码后进入界面需登录，登录页「忘记密码？」悬浮说明指导删除该文件清除密码与自定义端口。
@@ -352,7 +354,7 @@ docker compose up -d
 
 > Use the `latest` tag for the newest release: `wc837/webbenchmark-web:latest`.
 
-### 0.14.10 Highlights
+### 0.14.11 Highlights
 
 - **Basic Settings & login**: ⚙ → **Basic Settings** sets a login password and web console port, persisted in `config/config-set.json`. With a password set, all APIs and SSE require login. Delete `config/config-set.json` to clear both password and custom port (watched every second, no restart needed); the login page's **Forgot password?** hover tooltip explains this.
 - **Docker config mount**: `docker-compose.yml` mounts `./config:/app/config`. On first run make the host directory writable by the container user (uid 10001): `mkdir -p config && chmod 777 config`. When changing the console port, update `-p` / compose port mapping accordingly.
@@ -362,6 +364,8 @@ docker compose up -d
 - **Password-less share-code fix**: leaving the access password empty now generates only the password-less `IP:port:` share code without creating a random token that overrides it; share-link management covers token/limit-authorized links only, with the column renamed to **Share code**.
 - **Server notes & task-tab enhancements**: the saved-server table supports inline note editing (persisted in `config/relay-servers.json`), select all / invert and batch delete; task tabs support renaming (persisted locally and synced live to the overview) and multi-select **Start selected** (local tasks only) / **Pause selected** (including remote tasks, without closing tabs).
 - **Default port 9445**: web console default listen port, compose mapping and examples now use `9445`.
+- **Live share-link sync & editable IP**: clicking "Generate share code" immediately creates or updates the row in **Share link management** (an empty password shows **No password**, duplicate passwords reuse the row); the local IP in **Share code result** is editable (IP/domain, comma-separated), refreshing the Base64/plain share code live with a **Use auto-detected** button; a private-IP hint advises switching to a public IP or domain (result box only). Each clear-cache button explains its scope, all three authorization limit inputs are aligned, and the top-bar logo returns to the overview.
+- **Container & dependency security upgrade**: build base updated to `golang:1.26.12-alpine3.25` → `alpine:3.25.1` (with busybox upgraded to 1.38.0-r13); all Go dependencies upgraded (including the Go 1.26 stdlib fixing `CVE-2025-68121`, `quic-go v0.67.0`, `golang.org/x/crypto v0.62.0`). Trivy reports 0 Critical, 0 High and 0 Medium vulnerabilities.
 
 ## Docker Hub Image Guide
 
@@ -370,8 +374,8 @@ The official image is published on Docker Hub: **[https://hub.docker.com/r/wc837
 | Item | Value |
 | --- | --- |
 | Image | `wc837/webbenchmark-web` |
-| Tags | `latest` (tracks the newest release, recommended), `0.14.10` (pinned snapshot) |
-| Digest | `sha256:c25057e95bc8cc0b4ac5af7b6b6f130159c85bed2987344e81db1fc9997c529e` |
+| Tags | `latest` (tracks the newest release, recommended), `0.14.11` (pinned snapshot) |
+| Digest | `sha256:__DIGEST__` |
 | Platform | `linux/amd64` |
 
 ### Pull & Run
@@ -392,10 +396,10 @@ Open **http://localhost:9445** in your browser; switch between 简体中文 / En
 
 ### Offline Deployment
 
-When Docker Hub is unreachable, download `webbenchmark-web-0.14.10-image.tar` from the GitHub Release and load it:
+When Docker Hub is unreachable, download `webbenchmark-web-0.14.11-image.tar` from the GitHub Release and load it:
 
 ```bash
-docker load -i webbenchmark-web-0.14.10-image.tar
+docker load -i webbenchmark-web-0.14.11-image.tar
 docker images wc837/webbenchmark-web
 docker run -d --name webbenchmark-web -p 9445:9445 wc837/webbenchmark-web:latest
 ```

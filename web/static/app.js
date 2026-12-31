@@ -190,6 +190,16 @@ const I18N = {
     clientPort: '对外端口',
     generateShare: '生成分享码',
     localIP: '本机 IP',
+    localIPEditable: '本机 IP / 域名（可编辑）',
+    shareIPPlaceholder: '输入 IP 或域名，多个用逗号分隔',
+    btnResetShareIP: '恢复自动识别',
+    sharePrivateIPHint: '当前识别到的可能是内网 IP（如 192.168.x.x / 10.x.x.x），其他网络的服务端可能无法访问。请手动改为公网 IP 或域名；此处修改仅实时刷新本结果区的分享码。',
+    shareCustomIPHint: '已使用自定义 IP / 域名，仅实时刷新本结果区的分享码，不影响下方「分享链接管理」中的分享码。',
+    tokenPasswordless: '免密',
+    homeTooltip: '返回总仪表盘',
+    cacheLogsDesc: '仅清空所有任务的运行日志（后端与前端），不影响任务、分享码、服务器列表与登录配置。',
+    cacheAllDesc: '清空浏览器本地缓存（语言、主题、任务草稿、日志、主机选择）与后端日志、已添加服务器列表并刷新；不影响运行中的任务、密码与分享码。',
+    cacheRestoreDesc: '彻底还原：删除 config/config-set.json（清除登录密码与自定义端口）、清空分享链接、服务器列表、浏览器本地缓存与后端日志并刷新。',
     shareCode: '分享码（IP:端口:密码）',
     copyShare: '复制分享码',
     copied: '已复制',
@@ -522,6 +532,16 @@ const I18N = {
     clientPort: 'Public port',
     generateShare: 'Generate share code',
     localIP: 'Local IP',
+    localIPEditable: 'Local IP / domain (editable)',
+    shareIPPlaceholder: 'Enter IP or domain, comma-separated for multiple',
+    btnResetShareIP: 'Use auto-detected',
+    sharePrivateIPHint: 'The detected address may be a private LAN IP (e.g. 192.168.x.x / 10.x.x.x) unreachable from the server. Edit it to a public IP or domain; changes only refresh the share code in this result box.',
+    shareCustomIPHint: 'Using a custom IP / domain. Only the share code in this result box is refreshed; the share links table below is unchanged.',
+    tokenPasswordless: 'No password',
+    homeTooltip: 'Back to overview',
+    cacheLogsDesc: 'Clear only run logs (backend and browser) of all tasks; tasks, share codes, server list and login config stay intact.',
+    cacheAllDesc: 'Clear browser-local cache (language, theme, drafts, logs, host selection), backend logs and saved server list, then reload; running tasks, password and share codes stay intact.',
+    cacheRestoreDesc: 'Full restore: delete config/config-set.json (clears login password and custom port), wipe share links, server list, browser cache and backend logs, then reload.',
     shareCode: 'Share code (IP:port:password)',
     copyShare: 'Copy share code',
     copied: 'Copied',
@@ -854,6 +874,16 @@ const I18N = {
     clientPort: '公開ポート',
     generateShare: '共有コードを生成',
     localIP: 'ローカル IP',
+    localIPEditable: 'ローカル IP / ドメイン（編集可）',
+    shareIPPlaceholder: 'IP またはドメインを入力（複数はカンマ区切り）',
+    btnResetShareIP: '自動検出に戻す',
+    sharePrivateIPHint: '検出されたアドレスはローカル IP（192.168.x.x / 10.x.x.x など）の可能性があり、サーバーから接続できない場合があります。公開 IP またはドメインに手動変更してください。変更はこの結果欄の共有コードのみに反映されます。',
+    shareCustomIPHint: 'カスタム IP / ドメインを使用中です。この結果欄の共有コードのみ更新され、下の「共有リンク管理」には影響しません。',
+    tokenPasswordless: 'パスワードなし',
+    homeTooltip: 'ダッシュボードに戻る',
+    cacheLogsDesc: '全タスクの実行ログ（サーバー・ブラウザー）のみを消去します。タスク、共有コード、サーバー一覧、ログイン設定はそのまま保持されます。',
+    cacheAllDesc: 'ブラウザーのローカルキャッシュ（言語・テーマ・下書き・ログ・ホスト選択）、サーバー側ログと登録済みサーバー一覧を消去して再読み込みします。実行中のタスク・パスワード・共有コードは保持されます。',
+    cacheRestoreDesc: '完全リセット：config/config-set.json を削除（ログインパスワード・カスタムポートを消去）し、共有リンク、サーバー一覧、ブラウザーキャッシュ、サーバー側ログをすべて消去して再読み込みます。',
     shareCode: '共有コード (IP:ポート:パスワード)',
     copyShare: '共有コードをコピー',
     copied: 'コピーしました',
@@ -1186,6 +1216,16 @@ const I18N = {
     clientPort: 'Внешний порт',
     generateShare: 'Создать код доступа',
     localIP: 'Локальный IP',
+    localIPEditable: 'Локальный IP / домен (редактируемый)',
+    shareIPPlaceholder: 'Введите IP или домен, несколько через запятую',
+    btnResetShareIP: 'Автоопределение',
+    sharePrivateIPHint: 'Обнаруженный адрес может быть внутренним IP (например 192.168.x.x / 10.x.x.x), недоступным для сервера. Укажите публичный IP или домен вручную; изменение обновляет только код в этой области результата.',
+    shareCustomIPHint: 'Используется пользовательский IP / домен. Обновляется только код в этой области; таблица ссылок ниже не меняется.',
+    tokenPasswordless: 'Без пароля',
+    homeTooltip: 'На главную панель',
+    cacheLogsDesc: 'Очистить только журналы всех задач (сервер и браузер); задачи, коды доступа, список серверов и настройки входа сохраняются.',
+    cacheAllDesc: 'Очистить локальный кэш браузера (язык, тема, черновики, журналы, выбор узлов), журналы сервера и список серверов, затем перезагрузить; запущенные задачи, пароль и коды доступа сохраняются.',
+    cacheRestoreDesc: 'Полный сброс: удалить config/config-set.json (пароль и порт), очистить ссылки, список серверов, кэш браузера и журналы сервера, затем перезагрузить.',
     shareCode: 'Код доступа (IP:порт:пароль)',
     copyShare: 'Копировать код',
     copied: 'Скопировано',
@@ -1518,6 +1558,16 @@ const I18N = {
     clientPort: '對外連接埠',
     generateShare: '產生分享碼',
     localIP: '本機 IP',
+    localIPEditable: '本機 IP / 網域（可編輯）',
+    shareIPPlaceholder: '輸入 IP 或網域，多個以逗號分隔',
+    btnResetShareIP: '恢復自動辨識',
+    sharePrivateIPHint: '目前辨識到的可能是內網 IP（如 192.168.x.x / 10.x.x.x），其他網路的伺服器可能無法連線。請手動改為公開 IP 或網域；此處修改僅即時重新整理本結果區的分享碼。',
+    shareCustomIPHint: '已使用自訂 IP / 網域，僅即時重新整理本結果區的分享碼，不影響下方「分享連結管理」中的分享碼。',
+    tokenPasswordless: '免密碼',
+    homeTooltip: '返回總儀表板',
+    cacheLogsDesc: '僅清空所有任務的執行日誌（後端與前端），不影響任務、分享碼、伺服器清單與登入設定。',
+    cacheAllDesc: '清空瀏覽器本機快取（語言、主題、任務草稿、日誌、主機選擇）與後端日誌、已新增伺服器清單並重新載入；不影響執行中的任務、密碼與分享碼。',
+    cacheRestoreDesc: '徹底還原：刪除 config/config-set.json（清除登入密碼與自訂連接埠）、清空分享連結、伺服器清單、瀏覽器本機快取與後端日誌並重新載入。',
     shareCode: '分享碼（IP:連接埠:密碼）',
     copyShare: '複製分享碼',
     copied: '已複製',
@@ -1850,6 +1900,16 @@ const I18N = {
     clientPort: 'Puerto público',
     generateShare: 'Generar código',
     localIP: 'IP local',
+    localIPEditable: 'IP local / dominio (editable)',
+    shareIPPlaceholder: 'Introduzca IP o dominio; varios separados por comas',
+    btnResetShareIP: 'Usar detección automática',
+    sharePrivateIPHint: 'La dirección detectada puede ser una IP de LAN privada (p. ej. 192.168.x.x / 10.x.x.x) inaccesible desde el servidor. Cámbiela manualmente por una IP pública o dominio; el cambio solo actualiza el código de esta sección.',
+    shareCustomIPHint: 'Se usa una IP / dominio personalizado. Solo se actualiza el código de esta sección; la tabla de enlaces siguiente no cambia.',
+    tokenPasswordless: 'Sin contraseña',
+    homeTooltip: 'Volver al panel general',
+    cacheLogsDesc: 'Borrar solo los registros de ejecución de todas las tareas (servidor y navegador); las tareas, códigos, servidores y acceso no se ven afectados.',
+    cacheAllDesc: 'Borrar la caché local del navegador (idioma, tema, borradores, registros, hosts), los registros del servidor y la lista de servidores, y recargar; las tareas en curso, la contraseña y los códigos se conservan.',
+    cacheRestoreDesc: 'Restauración completa: eliminar config/config-set.json (contraseña y puerto), borrar enlaces, lista de servidores, caché del navegador y registros del servidor, y recargar.',
     shareCode: 'Código (IP:puerto:contraseña)',
     copyShare: 'Copiar código',
     copied: 'Copiado',
@@ -2075,6 +2135,7 @@ let drawerCollapsed = localStorage.getItem(LS_DRAWER) === '1'
   || (localStorage.getItem(LS_DRAWER) === null && window.innerWidth <= 720);
 let authenticated = false;
 let shareBase64 = true;
+let shareIPCustomized = false;
 let serverSaveTimer = null;
 try {
   const savedSel = JSON.parse(localStorage.getItem(LS_SELECTED) || '[]');
@@ -3361,16 +3422,50 @@ function renderHostBar() {
 function encodeBase64(s) {
   try { return btoa(unescape(encodeURIComponent(s))); } catch (e) { return s; }
 }
+function parseShareIPs(text) {
+  return String(text || '').split(/[,，;；\s]+/).map((s) => s.trim()).filter(Boolean);
+}
+function isPrivateAddress(host) {
+  const h = String(host || '').trim().toLowerCase().replace(/^\[|\]$/g, '');
+  if (!h || h === 'localhost' || h.endsWith('.local') || h.endsWith('.internal')) return true;
+  const m = /^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/.exec(h);
+  if (!m) return false;
+  const a = Number(m[1]), b = Number(m[2]);
+  return a === 10 || a === 127 || a === 0 || (a === 169 && b === 254)
+    || (a === 172 && b >= 16 && b <= 31) || (a === 192 && b === 168) || a >= 224;
+}
+function updateShareIPHint(ips) {
+  const el = $('shareIPHint');
+  if (!el) return;
+  const list = ips || [];
+  if (shareIPCustomized) {
+    el.textContent = t('shareCustomIPHint');
+    el.className = 'share-ip-hint custom';
+    el.hidden = false;
+  } else if (list.some(isPrivateAddress)) {
+    el.textContent = t('sharePrivateIPHint');
+    el.className = 'share-ip-hint';
+    el.hidden = false;
+  } else {
+    el.hidden = true;
+  }
+}
 function displayShareCodes(info) {
-  const plain = (info.codes || []).join('\n');
+  if (!info) return;
+  const custom = parseShareIPs($('shareIPs') ? $('shareIPs').value : '');
+  const ips = shareIPCustomized && custom.length ? custom : (info.ips || []);
+  const port = info.port || info.listenPort || '';
+  const pass = info.password || '';
+  const plain = ips.map((ip) => ip + ':' + port + ':' + pass).join('\n');
   const lines = plain.split('\n').filter(Boolean);
   $('shareCodes').textContent = shareBase64 ? lines.map(encodeBase64).join('\n') : plain;
   $('shareCodeLabel').textContent = t(shareBase64 ? 'shareCodeBase64' : 'shareCodePlain');
+  updateShareIPHint(ips);
 }
 function renderShareInfo(info) {
   lastRelayInfo = info;
   if (!info) return;
-  $('shareIPs').textContent = (info.ips || []).join(', ');
+  if (!shareIPCustomized) $('shareIPs').value = (info.ips || []).join(', ');
   $('sharePort').textContent = String(info.port || info.listenPort || '');
   $('sharePassword').textContent = info.password || '—';
   displayShareCodes(info);
@@ -3626,7 +3721,7 @@ function renderTokenTable() {
     });
     chkCell.appendChild(chk); tr.appendChild(chkCell);
     const cell = (text) => { const c = document.createElement('td'); c.textContent = text; tr.appendChild(c); return c; };
-    cell(tk.token);
+    cell(tk.token || t('tokenPasswordless'));
     const st = document.createElement('td');
     const pill = document.createElement('span');
     pill.className = 'token-status ' + tk.status;
@@ -4010,7 +4105,10 @@ function bindUI() {
     try {
       // 编辑已有链接：只更新 token 与限制，不改动对外端口。
       if (editingTokenId) {
-        const res = await tokenAction('update', Object.assign({ id: editingTokenId, token: password }, limits));
+        const payload = Object.assign({ id: editingTokenId }, limits);
+        if (password === '') payload.clearToken = true;
+        else payload.token = password;
+        const res = await tokenAction('update', payload);
         if (!res) return;
         editingTokenId = null;
         updateTokenEditMode();
@@ -4023,18 +4121,14 @@ function bindUI() {
       });
       renderShareInfo(info);
       await loadRelayTokens();
-      if (password !== '') {
-        const tk = relayTokens.find((x) => x.token === password);
-        if (tk) {
-          await tokenAction('reset', { id: tk.id });
-          await tokenAction('update', Object.assign({ id: tk.id }, limits));
-        }
-        setClientMsg(t('clientGenOk'), true);
-      } else {
-        // 无密码时直接展示 IP:端口: 免密分享码，不生成随机 token 覆盖用户分享码。
-        // 「分享链接管理」仅管理带 token 或带授权限制的链接。
-        setClientMsg(t('clientGenOk'), true);
+      // 后端会按当前密码（含空密码的免密分享码）自动建立或复用对应链接；
+      // 这里立即重置授权并套用本次的流量/时长/日期限制，保证表格实时同步。
+      const tk = relayTokens.find((x) => x.token === password);
+      if (tk) {
+        await tokenAction('reset', { id: tk.id });
+        await tokenAction('update', Object.assign({ id: tk.id }, limits));
       }
+      setClientMsg(t('clientGenOk'), true);
     } catch (err) {
       setClientMsg(t('clientGenFail') + err.message, false);
     }
@@ -4054,10 +4148,6 @@ function bindUI() {
     await loadRelayTokens();
     setTokenMsg(t('refresh'), true);
   });
-  $('btnClearAllLogs').addEventListener('click', () => clearCache('logs'));
-  $('btnClearCache').addEventListener('click', () => {
-    if (window.confirm(t('cacheConfirm'))) clearCache('all');
-  });
   ['ovChartPreset', 'taskChartPreset'].forEach((id) => {
     $(id).addEventListener('change', (e) => {
       chartPreset = parseInt(e.target.value, 10) || 0;
@@ -4069,15 +4159,20 @@ function bindUI() {
     const ok = await copyText($('shareCodes').textContent);
     setClientMsg(ok ? t('copied') : t('copyFailed'), ok);
   });
-  ['shareIPs', 'sharePort', 'sharePassword', 'shareCodes'].forEach((id) => {
+  ['sharePort', 'sharePassword', 'shareCodes'].forEach((id) => {
     $(id).addEventListener('click', async () => {
       const ok = await copyText($(id).textContent);
       setClientMsg(ok ? t('copied') : t('copyFailed'), ok);
     });
   });
-  $('btnCopyShare').addEventListener('click', async () => {
-    const ok = await copyText($('shareCodes').textContent);
-    setClientMsg(ok ? t('copied') : t('copyFailed'), ok);
+  $('shareIPs').addEventListener('input', () => {
+    shareIPCustomized = true;
+    if (lastRelayInfo) displayShareCodes(lastRelayInfo);
+  });
+  $('btnResetShareIP').addEventListener('click', () => {
+    shareIPCustomized = false;
+    $('shareIPs').value = (lastRelayInfo && lastRelayInfo.ips || []).join(', ');
+    if (lastRelayInfo) displayShareCodes(lastRelayInfo);
   });
   $('chkShareBase64').addEventListener('change', (e) => {
     shareBase64 = e.target.checked;
@@ -4115,6 +4210,10 @@ function bindUI() {
   $('btnClearAllLogs').addEventListener('click', () => clearCache('logs'));
   $('btnClearCache').addEventListener('click', () => {
     if (window.confirm(t('cacheConfirm'))) clearCache('all');
+  });
+  $('btnBrandHome').addEventListener('click', () => {
+    showView('overview');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   });
   $('btnRestore').addEventListener('click', () => {
     if (window.confirm(t('restoreConfirm'))) clearCache('restore');

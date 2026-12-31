@@ -379,3 +379,39 @@ func TestRelayServerNotesPersist(t *testing.T) {
 		t.Fatalf("clear should remove persisted servers: %+v", got)
 	}
 }
+
+func TestPasswordlessShareCodeSyncsLinkTable(t *testing.T) {
+	m := newTaskManager(0)
+	m.setRelayListenPort(":18098")
+	info, err := m.updateRelayClient("", 18098)
+	if err != nil {
+		t.Fatalf("updateRelayClient: %v", err)
+	}
+	if len(info.Codes) == 0 {
+		t.Fatal("expected passwordless share codes")
+	}
+	toks := m.tokenList()
+	if len(toks) != 1 || toks[0].Token != "" || toks[0].Status != "active" {
+		t.Fatalf("passwordless share should create one link row: %+v", toks)
+	}
+	// 重复生成同一密码（含空密码）不应新增重复行。
+	if _, err := m.updateRelayClient("", 18098); err != nil {
+		t.Fatalf("repeat updateRelayClient: %v", err)
+	}
+	if got := m.tokenList(); len(got) != 1 {
+		t.Fatalf("duplicate link created: %+v", got)
+	}
+	// 编辑为带密码，再改回免密（clearToken）。
+	id := toks[0].ID
+	res, err := m.applyTokenAction(tokenAction{Action: "update", ID: id, Token: "abc123"})
+	if err != nil || len(res) != 1 || res[0].Token != "abc123" {
+		t.Fatalf("update to password failed: %+v err=%v", res, err)
+	}
+	res, err = m.applyTokenAction(tokenAction{Action: "update", ID: id, ClearToken: true})
+	if err != nil || len(res) != 1 || res[0].Token != "" {
+		t.Fatalf("clearToken failed: %+v err=%v", res, err)
+	}
+	if _, err := m.applyTokenAction(tokenAction{Action: "create", ClearToken: true}); err == nil {
+		t.Fatal("expected duplicate passwordless link to be rejected")
+	}
+}

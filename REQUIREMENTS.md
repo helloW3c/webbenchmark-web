@@ -2,13 +2,13 @@
 
 | 项目 / Item | 内容 / Value |
 | --- | --- |
-| 文档版本 / Doc version | `0.14.10-web`（2026-12-30） |
+| 文档版本 / Doc version | `0.14.11-web`（2026-12-31） |
 | 产品 / Product | WebBenchmark Web Console（Docker Hub: `wc837/webbenchmark-web`；GitHub: `helloW3c/webbenchmark-web`） |
 | 上游引擎 / Upstream core | [maintell/webBenchmark](https://github.com/maintell/webBenchmark) v0.14（MIT） |
 | 状态 / Status | 已实现并验收 / Implemented and verified |
 | 读者 / Audience | 产品、研发、测试、部署运维 / Product, engineering, QA, operations |
 
-> 本文档定义 `0.14.10-web` 的功能需求、交互规则、接口契约与验收标准。中文在前，English follows.
+> 本文档定义 `0.14.11-web` 的功能需求、交互规则、接口契约与验收标准。中文在前，English follows.
 
 ---
 
@@ -18,7 +18,7 @@
 
 已有的 Web 压测控制台支持多任务标签页、六语言界面、明暗主题与条件停止，但当并行任务数量增加、或需要把压测负载分摊到多台局域网主机时，操作者缺少「一屏掌握全局」的总览入口，也无法从一台控制端统一向多台机器下发任务。
 
-`0.14.10-web` 的目标：
+`0.14.11-web` 的目标：
 
 1. **全局可观测**：提供默认首页总仪表盘，汇总本机与所有远程任务的实时吞吐量、请求结果与资源指标，并以可分页表格检索全部任务。
 2. **分布式可控**：提供客户端 / 服务端设置页，以分享码建立主机信任关系，支持从服务端勾选本机与多台远程主机并一键下发同一压测配置。
@@ -144,6 +144,15 @@
 | FR-11-4 | 任务标签支持重命名并本地持久化，总仪表盘任务名实时同步 |
 | FR-11-5 | 任务标签多选支持「开始选中」（仅本地任务，按标签草稿配置）与「暂停选中」（含远程任务，仅停止不关闭标签） |
 
+### FR-12 分享码实时同步、本机 IP 可编辑与设置页打磨（0.14.11）
+
+| 编号 | 需求 |
+| --- | --- |
+| FR-12-1 | 点击「生成分享码」后「分享链接管理」实时新增或更新对应链接；访问密码留空时创建显示为「免密」的链接，相同密码复用不重复；编辑链接支持将密码清空改回免密，并同步套用流量/时长/日期限制 |
+| FR-12-2 | 「分享码结果」的本机 IP 为可编辑输入框，支持 IP 或域名、多个以逗号分隔；输入后底部 Base64 / 明文分享码实时刷新，并提供「恢复自动识别」；自定义地址仅影响结果区，不改动链接管理表格 |
+| FR-12-3 | 自动识别到内网/私有 IP 时显示六语言提示，引导用户改为公网 IP 或域名；使用自定义地址时显示作用范围提示 |
+| FR-12-4 | 清理缓存三个按钮各自附带影响范围说明；流量/时长/日期三项限制输入框左右对齐；点击顶栏 Logo 或标题返回总仪表盘首页 |
+
 ## 5. 非功能需求
 
 | 类别 | 要求 |
@@ -152,7 +161,7 @@
 | 隔离性 | 每个任务在独立子进程中运行并分配独立 loopback 端口；单任务异常不影响其他任务与父进程 |
 | 资源 | 镜像 `linux/amd64`、非 root 运行、约 18 MB；前端资源 `go:embed` 内嵌，无外部静态文件依赖 |
 | 安全 | 远程下发支持密码鉴权；分享码不外泄密码以外的敏感信息；仅限授权目标压测 |
-| 可用性 | 已发布 Docker Hub 镜像 `0.14.10` / `latest` 与 GitHub Release `v0.14.10-web`（源码包、离线镜像、SHA256 校验和） |
+| 可用性 | 已发布 Docker Hub 镜像 `0.14.11` / `latest` 与 GitHub Release `v0.14.11-web`（源码包、离线镜像、SHA256 校验和） |
 
 ## 6. 交互规则与边界条件
 
@@ -350,6 +359,15 @@ The existing web benchmarking console provides multi-task tabs, six languages, l
 | FR-11-4 | Task tabs support renaming, persisted locally and synced live to the overview table |
 | FR-11-5 | Multi-selected task tabs support **Start selected** (local tasks using saved drafts) and **Pause selected** (including remote tasks, stopping without closing tabs) |
 
+### FR-12 Live Share-link Sync, Editable Local IP and Settings Polish (0.14.11)
+
+| ID | Requirement |
+| --- | --- |
+| FR-12-1 | Clicking "Generate share code" immediately creates or updates the row in **Share link management**; an empty password creates a **No password** link, duplicate passwords reuse the existing row, and editing a link can clear its password back to password-less, applying traffic/duration/date limits immediately |
+| FR-12-2 | The local IP in **Share code result** is an editable field accepting IP or domain, comma-separated for multiple; typing refreshes the Base64/plain share code live, with a **Use auto-detected** button; custom addresses affect the result box only and do not alter the link table |
+| FR-12-3 | When a private LAN IP is detected, a six-language hint advises changing it to a public IP or domain; a scope hint is shown when a custom address is used |
+| FR-12-4 | Each of the three cache-clear buttons explains its scope; traffic, duration and date limit inputs are left/right aligned; clicking the top-bar logo or title returns to the Overview Dashboard |
+
 ## 5. Non-Functional Requirements
 
 | Category | Requirement |
@@ -358,7 +376,7 @@ The existing web benchmarking console provides multi-task tabs, six languages, l
 | Isolation | Each task runs in a separate child process on its own loopback port; a failing task does not affect others or the parent |
 | Footprint | `linux/amd64` image, non-root user, ~18 MB; frontend embedded via `go:embed`, no external static assets |
 | Security | Password authentication for remote dispatch; no sensitive data beyond the password in share codes; authorized targets only |
-| Availability | Published Docker Hub tags `0.14.10` / `latest` and GitHub Release `v0.14.10-web` with source archives, offline image and SHA256 checksums |
+| Availability | Published Docker Hub tags `0.14.11` / `latest` and GitHub Release `v0.14.11-web` with source archives, offline image and SHA256 checksums |
 
 ## 6. Interaction Rules and Edge Cases
 

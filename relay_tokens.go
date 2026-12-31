@@ -143,11 +143,8 @@ func (m *taskManager) maybeBroadcastTokens() {
 }
 
 // syncPrimaryTokenLocked 让「客户端设置 → 访问密码」与链接表格保持一致：
-// 生成分享码时若该密码尚无对应链接，就自动建立一条无限制链接。
+// 生成分享码时若该密码尚无对应链接（含空密码的免密链接），就自动建立一条无限制链接。
 func (m *taskManager) syncPrimaryTokenLocked(password string) {
-	if password == "" {
-		return
-	}
 	for _, t := range m.relayTokens {
 		if t.Token == password {
 			return
@@ -300,6 +297,7 @@ type tokenAction struct {
 	IDs           []string `json:"ids"`
 	All           bool     `json:"all"`
 	Token         string   `json:"token"`
+	ClearToken    bool     `json:"clearToken,omitempty"`
 	Enabled       *bool    `json:"enabled"`
 	LimitGB       *bool    `json:"limitGB"`
 	MaxGB         *float64 `json:"maxGB"`
@@ -373,7 +371,7 @@ func (m *taskManager) applyTokenAction(a tokenAction) ([]relayToken, error) {
 	switch a.Action {
 	case "create":
 		token := strings.TrimSpace(a.Token)
-		if token == "" {
+		if token == "" && !a.ClearToken {
 			token = randomTokenValue()
 		}
 		if len(token) > 16 {
@@ -399,7 +397,15 @@ func (m *taskManager) applyTokenAction(a tokenAction) ([]relayToken, error) {
 			m.relayMu.Unlock()
 			return nil, fmt.Errorf("token not found")
 		}
-		if a.Token != "" {
+		if a.ClearToken {
+			for _, x := range m.relayTokens {
+				if x.ID != t.ID && x.Token == "" {
+					m.relayMu.Unlock()
+					return nil, fmt.Errorf("token already exists")
+				}
+			}
+			t.Token = ""
+		} else if a.Token != "" {
 			if len(a.Token) > 16 {
 				m.relayMu.Unlock()
 				return nil, fmt.Errorf("token must be 1-16 characters")
