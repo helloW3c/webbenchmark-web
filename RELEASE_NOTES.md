@@ -72,7 +72,7 @@
 
 - **版本号**：`0.14.11-web`（对应上游 `0.14`）
 - **镜像地址**：`wc837/webbenchmark-web:latest`、`wc837/webbenchmark-web:0.14.11`
-- **镜像摘要**：`sha256:__DIGEST__`
+- **镜像摘要**：`sha256:01797105c7dfbb84a5c6d3870273ac08ee7a377c9ec9c3fa4c7374e5297ba5c6`
 - **许可证**：MIT（见 `LICENSE`）
 
 ### 0.14.8-web 更新内容（历史版本）
@@ -288,7 +288,7 @@ A bilingual [Software Requirements Specification](REQUIREMENTS.md) ships with th
 
 - **Version**: `0.14.11-web` (based on upstream `0.14`)
 - **Image**: `wc837/webbenchmark-web:latest`, `wc837/webbenchmark-web:0.14.11`
-- **Digest**: `sha256:__DIGEST__`
+- **Digest**: `sha256:01797105c7dfbb84a5c6d3870273ac08ee7a377c9ec9c3fa4c7374e5297ba5c6`
 - **License**: MIT (see `LICENSE`)
 
 ### Updated in 0.14.8-web (previous release)

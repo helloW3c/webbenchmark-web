@@ -121,7 +121,7 @@ docker compose up -d
 | --- | --- |
 | 镜像名 | `wc837/webbenchmark-web` |
 | 可用标签 | `latest`（跟随最新发布，推荐）、`0.14.11`（固定版本快照） |
-| 版本摘要 | `sha256:__DIGEST__` |
+| 版本摘要 | `sha256:01797105c7dfbb84a5c6d3870273ac08ee7a377c9ec9c3fa4c7374e5297ba5c6` |
 | 平台架构 | `linux/amd64` |
 
 ### 拉取与启动
@@ -375,7 +375,7 @@ The official image is published on Docker Hub: **[https://hub.docker.com/r/wc837
 | --- | --- |
 | Image | `wc837/webbenchmark-web` |
 | Tags | `latest` (tracks the newest release, recommended), `0.14.11` (pinned snapshot) |
-| Digest | `sha256:__DIGEST__` |
+| Digest | `sha256:01797105c7dfbb84a5c6d3870273ac08ee7a377c9ec9c3fa4c7374e5297ba5c6` |
 | Platform | `linux/amd64` |
 
 ### Pull & Run
