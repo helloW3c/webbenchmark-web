@@ -54,24 +54,51 @@ type roundTripperCloser interface {
 }
 
 // newH3Transport 建立基于 QUIC 的 HTTP/3 传输。
-// -i 与地址族约束通过 Dial 钩子实现，语义和 http1/http2 路径保持一致。
+// -i、地址族约束与基础设置里的出站网卡均通过 Dial 钩子实现，语义和 http1/http2 路径保持一致。
 func newH3Transport(opts *benchOptions) *http3.Transport {
 	tr := &http3.Transport{
 		TLSClientConfig: &tls.Config{InsecureSkipVerify: true},
 	}
-	if len(opts.customIP) == 0 && opts.family == familyAny {
+	localIP := boundInterfaceIP()
+	var bindLocal net.IP
+	if ip := net.ParseIP(localIP); ip != nil {
+		bindLocal = ip.To4()
+	}
+	if len(opts.customIP) == 0 && opts.family == familyAny && bindLocal == nil {
 		return tr
 	}
 
+	// dialBound 用绑定到所选网卡的 UDP 套接字发起 QUIC 握手。
+	dialBound := func(ctx context.Context, targetIP net.IP, port int, tlsCfg *tls.Config, cfg *quic.Config) (*quic.Conn, error) {
+		pc, err := net.ListenUDP("udp4", &net.UDPAddr{IP: bindLocal})
+		if err != nil {
+			return nil, fmt.Errorf("bind interface %s failed: %w", bindLocal, err)
+		}
+		conn, err := quic.DialEarly(ctx, pc, &net.UDPAddr{IP: targetIP, Port: port}, tlsCfg, cfg)
+		if err != nil {
+			_ = pc.Close()
+		}
+		return conn, err
+	}
+
 	tr.Dial = func(ctx context.Context, addr string, tlsCfg *tls.Config, cfg *quic.Config) (*quic.Conn, error) {
-		host, port, err := net.SplitHostPort(addr)
+		host, portStr, err := net.SplitHostPort(addr)
+		if err != nil {
+			return quic.DialAddrEarly(ctx, addr, tlsCfg, cfg)
+		}
+		port, err := net.LookupPort("udp", portStr)
 		if err != nil {
 			return quic.DialAddrEarly(ctx, addr, tlsCfg, cfg)
 		}
 
 		if len(opts.customIP) > 0 {
-			ip := opts.customIP[randIntn(len(opts.customIP))]
-			return quic.DialAddrEarly(ctx, net.JoinHostPort(ip, port), tlsCfg, cfg)
+			ipStr := opts.customIP[randIntn(len(opts.customIP))]
+			if bindLocal != nil && opts.family != familyIPv6 {
+				if ip := net.ParseIP(ipStr); ip != nil && ip.To4() != nil {
+					return dialBound(ctx, ip.To4(), port, tlsCfg, cfg)
+				}
+			}
+			return quic.DialAddrEarly(ctx, net.JoinHostPort(ipStr, portStr), tlsCfg, cfg)
 		}
 
 		addrs, err := cachedLookup(ctx, host)
@@ -88,7 +115,13 @@ func newH3Transport(opts *benchOptions) *http3.Transport {
 				continue
 			}
 			tried++
-			conn, dialErr := quic.DialAddrEarly(ctx, net.JoinHostPort(a.IP.String(), port), tlsCfg, cfg)
+			var conn *quic.Conn
+			var dialErr error
+			if bindLocal != nil && opts.family != familyIPv6 && a.IP.To4() != nil {
+				conn, dialErr = dialBound(ctx, a.IP.To4(), port, tlsCfg, cfg)
+			} else {
+				conn, dialErr = quic.DialAddrEarly(ctx, net.JoinHostPort(a.IP.String(), portStr), tlsCfg, cfg)
+			}
 			if dialErr == nil {
 				return conn, nil
 			}

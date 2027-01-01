@@ -1,13 +1,30 @@
-# Release 0.14.12-web 发布说明 / Release Notes
+# Release 0.14.13-web 发布说明 / Release Notes
 
-> 本文件可直接用作 GitHub Release 正文；中文在前，English 在后。当前发布版本为 `0.14.12-web`。
-> This file is ready to paste as the GitHub Release body — Chinese first, English follows. The published release is `0.14.12-web`.
+> 本文件可直接用作 GitHub Release 正文；中文在前，English 在后。当前发布版本为 `0.14.13-web`。
+> This file is ready to paste as the GitHub Release body — Chinese first, English follows. The published release is `0.14.13-web`.
 
 ---
 
 ## 中文
 
-### 本次更新（0.14.12-web）
+### 本次更新（0.14.13-web）
+
+本轮在「基本设置」新增底层压测出站网卡选择（下拉框、刷新网卡、测试网卡、保存设置四功能位）与多网卡风险提示，美化登录页并加入克制的柔和动效，同时完成全项目 BUG 与高危漏洞审计修复；已构建、验证并同步发布至 Docker Hub 与 GitHub Release。
+
+| 项目 | 内容 |
+| --- | --- |
+| **基本设置新增压测出站网卡** | 设置页「基础设置」新增四个功能位：**网卡下拉框**、**刷新网卡**、**测试网卡**与**保存设置**。下拉框列出所有非回环网卡及 IPv4 地址，默认「自动选择（系统默认）」；选中的网卡名保存至 `config/config-set.json` 的 `interface` 字段，一键还原 / 删除配置文件即恢复自动选择 |
+| **底层网卡绑定（不破坏原架构）** | 在 `net.Dialer.LocalAddr` 绑定所选网卡 IPv4 作为出站源 IP，覆盖 HTTP/1.1、HTTP/2 与 HTTP/3（QUIC UDP 独立绑定）；保留 `-i` 自定义目标 IP、`-4/-6` 地址族与 `-rcvbuf` 原有语义，IPv6 目标不误绑 IPv4，分享码本机 IP 识别逻辑保持不变 |
+| **刷新与测试网卡** | 「刷新网卡」重新枚举本机网卡，便于临时调试新增网卡后快速选择；「测试网卡」用所选网卡依次 GET Bing 每日图片接口与随机图片本身，校验 HTTP 200 与图片字节非空，显示状态码、图片大小与耗时（超时 10 秒，串行执行，图片 URL 限定 Bing 域名白名单防 SSRF） |
+| **多网卡风险提示** | 网卡选择处提供六语言提示，说明多网卡环境需正确选择发起压测的网卡（绑定出站源 IP），选错可能导致请求无法发出或无法到达目标，并建议先用「测试网卡」验证 Bing 随机图片 GET 成功 |
+| **登录页柔和动效** | 沿用柠檬闪电 Logo 与明暗主题，加入低饱和径向光晕、登录卡片轻微浮入（≤0.6s）、Logo 微光与输入框聚焦 / 按钮悬停微反馈；纯 CSS 实现，支持 `prefers-reduced-motion`，不新增依赖、不改变登录逻辑 |
+| **安全与 BUG 修复** | 修复伪造 `X-WebBench-Remote: 1` 可绕过控制台登录访问 `/api/basic` 等管理接口的高危鉴权漏洞（远程放行限定为任务下发路径白名单）；修复 Bing 图片相对路径查询串被转义导致 HTTP 404 的问题；修复主控异步任务历史落盘未在关闭时等待导致的丢失与临时目录清理竞态；修复繁体中文「保存设置」文案串语言问题 |
+
+验证：Go 1.26.12 下 `go vet` 零警告、`go test -race` 全绿、连续三次全量单元测试通过；Trivy 源码/依赖与镜像扫描 Critical / High / Medium 均为 0；Playwright 端到端覆盖网卡四功能位、真实 Bing 随机图片下载（HTTP 200、333090 字节）、网卡选择与配置持久化、伪造远程 header 不能访问管理接口（`/api/basic` 401、`/api/tasks` 200）、登录页动效与登录流程、六语言与明暗主题、1440/1024/768/390 四视口零横向溢出，JS 错误 0；容器冒烟与 `/api/interfaces` 正常。
+
+---
+
+### 0.14.12-web 更新内容（历史版本）
 
 本轮为服务器设置补充累计下载量与离线时长分档，并为分享链接管理新增端口列与每条链接独立监听端口（端口级 token 鉴权隔离）；已构建、验证并同步发布至 Docker Hub 与 GitHub Release。
 
@@ -81,13 +98,13 @@
 
 ### 发布概览
 
-基于 [maintell/webBenchmark](https://github.com/maintell/webBenchmark) v0.14 核心压测引擎的容器化 Web 控制台。`0.14.5` 起提供**总仪表盘首页**、**客户端 / 服务端设置**与**主机选择及远程任务下发**三大能力；`0.14.6` 修复分享码复制与任务标签竞态；`0.14.7` 重构目标主机选择并加入批量暂停与渲染节流。`0.14.8` 聚焦**客户端授权的精细化治理与交互体验**（每条分享链接独立设置流量上限与授权时长、多 token 分享链接表格、目标主机上移、订阅地址格式说明、一键清理缓存与实时曲线 7 档刷新速率）。`0.14.9` 聚焦**登录鉴权、配置持久化、分享码安全与界面重构**：新增 `config/config-set.json` 持久化登录密码与自定义控制台端口、设置页左侧标题 tab、默认 Base64 分享码与服务端实时解析、日期限制与批量停权、一键还原，以及左侧抽屉式任务菜单与全站版权信息。`0.14.10` 聚焦**设置页布局重构、全站自适应、无密码分享码修复、服务器备注与任务标签增强，并将默认端口改为 9445**。`0.14.11` 聚焦**分享链接管理实时同步、本机 IP 可编辑与内网提示、清理缓存说明与授权限制对齐**。本版本 `0.14.12` 聚焦**服务器已用下载量、离线时长分档与分享链接独立端口**。
+基于 [maintell/webBenchmark](https://github.com/maintell/webBenchmark) v0.14 核心压测引擎的容器化 Web 控制台。`0.14.5` 起提供**总仪表盘首页**、**客户端 / 服务端设置**与**主机选择及远程任务下发**三大能力；`0.14.6` 修复分享码复制与任务标签竞态；`0.14.7` 重构目标主机选择并加入批量暂停与渲染节流。`0.14.8` 聚焦**客户端授权的精细化治理与交互体验**（每条分享链接独立设置流量上限与授权时长、多 token 分享链接表格、目标主机上移、订阅地址格式说明、一键清理缓存与实时曲线 7 档刷新速率）。`0.14.9` 聚焦**登录鉴权、配置持久化、分享码安全与界面重构**：新增 `config/config-set.json` 持久化登录密码与自定义控制台端口、设置页左侧标题 tab、默认 Base64 分享码与服务端实时解析、日期限制与批量停权、一键还原，以及左侧抽屉式任务菜单与全站版权信息。`0.14.10` 聚焦**设置页布局重构、全站自适应、无密码分享码修复、服务器备注与任务标签增强，并将默认端口改为 9445**。`0.14.11` 聚焦**分享链接管理实时同步、本机 IP 可编辑与内网提示、清理缓存说明与授权限制对齐**。`0.14.12` 聚焦**服务器已用下载量、离线时长分档与分享链接独立端口**。本版本 `0.14.13` 聚焦**底层出站网卡选择、Bing 随机图片连通性测试、登录页柔和动效与安全漏洞修复**。
 
 随本版本同步发布中英双语[需求规格说明书](REQUIREMENTS.md)，包含功能需求、交互规则、接口契约与验收标准。
 
-- **版本号**：`0.14.12-web`（对应上游 `0.14`）
+- **版本号**：`0.14.13-web`（对应上游 `0.14`）
 - **镜像地址**：`wc837/webbenchmark-web:latest`、`wc837/webbenchmark-web:0.14.11`
-- **镜像摘要**：`sha256:a30d3214b93c7da475239159ab4b011883b91bb6e325080c992e6f792307ac52`
+- **镜像摘要**：`sha256:48f734b7c365b0067006a9419313448f894d483874fe3a63bb57155282ae02c5`
 - **许可证**：MIT（见 `LICENSE`）
 
 ### 0.14.8-web 更新内容（历史版本）
@@ -173,7 +190,7 @@ docker run -d --name webbenchmark-web -p 9445:9445 wc837/webbenchmark-web:latest
 **方式二：解压源码包后用 compose 构建**
 
 ```bash
-tar -xzf webbenchmark-docker-0.14.12.tar.gz
+tar -xzf webbenchmark-docker-0.14.13.tar.gz
 cd webbenchmark-docker-0.14.10
 docker compose up -d --build
 ```
@@ -181,7 +198,7 @@ docker compose up -d --build
 **方式三：离线加载镜像包**
 
 ```bash
-docker load -i webbenchmark-web-0.14.12-image.tar
+docker load -i webbenchmark-web-0.14.13-image.tar
 docker run -d --name webbenchmark-web -p 9445:9445 wc837/webbenchmark-web:latest
 ```
 
@@ -192,9 +209,9 @@ docker run -d --name webbenchmark-web -p 9445:9445 wc837/webbenchmark-web:latest
 
 | 文件 | 说明 |
 | --- | --- |
-| `webbenchmark-docker-0.14.12.tar.gz` | 完整源码 + 前端 + Docker 配置 + 双语文档与需求规格（Linux/macOS） |
-| `webbenchmark-docker-0.14.12.zip` | 同上（Windows 友好） |
-| `webbenchmark-web-0.14.12-image.tar` | `docker save` 导出的离线镜像，可 `docker load` 直接运行 |
+| `webbenchmark-docker-0.14.13.tar.gz` | 完整源码 + 前端 + Docker 配置 + 双语文档与需求规格（Linux/macOS） |
+| `webbenchmark-docker-0.14.13.zip` | 同上（Windows 友好） |
+| `webbenchmark-web-0.14.13-image.tar` | `docker save` 导出的离线镜像，可 `docker load` 直接运行 |
 | `SHA256SUMS.txt` | 上述文件的 SHA256 校验和 |
 
 校验：
@@ -216,21 +233,21 @@ sha256sum -c SHA256SUMS.txt
 1. 将本目录推送到 `main` 分支：
    ```bash
    git add .
-   git commit -m "Release 0.14.12-web: server usage, offline duration buckets and per-link share ports"
+   git commit -m "Release 0.14.13-web: outbound interface selection, login motion and security fixes"
    git push -u origin main
    ```
-2. 进入仓库 **Releases → Draft a new release**，Tag 填 `v0.14.12-web`，标题填 `0.14.12-web — 服务器用量统计与分享链接独立端口 / Server Usage & Per-link Share Ports`，正文粘贴本 `RELEASE_NOTES.md`。
-3. 上传 `webbenchmark-docker-0.14.12.tar.gz`、`webbenchmark-docker-0.14.12.zip`、`SHA256SUMS.txt`（可选附离线镜像 tar）并发布。
+2. 进入仓库 **Releases → Draft a new release**，Tag 填 `v0.14.13-web`，标题填 `0.14.13-web — 出站网卡选择与登录页动效 / Outbound Interface & Login Motion`，正文粘贴本 `RELEASE_NOTES.md`。
+3. 上传 `webbenchmark-docker-0.14.13.tar.gz`、`webbenchmark-docker-0.14.13.zip`、`SHA256SUMS.txt`（可选附离线镜像 tar）并发布。
 
 命令行方式（已安装并登录 [gh](https://cli.github.com/) 时）：
 
 ```bash
-gh release create v0.14.12-web \
-  --title "0.14.12-web — 服务器用量统计与分享链接独立端口 / Server Usage & Per-link Share Ports" \
+gh release create v0.14.13-web \
+  --title "0.14.13-web — 出站网卡选择与登录页动效 / Outbound Interface & Login Motion" \
   --notes-file RELEASE_NOTES.md \
-  webbenchmark-docker-0.14.12.tar.gz \
-  webbenchmark-docker-0.14.12.zip \
-  webbenchmark-web-0.14.12-image.tar \
+  webbenchmark-docker-0.14.13.tar.gz \
+  webbenchmark-docker-0.14.13.zip \
+  webbenchmark-web-0.14.13-image.tar \
   SHA256SUMS.txt
 ```
 
@@ -238,7 +255,24 @@ gh release create v0.14.12-web \
 
 ## English
 
-### Updated in 0.14.12-web
+### Updated in 0.14.13-web
+
+This release adds low-level outbound interface selection to Basic Settings (dropdown, refresh, test and save) with multi-NIC guidance, polishes the login page with gentle motion, and completes a project-wide bug and high-severity vulnerability audit; built, verified and published to Docker Hub and GitHub Release.
+
+| Item | Details |
+| --- | --- |
+| **Outbound interface in Basic Settings** | Basic Settings now provides four controls in one place: **interface dropdown**, **Refresh interfaces**, **Test interface**, and **Save settings**. The dropdown lists every non-loopback NIC with its IPv4 address and defaults to **Auto-select (system default)**. The selected interface name is persisted in `config/config-set.json` (`interface`) and cleared by one-click restore / deleting the config file |
+| **Low-level binding without architectural changes** | `net.Dialer.LocalAddr` binds the selected NIC's IPv4 as the outbound source IP across HTTP/1.1, HTTP/2 and HTTP/3 (QUIC UDP bound separately). Existing `-i` custom target IP, `-4/-6` family and `-rcvbuf` semantics are preserved; IPv6 targets are never bound to an IPv4 NIC, and share-code local IP detection is unchanged |
+| **Refresh & test interface** | **Refresh interfaces** re-enumerates local NICs so newly attached interfaces can be picked up immediately; **Test interface** uses the selected NIC to GET the Bing daily image API and then download the random image itself, verifying HTTP 200 and non-empty bytes with status, size and elapsed time (10 s timeout, serialized, Bing-host-only allowlist to prevent SSRF) |
+| **Multi-NIC guidance** | Six-language guidance next to the selector explains that multi-NIC hosts must pick the correct interface for benchmark traffic (source IP binding), since a wrong choice may stop requests from leaving or reaching the target, and recommends **Test interface** to verify a Bing random image GET first |
+| **Gentle login-page motion** | Keeps the lemon-bolt logo and light/dark themes, adding a low-saturation radial aura, a subtle card entrance (≤0.6 s), a soft logo glow and focus/hover micro-feedback; pure CSS, honors `prefers-reduced-motion`, no new dependencies and no change to login logic |
+| **Security & bug fixes** | Fixed a high-severity auth bypass where a forged `X-WebBench-Remote: 1` header granted access to console admin APIs such as `/api/basic` (remote bypass is now restricted to task-dispatch paths); fixed URL query escaping that caused Bing random image GET to return 404; fixed unwaited async task-history persistence on master shutdown that could lose the last write and cause TempDir cleanup races; fixed the Traditional Chinese "Save settings" label falling back to Spanish |
+
+Validation: `go vet` clean, `go test -race` green and three consecutive full Go test runs pass with Go 1.26.12; Trivy source/dependency and image scans report 0 Critical, 0 High and 0 Medium; Playwright E2E verifies all four interface controls, a real Bing random image download (HTTP 200, 333090 bytes), interface persistence, forged remote header rejection (`/api/basic` 401, `/api/tasks` 200), login animation and login flow, six languages, light/dark themes and 1440/1024/768/390 viewports with zero horizontal overflow and 0 JS errors; container smoke test and `/api/interfaces` pass.
+
+---
+
+### Updated in 0.14.12-web (previous release)
 
 This release adds cumulative downloaded usage and bucketed offline duration to server settings, plus a port column and per-link listening ports with port-level token authentication isolation in share-link management; built, verified and published to Docker Hub and GitHub Release.
 
@@ -312,13 +346,13 @@ Validation: 141 Go tests pass (one upstream `TestProgressAggregation` TempDir cl
 
 ### Release Overview
 
-A containerized web benchmarking console built on the [maintell/webBenchmark](https://github.com/maintell/webBenchmark) v0.14 core engine. Since `0.14.5` it ships three major capabilities: an **Overview Dashboard** as the default landing page, **Client / Server Settings**, and **Host Selection with Remote Task Dispatch**; `0.14.6` fixed share-code copy and tab race issues; `0.14.7` redesigned the host picker and added batch stop and render coalescing. `0.14.8` focused on **fine-grained client authorization and usability**: per-link traffic and duration limits, a multi-token share link table, a repositioned host picker, a subscription-URL format hint, one-click cache clearing and **7 chart refresh-rate presets**. The `0.14.9` release focused on **login authentication, persistent configuration, share-code privacy and layout redesign**: `config/config-set.json` for a login password and custom console port, settings sidebar tabs, default Base64 share codes with instant server-side parsing, date limits and batch revoke, one-click restore, and a collapsible left drawer task menu with footer credits. The `0.14.10` release focused on **settings layout redesign, full responsiveness, the password-less share-code fix, server notes and task-tab enhancements, and the new default port 9445**. The `0.14.11` release focused on **live share-link sync, editable local IP with private-IP hints, clear-cache explanations and aligned authorization limits**. This `0.14.12` release focuses on **server downloaded usage, bucketed offline duration and per-link share ports**.
+A containerized web benchmarking console built on the [maintell/webBenchmark](https://github.com/maintell/webBenchmark) v0.14 core engine. Since `0.14.5` it ships three major capabilities: an **Overview Dashboard** as the default landing page, **Client / Server Settings**, and **Host Selection with Remote Task Dispatch**; `0.14.6` fixed share-code copy and tab race issues; `0.14.7` redesigned the host picker and added batch stop and render coalescing. `0.14.8` focused on **fine-grained client authorization and usability**: per-link traffic and duration limits, a multi-token share link table, a repositioned host picker, a subscription-URL format hint, one-click cache clearing and **7 chart refresh-rate presets**. The `0.14.9` release focused on **login authentication, persistent configuration, share-code privacy and layout redesign**: `config/config-set.json` for a login password and custom console port, settings sidebar tabs, default Base64 share codes with instant server-side parsing, date limits and batch revoke, one-click restore, and a collapsible left drawer task menu with footer credits. The `0.14.10` release focused on **settings layout redesign, full responsiveness, the password-less share-code fix, server notes and task-tab enhancements, and the new default port 9445**. The `0.14.11` release focused on **live share-link sync, editable local IP with private-IP hints, clear-cache explanations and aligned authorization limits**. The `0.14.12` release focused on **server downloaded usage, bucketed offline duration and per-link share ports**. This `0.14.13` release focuses on **low-level outbound interface selection, Bing random-image connectivity testing, gentle login motion and security fixes**.
 
 A bilingual [Software Requirements Specification](REQUIREMENTS.md) ships with this release, covering functional requirements, interaction rules, API contract and acceptance criteria.
 
-- **Version**: `0.14.12-web` (based on upstream `0.14`)
+- **Version**: `0.14.13-web` (based on upstream `0.14`)
 - **Image**: `wc837/webbenchmark-web:latest`, `wc837/webbenchmark-web:0.14.11`
-- **Digest**: `sha256:a30d3214b93c7da475239159ab4b011883b91bb6e325080c992e6f792307ac52`
+- **Digest**: `sha256:48f734b7c365b0067006a9419313448f894d483874fe3a63bb57155282ae02c5`
 - **License**: MIT (see `LICENSE`)
 
 ### Updated in 0.14.8-web (previous release)
@@ -404,7 +438,7 @@ Open `http://localhost:9445` for the overview dashboard; click `+` to add a para
 **Option 2: Build from the source archive**
 
 ```bash
-tar -xzf webbenchmark-docker-0.14.12.tar.gz
+tar -xzf webbenchmark-docker-0.14.13.tar.gz
 cd webbenchmark-docker-0.14.10
 docker compose up -d --build
 ```
@@ -412,7 +446,7 @@ docker compose up -d --build
 **Option 3: Load the offline image**
 
 ```bash
-docker load -i webbenchmark-web-0.14.12-image.tar
+docker load -i webbenchmark-web-0.14.13-image.tar
 docker run -d --name webbenchmark-web -p 9445:9445 wc837/webbenchmark-web:latest
 ```
 
@@ -423,9 +457,9 @@ docker run -d --name webbenchmark-web -p 9445:9445 wc837/webbenchmark-web:latest
 
 | File | Description |
 | --- | --- |
-| `webbenchmark-docker-0.14.12.tar.gz` | Full source + frontend + Docker config + bilingual docs and requirements spec (Linux/macOS) |
-| `webbenchmark-docker-0.14.12.zip` | Same contents (Windows friendly) |
-| `webbenchmark-web-0.14.12-image.tar` | Offline image exported with `docker save` |
+| `webbenchmark-docker-0.14.13.tar.gz` | Full source + frontend + Docker config + bilingual docs and requirements spec (Linux/macOS) |
+| `webbenchmark-docker-0.14.13.zip` | Same contents (Windows friendly) |
+| `webbenchmark-web-0.14.13-image.tar` | Offline image exported with `docker save` |
 | `SHA256SUMS.txt` | SHA256 checksums of the archives |
 
 ```bash
@@ -445,20 +479,20 @@ sha256sum -c SHA256SUMS.txt
 1. Push this directory to `main`:
    ```bash
    git add .
-   git commit -m "Release 0.14.12-web: server usage, offline duration buckets and per-link share ports"
+   git commit -m "Release 0.14.13-web: outbound interface selection, login motion and security fixes"
    git push -u origin main
    ```
-2. In the repository, open **Releases → Draft a new release**, set tag `v0.14.12-web`, title `0.14.12-web — 服务器用量统计与分享链接独立端口 / Server Usage & Per-link Share Ports`, and paste this `RELEASE_NOTES.md` as the body.
-3. Upload `webbenchmark-docker-0.14.12.tar.gz`, `webbenchmark-docker-0.14.12.zip`, `SHA256SUMS.txt` (optionally the offline image tar) and publish.
+2. In the repository, open **Releases → Draft a new release**, set tag `v0.14.13-web`, title `0.14.13-web — 出站网卡选择与登录页动效 / Outbound Interface & Login Motion`, and paste this `RELEASE_NOTES.md` as the body.
+3. Upload `webbenchmark-docker-0.14.13.tar.gz`, `webbenchmark-docker-0.14.13.zip`, `SHA256SUMS.txt` (optionally the offline image tar) and publish.
 
 With [gh](https://cli.github.com/) authenticated:
 
 ```bash
-gh release create v0.14.12-web \
-  --title "0.14.12-web — 服务器用量统计与分享链接独立端口 / Server Usage & Per-link Share Ports" \
+gh release create v0.14.13-web \
+  --title "0.14.13-web — 出站网卡选择与登录页动效 / Outbound Interface & Login Motion" \
   --notes-file RELEASE_NOTES.md \
-  webbenchmark-docker-0.14.12.tar.gz \
-  webbenchmark-docker-0.14.12.zip \
-  webbenchmark-web-0.14.12-image.tar \
+  webbenchmark-docker-0.14.13.tar.gz \
+  webbenchmark-docker-0.14.13.zip \
+  webbenchmark-web-0.14.13-image.tar \
   SHA256SUMS.txt
 ```

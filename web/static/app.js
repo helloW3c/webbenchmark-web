@@ -239,11 +239,22 @@ const I18N = {
     settingsBasicTab: "基础设置",
     settingsCacheTab: "清理缓存",
     basicSettings: "基础设置",
-    basicDesc: "设置进入控制台的登录密码与 Web 控制台监听端口；配置保存在 config/config-set.json。",
+    basicDesc: "设置登录密码、Web 控制台监听端口与压测出站网卡；配置保存在 config/config-set.json。",
     basicPassword: "登录密码（留空则不启用登录）",
     basicPort: "Web 控制台端口",
-    basicHint: "保存后立即切换到新端口（Docker 需同步映射该端口）。忘记密码时删除 config 文件夹中的 config-set.json 即可清除密码与自定义端口。",
-    saveBasic: "保存基础设置",
+    basicHint: "保存后立即切换到新端口（Docker 需同步映射该端口）并应用所选网卡。忘记密码时删除 config 文件夹中的 config-set.json 即可清除密码、自定义端口与网卡选择。",
+    basicInterface: "压测出站网卡",
+    basicInterfaceAuto: "自动选择（系统默认）",
+    basicInterfaceNone: "未检测到可用网卡，请点击刷新网卡",
+    basicInterfaceHint: "多网卡环境请选择用于发起压测请求的网卡（绑定出站源 IP）。选择错误可能导致压测请求无法发出或无法访问目标，建议先点击「测试网卡」验证能否 GET 到 Bing 随机图片。「自动选择」由系统决定出站网卡。",
+    btnRefreshInterfaces: "刷新网卡",
+    btnTestInterface: "测试网卡",
+    btnTestInterfaceBusy: "测试中…",
+    msgInterfaceRefresh: "已刷新网卡列表，共 {n} 个可用网卡",
+    msgInterfaceTestOK: "网卡测试成功 · HTTP {status} · 图片 {bytes} 字节 · 耗时 {ms} ms",
+    msgInterfaceTestFail: "网卡测试失败：{err}",
+    msgInterfaceMissing: "所选网卡已不存在，请刷新网卡后重新选择",
+    saveBasic: "保存设置",
     showPassword: "显示",
     hidePassword: "隐藏",
     msgBasicSaved: "基础设置已保存",
@@ -589,11 +600,22 @@ const I18N = {
     settingsBasicTab: "Basic Settings",
     settingsCacheTab: "Clear Cache",
     basicSettings: "Basic Settings",
-    basicDesc: "Set the console login password and web console listening port; saved in config/config-set.json.",
+    basicDesc: "Set the login password, web console listening port and outbound benchmark interface; saved in config/config-set.json.",
     basicPassword: "Login password (blank disables login)",
     basicPort: "Web console port",
-    basicHint: "The port switches immediately (Docker must map the new port). If you forget the password, delete config/config-set.json to clear both password and custom port.",
-    saveBasic: "Save basic settings",
+    basicHint: "Saving immediately switches to the new port (Docker must map it) and applies the selected interface. Delete config/config-set.json to clear the password, custom port and interface selection.",
+    basicInterface: "Outbound interface for benchmarks",
+    basicInterfaceAuto: "Auto-select (system default)",
+    basicInterfaceNone: "No usable interface detected; click Refresh interfaces",
+    basicInterfaceHint: "On multi-NIC hosts, choose the interface used to send benchmark requests (binds the outbound source IP). A wrong choice may prevent requests from leaving or reaching the target; use Test interface to verify a Bing random image GET succeeds. Auto-select lets the system decide.",
+    btnRefreshInterfaces: "Refresh interfaces",
+    btnTestInterface: "Test interface",
+    btnTestInterfaceBusy: "Testing…",
+    msgInterfaceRefresh: "Interfaces refreshed: {n} available",
+    msgInterfaceTestOK: "Interface test passed · HTTP {status} · {bytes} bytes · {ms} ms",
+    msgInterfaceTestFail: "Interface test failed: {err}",
+    msgInterfaceMissing: "Selected interface no longer exists; refresh and choose again",
+    saveBasic: "Save settings",
     showPassword: "Show",
     hidePassword: "Hide",
     msgBasicSaved: "Basic settings saved",
@@ -939,11 +961,22 @@ const I18N = {
     settingsBasicTab: "基本設定",
     settingsCacheTab: "キャッシュ消去",
     basicSettings: "基本設定",
-    basicDesc: "コンソールのログインパスワードと Web コンソールの待ち受けポートを設定します（config/config-set.json に保存）。",
+    basicDesc: "ログインパスワード、Web コンソールの待ち受けポート、ベンチマーク送出ネットワークインターフェスを設定します（config/config-set.json に保存）。",
     basicPassword: "ログインパスワード（空欄でログイン無効）",
     basicPort: "Web コンソールポート",
-    basicHint: "保存すると即座に新しいポートへ切り替わります（Docker では新ポートのマッピングが必要）。パスワードを忘れた場合は config フォルダーの config-set.json を削除してください。",
-    saveBasic: "基本設定を保存",
+    basicHint: "保存すると新しいポートへ即座に切り替わり（Docker ではポートマッピングが必要）、選択したインターフェスが適用されます。パスワードを忘れた場合は config/config-set.json を削除してください。",
+    basicInterface: "ベンチマーク送出インターフェス",
+    basicInterfaceAuto: "自動選択（システム既定）",
+    basicInterfaceNone: "利用可能なインターフェスがありません。「インターフェスを更新」を押してください",
+    basicInterfaceHint: "複数 NIC の環境では、ベンチマーク要求を送出するインターフェス（送信元 IP をバインド）を選択してください。誤った選択は要求の送出失敗や到達不能を招きます。「インターフェスをテスト」で Bing のランダム画像を GET できるか確認してください。",
+    btnRefreshInterfaces: "インターフェスを更新",
+    btnTestInterface: "インターフェスをテスト",
+    btnTestInterfaceBusy: "テスト中…",
+    msgInterfaceRefresh: "インターフェスを更新しました：{n} 件利用可能",
+    msgInterfaceTestOK: "テスト成功 · HTTP {status} · 画像 {bytes} バイト · {ms} ms",
+    msgInterfaceTestFail: "テスト失敗：{err}",
+    msgInterfaceMissing: "選択したインターフェスが見つかりません。更新してから再選択してください",
+    saveBasic: "設定を保存",
     showPassword: "表示",
     hidePassword: "隠す",
     msgBasicSaved: "基本設定を保存しました",
@@ -1289,11 +1322,22 @@ const I18N = {
     settingsBasicTab: "Основные настройки",
     settingsCacheTab: "Очистка кэша",
     basicSettings: "Основные настройки",
-    basicDesc: "Пароль входа и порт веб-консоли; сохраняются в config/config-set.json.",
+    basicDesc: "Пароль входа, порт веб-консоли и сетевой интерфейс для исходящих запросов; сохраняются в config/config-set.json.",
     basicPassword: "Пароль входа (пусто — без входа)",
     basicPort: "Порт веб-консоли",
-    basicHint: "Порт меняется сразу (в Docker пробросьте новый порт). Если забыли пароль, удалите config/config-set.json — пароль и пользовательский порт сбросятся.",
-    saveBasic: "Сохранить",
+    basicHint: "Сохранение сразу переключает порт (в Docker пробросьте новый порт) и применяет выбранный интерфейс. Удалите config/config-set.json, чтобы сбросить пароль, порт и выбор интерфейса.",
+    basicInterface: "Сетевой интерфейс для нагрузки",
+    basicInterfaceAuto: "Автовыбор (по умолчанию)",
+    basicInterfaceNone: "Интерфейсы не найдены; нажмите «Обновить интерфейсы»",
+    basicInterfaceHint: "При нескольких сетевых картах выберите интерфейс, с которого отправляются запросы нагрузки (привязка исходного IP). Неверный выбор может помешать отправке запросов; проверьте его кнопкой «Тест интерфейса» через загрузку случайного изображения Bing.",
+    btnRefreshInterfaces: "Обновить интерфейсы",
+    btnTestInterface: "Тест интерфейса",
+    btnTestInterfaceBusy: "Проверка…",
+    msgInterfaceRefresh: "Интерфейсы обновлены: доступно {n}",
+    msgInterfaceTestOK: "Тест пройден · HTTP {status} · {bytes} байт · {ms} мс",
+    msgInterfaceTestFail: "Тест не пройден: {err}",
+    msgInterfaceMissing: "Выбранный интерфейс больше не существует; обновите список",
+    saveBasic: "Сохранить настройки",
     showPassword: "Показать",
     hidePassword: "Скрыть",
     msgBasicSaved: "Настройки сохранены",
@@ -1639,11 +1683,22 @@ const I18N = {
     settingsBasicTab: "基礎設定",
     settingsCacheTab: "清理快取",
     basicSettings: "基礎設定",
-    basicDesc: "設定進入主控台的登入密碼與 Web 主控台連接埠；設定儲存於 config/config-set.json。",
+    basicDesc: "設定登入密碼、Web 主控台連接埠與壓測出站網路卡；設定儲存於 config/config-set.json。",
     basicPassword: "登入密碼（留空則不啟用登入）",
     basicPort: "Web 主控台連接埠",
-    basicHint: "儲存後立即切換至新連接埠（Docker 需同步對應連接埠）。忘記密碼時刪除 config 資料夾中的 config-set.json 即可清除密碼與自訂連接埠。",
-    saveBasic: "儲存基礎設定",
+    basicHint: "儲存後立即切換至新連接埠（Docker 需同步對應連接埠）並套用所選網路卡。忘記密碼時刪除 config 資料夾中的 config-set.json 即可清除密碼、自訂連接埠與網路卡選擇。",
+    basicInterface: "壓測出站網路卡",
+    basicInterfaceAuto: "自動選擇（系統預設）",
+    basicInterfaceNone: "未偵測到可用網路卡，請點擊重新整理網路卡",
+    basicInterfaceHint: "多網卡環境請選擇用於發起壓測要求的網路卡（綁定出站來源 IP）。選擇錯誤可能導致壓測要求無法發出或無法連線目標，建議先點擊「測試網路卡」驗證能否 GET 到 Bing 隨機圖片。「自動選擇」由系統決定出站網路卡。",
+    btnRefreshInterfaces: "重新整理網路卡",
+    btnTestInterface: "測試網路卡",
+    btnTestInterfaceBusy: "測試中…",
+    msgInterfaceRefresh: "已重新整理網路卡清單，共 {n} 個可用網路卡",
+    msgInterfaceTestOK: "網路卡測試成功 · HTTP {status} · 圖片 {bytes} 位元組 · 耗時 {ms} ms",
+    msgInterfaceTestFail: "網路卡測試失敗：{err}",
+    msgInterfaceMissing: "所選網路卡已不存在，請重新整理後再選擇",
+    saveBasic: "儲存設定",
     showPassword: "顯示",
     hidePassword: "隱藏",
     msgBasicSaved: "基礎設定已儲存",
@@ -1989,10 +2044,21 @@ const I18N = {
     settingsBasicTab: "Configuración básica",
     settingsCacheTab: "Limpiar caché",
     basicSettings: "Configuración básica",
-    basicDesc: "Configure la contraseña de acceso y el puerto de la consola web; se guarda en config/config-set.json.",
+    basicDesc: "Configure la contraseña de acceso, el puerto de la consola web y la interfaz de red saliente; se guarda en config/config-set.json.",
     basicPassword: "Contraseña de acceso (vacío desactiva el acceso)",
     basicPort: "Puerto de la consola web",
-    basicHint: "El puerto cambia al instante (en Docker debe mapear el nuevo puerto). Si olvida la contraseña, elimine config/config-set.json para borrar contraseña y puerto personalizado.",
+    basicHint: "Guardar cambia el puerto al instante (en Docker mapee el nuevo puerto) y aplica la interfaz elegida. Elimine config/config-set.json para borrar la contraseña, el puerto y la interfaz seleccionada.",
+    basicInterface: "Interfaz de red saliente",
+    basicInterfaceAuto: "Selección automática (predeterminada)",
+    basicInterfaceNone: "No se detectaron interfaces; haga clic en Actualizar interfaces",
+    basicInterfaceHint: "En equipos con varias tarjetas de red, elija la interfaz desde la que se envían las peticiones de prueba (vincula la IP de origen). Una elección incorrecta puede impedir las peticiones; use Probar interfaz para verificar la descarga de una imagen aleatoria de Bing.",
+    btnRefreshInterfaces: "Actualizar interfaces",
+    btnTestInterface: "Probar interfaz",
+    btnTestInterfaceBusy: "Probando…",
+    msgInterfaceRefresh: "Interfaces actualizadas: {n} disponibles",
+    msgInterfaceTestOK: "Prueba correcta · HTTP {status} · {bytes} bytes · {ms} ms",
+    msgInterfaceTestFail: "Prueba fallida: {err}",
+    msgInterfaceMissing: "La interfaz seleccionada ya no existe; actualice la lista",
     saveBasic: "Guardar configuración",
     showPassword: "Mostrar",
     hidePassword: "Ocultar",
@@ -2319,6 +2385,13 @@ function applyLang(next) {
   renderTokenTable();
   applyChartPreset();
   updateTokenEditMode();
+  const ifaceSel = $('setBasicInterface');
+  if (ifaceSel && ifaceSel.options.length) {
+    const cur = ifaceSel.value;
+    const autoOpt = ifaceSel.querySelector('option[value=""]');
+    if (autoOpt) autoOpt.textContent = t(autoOpt.dataset.kind === 'none' ? 'basicInterfaceNone' : 'basicInterfaceAuto');
+    ifaceSel.value = cur;
+  }
   if (!$('clientResult').hidden) renderShareInfo(lastRelayInfo);
 }
 
@@ -3947,16 +4020,91 @@ function setBasicMsg(text, ok) {
   el.textContent = text || '';
   el.classList.toggle('ok', !!ok);
 }
+function setIfaceMsg(text, ok) {
+  const el = $('ifaceMessage');
+  if (!el) return;
+  el.textContent = text || '';
+  el.classList.toggle('ok', !!ok);
+}
+async function refreshInterfaces(preferred) {
+  const sel = $('setBasicInterface');
+  if (!sel) return [];
+  try {
+    const d = await api('/api/interfaces');
+    const list = Array.isArray(d.interfaces) ? d.interfaces : [];
+    const usable = list.filter((i) => i.ip);
+    const chosen = preferred !== undefined ? preferred : (d.selected || '');
+    const keep = chosen && usable.some((i) => i.name === chosen) ? chosen : '';
+    sel.innerHTML = '';
+    if (!usable.length) {
+      const none = document.createElement('option');
+      none.value = '';
+      none.dataset.kind = 'none';
+      none.textContent = t('basicInterfaceNone');
+      sel.appendChild(none);
+      sel.value = '';
+      return usable;
+    }
+    const auto = document.createElement('option');
+    auto.value = '';
+    auto.dataset.kind = 'auto';
+    auto.textContent = t('basicInterfaceAuto');
+    sel.appendChild(auto);
+    for (const it of usable) {
+      const opt = document.createElement('option');
+      opt.value = it.name;
+      opt.textContent = it.name + ' — ' + it.ip;
+      if (!it.up) opt.textContent += ' (DOWN)';
+      sel.appendChild(opt);
+    }
+    sel.value = keep;
+    if (chosen && !keep) setIfaceMsg(t('msgInterfaceMissing'), false);
+    return usable;
+  } catch (e) {
+    setIfaceMsg(t('msgBasicFail') + e.message, false);
+    return [];
+  }
+}
+async function testSelectedInterface() {
+  const btn = $('btnTestInterface');
+  const sel = $('setBasicInterface');
+  if (!btn || !sel) return;
+  const name = sel.value;
+  btn.disabled = true;
+  btn.textContent = t('btnTestInterfaceBusy');
+  setIfaceMsg('', false);
+  try {
+    const r = await api('/api/interfaces/test', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name }),
+    });
+    if (r.ok) {
+      setIfaceMsg(t('msgInterfaceTestOK')
+        .replace('{status}', r.status || 200)
+        .replace('{bytes}', r.bytes || 0)
+        .replace('{ms}', r.elapsedMs || 0), true);
+    } else {
+      setIfaceMsg(t('msgInterfaceTestFail').replace('{err}', r.error || 'HTTP error'), false);
+    }
+  } catch (err) {
+    setIfaceMsg(t('msgInterfaceTestFail').replace('{err}', err.message), false);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = t('btnTestInterface');
+  }
+}
 async function loadBasicSettings() {
   try {
     const d = await api('/api/basic');
     if (document.activeElement !== $('setBasicPassword')) $('setBasicPassword').value = d.password || '';
     if (document.activeElement !== $('setBasicPort')) $('setBasicPort').value = d.port || 9445;
+    await refreshInterfaces(d.interface || '');
   } catch (e) {}
 }
 async function saveBasicSettings() {
   const password = $('setBasicPassword').value;
   const port = parseInt($('setBasicPort').value, 10);
+  const iface = $('setBasicInterface') ? $('setBasicInterface').value : '';
   if (!port || port < 1 || port > 65535) {
     setBasicMsg(t('msgPortInvalid'), false);
     return;
@@ -3964,7 +4112,7 @@ async function saveBasicSettings() {
   try {
     const d = await api('/api/basic', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ password, port }),
+      body: JSON.stringify({ password, port, interface: iface }),
     });
     setBasicMsg(t('msgBasicSaved'), true);
     const curPort = parseInt(location.port, 10) || (location.protocol === 'https:' ? 443 : 80);
@@ -4351,6 +4499,11 @@ function bindUI() {
     if (window.confirm(t('restoreConfirm'))) clearCache('restore');
   });
   $('btnSaveBasic').addEventListener('click', saveBasicSettings);
+  $('btnRefreshInterfaces').addEventListener('click', async () => {
+    const usable = await refreshInterfaces();
+    setIfaceMsg(t('msgInterfaceRefresh').replace('{n}', usable.length), usable.length > 0);
+  });
+  $('btnTestInterface').addEventListener('click', testSelectedInterface);
   $('btnToggleBasicPwd').addEventListener('click', () => {
     const inp = $('setBasicPassword');
     const show = inp.type === 'password';

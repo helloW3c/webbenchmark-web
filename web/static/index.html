@@ -489,7 +489,7 @@
           <div class="settings-grid">
             <div class="settings-card">
               <h3 data-i18n="basicSettings">基础设置</h3>
-              <p class="settings-desc" data-i18n="basicDesc">设置进入控制台的登录密码与 Web 控制台监听端口；配置保存在 config/config-set.json。</p>
+              <p class="settings-desc" data-i18n="basicDesc">设置登录密码、Web 控制台监听端口与压测出站网卡；配置保存在 config/config-set.json。</p>
               <div class="form-grid">
                 <div class="field">
                   <label for="setBasicPassword" data-i18n="basicPassword">登录密码（留空则不启用登录）</label>
@@ -503,9 +503,19 @@
                   <input id="setBasicPort" type="number" min="1" max="65535" value="9445">
                 </div>
               </div>
-              <div class="field-hint" data-i18n="basicHint">保存后立即切换到新端口（Docker 需同步映射该端口）。忘记密码时删除 config 文件夹中的 config-set.json 即可清除密码与自定义端口。</div>
+              <div class="field iface-field">
+                <label for="setBasicInterface" data-i18n="basicInterface">压测出站网卡</label>
+                <div class="field-row iface-row">
+                  <select id="setBasicInterface" class="iface-select"></select>
+                  <button id="btnRefreshInterfaces" class="btn btn-ghost btn-sm" type="button" data-i18n="btnRefreshInterfaces">刷新网卡</button>
+                  <button id="btnTestInterface" class="btn btn-ghost btn-sm" type="button" data-i18n="btnTestInterface">测试网卡</button>
+                </div>
+                <div class="field-hint" data-i18n="basicInterfaceHint">多网卡环境请选择用于发起压测请求的网卡（绑定出站源 IP）。选择错误可能导致压测请求无法发出或无法访问目标，建议先点击「测试网卡」验证能否 GET 到 Bing 随机图片。「自动选择」由系统决定出站网卡。</div>
+                <div id="ifaceMessage" class="form-message" aria-live="polite"></div>
+              </div>
+              <div class="field-hint" data-i18n="basicHint">保存后立即切换到新端口（Docker 需同步映射该端口）并应用所选网卡。忘记密码时删除 config 文件夹中的 config-set.json 即可清除密码、自定义端口与网卡选择。</div>
               <div class="action-bar settings-actions">
-                <button id="btnSaveBasic" class="btn btn-primary" type="button" data-i18n="saveBasic">保存基础设置</button>
+                <button id="btnSaveBasic" class="btn btn-primary" type="button" data-i18n="saveBasic">保存设置</button>
               </div>
               <div id="basicMessage" class="form-message" aria-live="polite"></div>
             </div>
@@ -694,6 +704,7 @@
 
 <!-- 登录界面 -->
 <section id="loginView" class="login-view" hidden>
+  <div class="login-aura" aria-hidden="true"></div>
   <div class="login-card">
     <img class="logo" src="/lemon-bolt.svg" alt="WebBenchmark">
     <h2 data-i18n="loginTitle">请输入访问密码</h2>

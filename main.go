@@ -140,37 +140,25 @@ func (f ipFamily) String() string {
 }
 
 // newDialer 把连接重定向到 -i 给出的地址，端口沿用目标 URL 自己的端口，
-// 或者按 -4 / -6 只使用指定地址族。
+// 或者按 -4 / -6 只使用指定地址族；若基础设置指定了出站网卡，则绑定其 IPv4 作为源地址。
 func newDialer(ips ipArray, family ipFamily, rcvBuf int) func(ctx context.Context, network, addr string) (net.Conn, error) {
-	dialer := &net.Dialer{
-		Timeout:   30 * time.Second,
-		KeepAlive: 30 * time.Second,
-	}
-	// -rcvbuf 显式给内核接收缓冲设上限，是"内存比带宽更紧"时的取舍：
-	// 一旦设置，内核就不再按 BDP 自动调优，高 RTT 链路的单流速率会被压住。
-	if rcvBuf > 0 {
-		dialer.Control = func(_, _ string, c syscall.RawConn) error {
-			var setErr error
-			if err := c.Control(func(fd uintptr) { setErr = setRecvBuf(fd, rcvBuf) }); err != nil {
-				return err
-			}
-			return setErr
-		}
-	}
+	localIP := boundInterfaceIP()
+	tcpDialer, udpDialer, plainDialer := newBoundDialers(localIP, rcvBuf)
 	return func(ctx context.Context, network, addr string) (net.Conn, error) {
 		host, port, err := net.SplitHostPort(addr)
 		if err != nil {
 			// 拿不到端口时按原样连接，不要瞎猜 80/443。
-			return dialer.DialContext(ctx, network, addr)
+			return plainDialer.DialContext(ctx, network, addr)
 		}
+		d := chooseBoundDialer(ctx, network, host, localIP, ips, family, tcpDialer, udpDialer, plainDialer)
 		if len(ips) > 0 {
 			ip := ips[randIntn(len(ips))]
-			return dialer.DialContext(ctx, network, net.JoinHostPort(ip, port))
+			return d.DialContext(ctx, network, net.JoinHostPort(ip, port))
 		}
 		if family == familyAny {
-			return dialer.DialContext(ctx, network, addr)
+			return d.DialContext(ctx, network, addr)
 		}
-		return dialFamily(ctx, dialer, network, host, port, family)
+		return dialFamily(ctx, d, network, host, port, family)
 	}
 }
 
@@ -267,7 +255,7 @@ func newTransport(opts *benchOptions) roundTripperCloser {
 		MaxIdleConnsPerHost: 256,
 		IdleConnTimeout:     90 * time.Second,
 	}
-	if len(opts.customIP) > 0 || opts.family != familyAny || opts.recvBuf > 0 {
+	if len(opts.customIP) > 0 || opts.family != familyAny || opts.recvBuf > 0 || boundInterfaceIP() != "" {
 		tr.DialContext = newDialer(opts.customIP, opts.family, opts.recvBuf)
 	}
 	return tr

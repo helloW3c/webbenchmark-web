@@ -2,13 +2,13 @@
 
 | 项目 / Item | 内容 / Value |
 | --- | --- |
-| 文档版本 / Doc version | `0.14.12-web`（2027-01-01） |
+| 文档版本 / Doc version | `0.14.13-web`（2027-01-02） |
 | 产品 / Product | WebBenchmark Web Console（Docker Hub: `wc837/webbenchmark-web`；GitHub: `helloW3c/webbenchmark-web`） |
 | 上游引擎 / Upstream core | [maintell/webBenchmark](https://github.com/maintell/webBenchmark) v0.14（MIT） |
 | 状态 / Status | 已实现并验收 / Implemented and verified |
 | 读者 / Audience | 产品、研发、测试、部署运维 / Product, engineering, QA, operations |
 
-> 本文档定义 `0.14.12-web` 的功能需求、交互规则、接口契约与验收标准。中文在前，English follows.
+> 本文档定义 `0.14.13-web` 的功能需求、交互规则、接口契约与验收标准。中文在前，English follows.
 
 ---
 
@@ -18,7 +18,7 @@
 
 已有的 Web 压测控制台支持多任务标签页、六语言界面、明暗主题与条件停止，但当并行任务数量增加、或需要把压测负载分摊到多台局域网主机时，操作者缺少「一屏掌握全局」的总览入口，也无法从一台控制端统一向多台机器下发任务。
 
-`0.14.12-web` 的目标：
+`0.14.13-web` 的目标：
 
 1. **全局可观测**：提供默认首页总仪表盘，汇总本机与所有远程任务的实时吞吐量、请求结果与资源指标，并以可分页表格检索全部任务。
 2. **分布式可控**：提供客户端 / 服务端设置页，以分享码建立主机信任关系，支持从服务端勾选本机与多台远程主机并一键下发同一压测配置。
@@ -161,6 +161,16 @@
 | FR-13-2 | 后台每 15 秒探测服务器在线状态并广播；离线后按 1/5/15/30 分钟与 1/2/5/12/24/48/72 小时分档显示离线时长（超过 72 小时显示「离线 72 小时以上」），六语言同步 |
 | FR-13-3 | 「分享链接管理」新增「端口」列，支持行内编辑每条链接对外监听端口；后端按端口启动监听并依据请求端口做 token 鉴权隔离，未指定端口（0）的链接跟随全局分享端口，删除链接后自动关闭不再使用的额外端口 |
 
+### FR-14 出站网卡选择、连通性测试与登录页动效（0.14.13）
+
+| 编号 | 需求 |
+| --- | --- |
+| FR-14-1 | 基本设置提供网卡下拉框、刷新网卡、测试网卡与保存设置四个功能位；列出所有非回环网卡及 IPv4，默认自动选择，选中网卡持久化至 `config/config-set.json` 的 `interface` 字段 |
+| FR-14-2 | 所选网卡在底层 `net.Dialer.LocalAddr` 绑定出站源 IP，覆盖 HTTP/1.1、HTTP/2、HTTP/3（QUIC UDP 独立绑定），保留 `-i` / `-4/-6` / `-rcvbuf` 语义且不改变分享码本机 IP 识别 |
+| FR-14-3 | 测试网卡用所选网卡 GET Bing 每日图片接口解析随机图片地址并实际下载，校验 HTTP 200 与字节非空，显示状态码、大小与耗时；图片 URL 限定 Bing 域名白名单，10 秒超时且串行执行 |
+| FR-14-4 | 网卡选择处显示六语言风险提示，说明多网卡选错可能导致程序无法运行并建议先测试；登录页加入柠檬闪电柔和动效（纯 CSS、≤0.6s、支持 `prefers-reduced-motion`、不影响登录逻辑） |
+| FR-14-5 | 安全约束：远程下发 header `X-WebBench-Remote: 1` 仅允许访问任务下发路径白名单，管理类接口必须经控制台会话鉴权 |
+
 ## 5. 非功能需求
 
 | 类别 | 要求 |
@@ -169,7 +179,7 @@
 | 隔离性 | 每个任务在独立子进程中运行并分配独立 loopback 端口；单任务异常不影响其他任务与父进程 |
 | 资源 | 镜像 `linux/amd64`、非 root 运行、约 18 MB；前端资源 `go:embed` 内嵌，无外部静态文件依赖 |
 | 安全 | 远程下发支持密码鉴权；分享码不外泄密码以外的敏感信息；仅限授权目标压测 |
-| 可用性 | 已发布 Docker Hub 镜像 `0.14.12` / `latest` 与 GitHub Release `v0.14.12-web`（源码包、离线镜像、SHA256 校验和） |
+| 可用性 | 已发布 Docker Hub 镜像 `0.14.13` / `latest` 与 GitHub Release `v0.14.13-web`（源码包、离线镜像、SHA256 校验和） |
 
 ## 6. 交互规则与边界条件
 
@@ -384,6 +394,16 @@ The existing web benchmarking console provides multi-task tabs, six languages, l
 | FR-13-2 | Server reachability is probed and broadcast every 15 seconds; offline duration is shown in buckets of 1/5/15/30 minutes and 1/2/5/12/24/48/72 hours (shown as "offline 72+ hours" beyond that) consistently across six languages |
 | FR-13-3 | **Share link management** adds a **Port** column with inline editing per link; the backend listens on each port and isolates token authentication by request port, links without an explicit port (0) follow the global share port, and unused extra listeners are closed when links are removed |
 
+### FR-14 Outbound Interface Selection, Connectivity Test and Login Motion (0.14.13)
+
+| ID | Requirement |
+| --- | --- |
+| FR-14-1 | Basic Settings exposes four controls: interface dropdown, Refresh interfaces, Test interface and Save settings; lists all non-loopback NICs with IPv4, defaults to auto-select, and persists the choice in `config/config-set.json` (`interface`) |
+| FR-14-2 | The selected NIC is bound as the outbound source IP via `net.Dialer.LocalAddr` across HTTP/1.1, HTTP/2 and HTTP/3 (QUIC UDP bound separately), preserving `-i` / `-4/-6` / `-rcvbuf` semantics and leaving share-code local IP detection unchanged |
+| FR-14-3 | Test interface uses the selected NIC to GET the Bing daily image API and download the random image, verifying HTTP 200 and non-empty bytes with status, size and elapsed time; image URL restricted to a Bing-host allowlist, 10 s timeout and serialized |
+| FR-14-4 | Six-language guidance warns that picking the wrong NIC on multi-NIC hosts may prevent the program from running and recommends testing first; login page adds gentle lemon-bolt CSS motion (≤0.6 s, honors `prefers-reduced-motion`, no impact on login logic) |
+| FR-14-5 | Security: `X-WebBench-Remote: 1` is allowed only on the task-dispatch path allowlist; admin APIs always require console session authentication |
+
 ## 5. Non-Functional Requirements
 
 | Category | Requirement |
@@ -392,7 +412,7 @@ The existing web benchmarking console provides multi-task tabs, six languages, l
 | Isolation | Each task runs in a separate child process on its own loopback port; a failing task does not affect others or the parent |
 | Footprint | `linux/amd64` image, non-root user, ~18 MB; frontend embedded via `go:embed`, no external static assets |
 | Security | Password authentication for remote dispatch; no sensitive data beyond the password in share codes; authorized targets only |
-| Availability | Published Docker Hub tags `0.14.12` / `latest` and GitHub Release `v0.14.12-web` with source archives, offline image and SHA256 checksums |
+| Availability | Published Docker Hub tags `0.14.13` / `latest` and GitHub Release `v0.14.13-web` with source archives, offline image and SHA256 checksums |
 
 ## 6. Interaction Rules and Edge Cases
 

@@ -28,15 +28,17 @@ var (
 )
 
 type basicConfig struct {
-	Password string `json:"password"`
-	Port     int    `json:"port"`
+	Password  string `json:"password"`
+	Port      int    `json:"port"`
+	Interface string `json:"interface,omitempty"`
 }
 
-// basicStore 管理登录密码、自定义端口与会话令牌。
+// basicStore 管理登录密码、自定义端口、出站网卡与会话令牌。
 type basicStore struct {
 	mu            sync.Mutex
 	password      string
 	port          int // 0 表示沿用启动监听端口
+	iface         string // 空表示由系统自动选择出站网卡
 	defaultPort   int
 	configModTime time.Time
 	configExists  bool
@@ -78,15 +80,36 @@ func (s *basicStore) hasPassword() bool {
 
 func (s *basicStore) view() map[string]interface{} {
 	s.mu.Lock()
+	iface := s.iface
 	defer s.mu.Unlock()
+	ip, _ := interfaceIPByName(iface)
 	return map[string]interface{}{
 		"password":    s.password,
 		"port":        s.effectivePortLocked(),
+		"interface":   iface,
+		"interfaceIP": ip,
+		"interfaces":  listNetworkInterfaces(),
 		"defaultPort": s.defaultPort,
 		"configPath":  basicConfigPath,
 		"hasPassword": s.password != "",
 		"configFound": s.configExists,
 	}
+}
+
+// selectedInterface 返回当前保存的出站网卡名（空表示自动选择）。
+func (s *basicStore) selectedInterface() string {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return s.iface
+}
+
+// boundInterfaceIP 返回当前选中网卡的 IPv4 地址，供底层拨号器绑定源 IP。
+func boundInterfaceIP() string {
+	if basicSettings == nil {
+		return ""
+	}
+	ip, _ := interfaceIPByName(basicSettings.selectedInterface())
+	return ip
 }
 
 func (s *basicStore) effectivePortLocked() int {
@@ -137,12 +160,14 @@ func (s *basicStore) reloadFromFile() {
 	if err != nil {
 		s.password = ""
 		s.port = 0
+		s.iface = ""
 		s.configExists = false
 		s.configModTime = time.Time{}
 		s.sessions = make(map[string]time.Time)
 	} else {
 		s.password = cfg.Password
 		s.port = cfg.Port
+		s.iface = cfg.Interface
 		s.configExists = true
 		s.configModTime = info.ModTime()
 	}
@@ -254,25 +279,31 @@ func (s *basicStore) authorized(r *http.Request) bool {
 	return s.validSession(token)
 }
 
-func (s *basicStore) update(password string, port int) (map[string]interface{}, error) {
+func (s *basicStore) update(password string, port int, iface string) (map[string]interface{}, error) {
 	if len(password) > 64 {
 		return nil, fmt.Errorf("password must be 0-64 characters")
 	}
 	if port != 0 && (port < 1 || port > 65535) {
 		return nil, fmt.Errorf("invalid port")
 	}
+	if _, err := interfaceIPByName(iface); err != nil {
+		return nil, err
+	}
+	iface = strings.TrimSpace(iface)
 	s.mu.Lock()
 	oldPort := s.effectivePortLocked()
+	prevPassword, prevPort, prevIface := s.password, s.port, s.iface
 	s.password = password
 	s.port = port
+	s.iface = iface
 	s.sessions = make(map[string]time.Time)
 	newPort := s.effectivePortLocked()
 	onPort := s.onPortChange
 	s.mu.Unlock()
-	if err := writeBasicFile(basicConfig{Password: password, Port: port}); err != nil {
+	if err := writeBasicFile(basicConfig{Password: password, Port: port, Interface: iface}); err != nil {
 		// 写盘失败则回滚内存状态，避免重启后行为不一致。
 		s.mu.Lock()
-		s.password, s.port = "", 0
+		s.password, s.port, s.iface = prevPassword, prevPort, prevIface
 		s.mu.Unlock()
 		return nil, fmt.Errorf("write config failed: %w", err)
 	}
@@ -298,6 +329,7 @@ func (s *basicStore) restore() error {
 	onPort := s.onPortChange
 	s.password = ""
 	s.port = 0
+	s.iface = ""
 	s.sessions = make(map[string]time.Time)
 	s.configExists = false
 	s.configModTime = time.Time{}
@@ -314,11 +346,23 @@ func (s *basicStore) restore() error {
 	return nil
 }
 
+// isRemoteDispatchPath 限定远程下发可绕过控制台会话登录的路径范围。
+// 管理类接口（基础设置、网卡、缓存、授权链接等）必须通过控制台登录鉴权，
+// 避免伪造 X-WebBench-Remote: 1 绕过登录密码接管控制台。
+func isRemoteDispatchPath(p string) bool {
+	if p == "/api/health" || p == "/api/tasks" || p == "/api/stream" ||
+		p == "/api/start" || p == "/api/stop" || p == "/api/adjust" ||
+		p == "/api/status" || p == "/api/logs/clear" || p == "/api/export" {
+		return true
+	}
+	return strings.HasPrefix(p, "/api/tasks/")
+}
+
 func (s *basicStore) authMiddleware(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		p := r.URL.Path
-		// 远程下发请求由 X-WebBench-Token 独立鉴权，不受本实例登录密码影响。
-		if r.Header.Get("X-WebBench-Remote") == "1" {
+		// 仅任务下发与状态查询由 X-WebBench-Token 独立鉴权，不受本实例登录密码影响。
+		if r.Header.Get("X-WebBench-Remote") == "1" && isRemoteDispatchPath(p) {
 			next.ServeHTTP(w, r)
 			return
 		}
@@ -387,14 +431,15 @@ func (s *basicStore) registerAuthRoutes(mux *http.ServeMux) {
 			writeWebJSON(w, http.StatusOK, s.view())
 		case http.MethodPost:
 			var body struct {
-				Password string `json:"password"`
-				Port     int    `json:"port"`
+				Password  string `json:"password"`
+				Port      int    `json:"port"`
+				Interface string `json:"interface"`
 			}
 			if err := json.NewDecoder(io.LimitReader(r.Body, 1<<16)).Decode(&body); err != nil {
 				writeWebJSON(w, http.StatusBadRequest, map[string]string{"error": err.Error()})
 				return
 			}
-			view, err := s.update(body.Password, body.Port)
+			view, err := s.update(body.Password, body.Port, body.Interface)
 			if err != nil {
 				writeWebJSON(w, http.StatusBadRequest, map[string]string{"error": err.Error()})
 				return
@@ -403,6 +448,30 @@ func (s *basicStore) registerAuthRoutes(mux *http.ServeMux) {
 		default:
 			http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
 		}
+	})
+	mux.HandleFunc("/api/interfaces", func(w http.ResponseWriter, r *http.Request) {
+		if r.Method != http.MethodGet {
+			http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
+			return
+		}
+		writeWebJSON(w, http.StatusOK, map[string]interface{}{
+			"interfaces": listNetworkInterfaces(),
+			"selected":   s.selectedInterface(),
+		})
+	})
+	mux.HandleFunc("/api/interfaces/test", func(w http.ResponseWriter, r *http.Request) {
+		if r.Method != http.MethodPost {
+			http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
+			return
+		}
+		var body struct {
+			Name string `json:"name"`
+		}
+		if err := json.NewDecoder(io.LimitReader(r.Body, 1<<16)).Decode(&body); err != nil {
+			writeWebJSON(w, http.StatusBadRequest, map[string]string{"error": err.Error()})
+			return
+		}
+		writeWebJSON(w, http.StatusOK, testSelectedInterface(strings.TrimSpace(body.Name)))
 	})
 }
 

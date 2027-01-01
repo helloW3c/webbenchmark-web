@@ -529,18 +529,57 @@ tbody tr:hover { background: var(--row-hover); }
 .chart-preset:focus { border-color: var(--accent); }
 
 /* 登录页与忘记密码悬浮说明 */
-.login-view { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 24px; padding: 24px; }
+/* 出站网卡选择（基本设置） */
+.iface-field { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--border); }
+.iface-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.iface-select {
+  flex: 1 1 220px; min-width: 180px; padding: 9px 11px; border-radius: 8px;
+  border: 1px solid var(--border); background: var(--input-bg); color: var(--text);
+}
+.iface-field .field-hint { margin-top: 8px; }
+.iface-field .form-message { margin-top: 6px; }
+
+/* 登录页：柠檬闪电主题柔和动效（纯 CSS，低开销） */
+.login-view { position: relative; overflow: hidden; min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 24px; padding: 24px; }
+.login-aura {
+  position: absolute; left: 50%; top: 50%; width: 520px; height: 520px; margin: -260px 0 0 -260px;
+  border-radius: 50%; pointer-events: none;
+  background: radial-gradient(circle, rgba(251, 191, 36, .16), rgba(59, 130, 246, .10) 45%, transparent 72%);
+  filter: blur(18px); animation: loginAura 12s ease-in-out infinite alternate;
+}
+@keyframes loginAura {
+  from { transform: translate(-16%, -10%) scale(.96); opacity: .72; }
+  to { transform: translate(14%, 10%) scale(1.06); opacity: 1; }
+}
 .login-card {
+  position: relative; z-index: 1;
   width: min(420px, 100%); display: flex; flex-direction: column; gap: 14px;
   padding: 28px; border-radius: var(--radius); background: var(--surface);
   border: 1px solid var(--border); box-shadow: 0 12px 32px rgba(0, 0, 0, .16);
+  animation: loginEnter .55s cubic-bezier(.22, .68, .32, 1) both;
+  transition: box-shadow .3s ease, transform .3s ease;
 }
-.login-card .logo { align-self: flex-start; width: 56px; height: 56px; }
+.login-card:hover { box-shadow: 0 18px 44px rgba(0, 0, 0, .20), 0 0 0 1px rgba(251, 191, 36, .18); }
+@keyframes loginEnter {
+  from { opacity: 0; transform: translateY(14px) scale(.985); }
+  to { opacity: 1; transform: none; }
+}
+.login-card .logo { align-self: flex-start; width: 56px; height: 56px; animation: logoPulse 3.6s ease-in-out infinite; }
+@keyframes logoPulse {
+  0%, 100% { filter: drop-shadow(0 0 0 rgba(251, 191, 36, 0)); }
+  50% { filter: drop-shadow(0 0 8px rgba(251, 191, 36, .45)); }
+}
 .login-card h2 { margin: 0; text-align: left; }
 .login-card input[type="password"], .login-card input[type="text"] {
   width: 100%; padding: 9px 11px; border-radius: 8px; border: 1px solid var(--border); background: var(--input-bg);
+  transition: border-color .2s ease, box-shadow .2s ease;
 }
-.login-card .btn-primary { width: 100%; }
+.login-card input[type="password"]:focus, .login-card input[type="text"]:focus {
+  outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(59, 130, 246, .18);
+}
+.login-card .btn-primary { width: 100%; transition: transform .18s ease, box-shadow .18s ease; }
+.login-card .btn-primary:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 8px 18px rgba(59, 130, 246, .28); }
+.login-card .btn-primary:active:not(:disabled) { transform: translateY(0); }
 .forgot-wrap { position: relative; display: flex; justify-content: flex-start; }
 .forgot-link { border: none; background: none; color: var(--accent); cursor: pointer; font-size: 12px; padding: 4px; }
 .forgot-link:hover { text-decoration: underline; }
@@ -602,4 +641,9 @@ tbody tr:hover { background: var(--row-hover); }
   body.drawer-collapsed .drawer-section-label, body.drawer-collapsed .drawer-foot,
   body.drawer-collapsed .task-check, body.drawer-collapsed .tab-close, body.drawer-collapsed .tab-rename { display: none; }
   .copyright { padding: 10px 12px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .login-aura, .login-card, .login-card .logo { animation: none !important; }
+  .login-card, .login-card input, .login-card .btn-primary { transition: none !important; }
 }

@@ -62,6 +62,7 @@ type master struct {
 	order      []string
 	history    []taskView
 	usedTokens map[string]int64
+	persistWG  sync.WaitGroup
 }
 
 // nodeRuntime 是节点在主控内存里的全部状态。
@@ -243,6 +244,8 @@ func newMaster(opts masterOptions) (*master, error) {
 }
 
 func (m *master) close() {
+	// 等待异步任务历史落盘完成后再关闭，避免丢失最后一次写入或留下临时文件。
+	m.persistWG.Wait()
 	if m.audit != nil {
 		m.audit.Close()
 	}
@@ -813,7 +816,11 @@ func (m *master) maybeFinalizeLocked(t *taskRuntime) {
 		"requests": view.Totals.Requests, "failed": view.Totals.Failed,
 		"bytes": view.Totals.Bytes, "peakRps": view.Totals.PeakRPS,
 	})
-	go m.persistTask(view)
+	m.persistWG.Add(1)
+	go func() {
+		defer m.persistWG.Done()
+		m.persistTask(view)
+	}()
 }
 
 func (m *master) pushHistoryLocked(v taskView) {
