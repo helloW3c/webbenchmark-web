@@ -294,6 +294,14 @@ const I18N = {
     colServerNote: "备注",
     colServerCode: "分享码",
     colServerStatus: "状态",
+    colServerUsage: '已用下载量',
+    colTokenPort: '端口',
+    btnResetUsage: '重置用量',
+    offlineFor: '离线 {n}以上',
+    unitMinute: '分钟',
+    unitHour: '小时',
+    msgUsageReset: '已重置该服务器下载量',
+    msgPortUpdated: '端口已更新',
     btnServerAll: "全选",
     btnServerInvert: "反选",
     btnServerDeleteSelected: "删除选中",
@@ -636,6 +644,14 @@ const I18N = {
     colServerNote: "Note",
     colServerCode: "Share code",
     colServerStatus: "Status",
+    colServerUsage: 'Downloaded',
+    colTokenPort: 'Port',
+    btnResetUsage: 'Reset usage',
+    offlineFor: 'Offline {n}+',
+    unitMinute: 'min',
+    unitHour: 'h',
+    msgUsageReset: 'Server download usage reset',
+    msgPortUpdated: 'Port updated',
     btnServerAll: "Select all",
     btnServerInvert: "Invert",
     btnServerDeleteSelected: "Delete selected",
@@ -978,6 +994,14 @@ const I18N = {
     colServerNote: "メモ",
     colServerCode: "共有コード",
     colServerStatus: "状態",
+    colServerUsage: 'ダウンロード量',
+    colTokenPort: 'ポート',
+    btnResetUsage: '使用量をリセット',
+    offlineFor: 'オフライン {n} 以上',
+    unitMinute: '分',
+    unitHour: '時間',
+    msgUsageReset: 'サーバーのダウンロード量をリセットしました',
+    msgPortUpdated: 'ポートを更新しました',
     btnServerAll: "すべて選択",
     btnServerInvert: "反転",
     btnServerDeleteSelected: "選択を削除",
@@ -1320,6 +1344,14 @@ const I18N = {
     colServerNote: "Примечание",
     colServerCode: "Код доступа",
     colServerStatus: "Статус",
+    colServerUsage: 'Загружено',
+    colTokenPort: 'Порт',
+    btnResetUsage: 'Сбросить',
+    offlineFor: 'Не в сети более {n}',
+    unitMinute: 'мин',
+    unitHour: 'ч',
+    msgUsageReset: 'Использование сервера сброшено',
+    msgPortUpdated: 'Порт обновлён',
     btnServerAll: "Выбрать все",
     btnServerInvert: "Инвертировать",
     btnServerDeleteSelected: "Удалить выбранные",
@@ -1662,6 +1694,14 @@ const I18N = {
     colServerNote: "備註",
     colServerCode: "分享碼",
     colServerStatus: "狀態",
+    colServerUsage: '已用下載量',
+    colTokenPort: '連接埠',
+    btnResetUsage: '重設用量',
+    offlineFor: '離線 {n}以上',
+    unitMinute: '分鐘',
+    unitHour: '小時',
+    msgUsageReset: '已重設該伺服器下載量',
+    msgPortUpdated: '連接埠已更新',
     btnServerAll: "全選",
     btnServerInvert: "反選",
     btnServerDeleteSelected: "刪除選取",
@@ -2004,6 +2044,14 @@ const I18N = {
     colServerNote: "Nota",
     colServerCode: "Código de acceso",
     colServerStatus: "Estado",
+    colServerUsage: 'Descargado',
+    colTokenPort: 'Puerto',
+    btnResetUsage: 'Restablecer',
+    offlineFor: 'Sin conexión más de {n}',
+    unitMinute: 'min',
+    unitHour: 'h',
+    msgUsageReset: 'Uso del servidor restablecido',
+    msgPortUpdated: 'Puerto actualizado',
     btnServerAll: "Seleccionar todos",
     btnServerInvert: "Invertir",
     btnServerDeleteSelected: "Eliminar seleccionados",
@@ -3159,6 +3207,14 @@ function connectStream() {
       }
     } catch (err) {}
   });
+  eventSource.addEventListener('servers', (e) => {
+    try {
+      const d = JSON.parse(e.data);
+      relayServers = (d.servers || []).filter((s) => !s.error);
+      if (view === 'settings' && !document.querySelector('.note-input')) renderServerList();
+      renderHostBar();
+    } catch (err) {}
+  });
   eventSource.addEventListener('remote', (e) => {
     try {
       const d = JSON.parse(e.data);
@@ -3382,6 +3438,22 @@ function hostLabel(s) {
 }
 function hostKey(s) { return s.key || (s.host + ':' + (s.password || '')); }
 
+const OFFLINE_BUCKETS = [
+  [60, 1, 'unitMinute'], [300, 5, 'unitMinute'], [900, 15, 'unitMinute'], [1800, 30, 'unitMinute'],
+  [3600, 1, 'unitHour'], [7200, 2, 'unitHour'], [18000, 5, 'unitHour'], [43200, 12, 'unitHour'],
+  [86400, 24, 'unitHour'], [172800, 48, 'unitHour'], [259200, 72, 'unitHour'],
+];
+function offlineLabel(s) {
+  if (s.online) return t('hostOnline');
+  const last = s.lastSeenMs || 0;
+  const sec = last > 0 ? Math.floor((Date.now() - last) / 1000) : (s.offlineSec || 0);
+  if (sec < 60) return t('hostOffline');
+  let hit = null;
+  for (const b of OFFLINE_BUCKETS) if (sec >= b[0]) hit = b;
+  if (!hit) return t('hostOffline');
+  return t('offlineFor').replace('{n}', hit[1] + ' ' + t(hit[2]));
+}
+
 function renderHostBar() {
   const all = [{ key: 'local', label: t('localHost'), online: true }]
     .concat(relayServers.map((s) => ({ key: hostKey(s), label: hostLabel(s), online: !!s.online })));
@@ -3408,7 +3480,7 @@ function renderHostBar() {
     const dot = document.createElement('span');
     dot.className = h.online ? 'host-online' : 'host-offline';
     dot.textContent = h.online ? '●' : '○';
-    dot.title = h.online ? t('hostOnline') : t('hostOffline');
+    dot.title = offlineLabel(h);
     label.append(cb, txt, dot);
     list.appendChild(label);
   }
@@ -3608,14 +3680,33 @@ function renderServerList() {
     codeCell.title = key;
     tr.appendChild(codeCell);
 
+    const usageCell = document.createElement('td');
+    usageCell.textContent = formatBytes(s.bytesUsed || 0);
+    tr.appendChild(usageCell);
+
     const stCell = document.createElement('td');
     const st = document.createElement('span');
     st.className = s.online ? 'host-online' : 'host-offline';
-    st.textContent = s.online ? t('hostOnline') : t('hostOffline');
+    st.textContent = offlineLabel(s);
+    st.title = s.lastSeenMs ? new Date(s.lastSeenMs).toLocaleString() : '';
     stCell.appendChild(st); tr.appendChild(stCell);
 
     const acts = document.createElement('td');
     acts.className = 'row-actions';
+    const reset = document.createElement('button');
+    reset.type = 'button'; reset.className = 'row-btn'; reset.textContent = t('btnResetUsage');
+    reset.addEventListener('click', async () => {
+      try {
+        const res = await api('/api/relay/servers/usage', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ host: s.host }),
+        });
+        relayServers = (res.servers || []).filter((x) => !x.error);
+        renderServerList();
+        setServerMsg(t('msgUsageReset'), true);
+      } catch (err) { setServerMsg(err.message, false); }
+    });
+    acts.appendChild(reset);
     const del = document.createElement('button');
     del.type = 'button'; del.className = 'row-btn danger'; del.textContent = t('removeServer');
     del.addEventListener('click', () => {
@@ -3694,6 +3785,7 @@ function updateTokenEditMode() {
 function startEditToken(tk) {
   editingTokenId = tk.id;
   $('setPassword').value = tk.token;
+  $('setPort').value = tk.port || $('setPort').value;
   $('setLimitGB').checked = !!tk.limitGB;
   $('setLimitGBVal').value = tk.maxGB || 1;
   $('setLimitMinutes').checked = !!tk.limitMinutes;
@@ -3722,6 +3814,45 @@ function renderTokenTable() {
     chkCell.appendChild(chk); tr.appendChild(chkCell);
     const cell = (text) => { const c = document.createElement('td'); c.textContent = text; tr.appendChild(c); return c; };
     cell(tk.token || t('tokenPasswordless'));
+    const portCell = document.createElement('td');
+    const renderPortView = () => {
+      portCell.innerHTML = '';
+      const span = document.createElement('span');
+      span.textContent = String(tk.port || '');
+      span.style.cursor = 'pointer';
+      const edit = document.createElement('button');
+      edit.type = 'button'; edit.className = 'row-btn'; edit.textContent = t('btnEditToken');
+      edit.style.marginLeft = '6px';
+      const openEditor = () => {
+        portCell.innerHTML = '';
+        const input = document.createElement('input');
+        input.type = 'number'; input.className = 'port-input'; input.min = '1'; input.max = '65535';
+        input.value = String(tk.port || '');
+        const save = document.createElement('button');
+        save.type = 'button'; save.className = 'row-btn'; save.textContent = t('btnSaveNote');
+        const cancel = document.createElement('button');
+        cancel.type = 'button'; cancel.className = 'row-btn'; cancel.textContent = t('btnCancelNote');
+        const commit = async () => {
+          const port = parseInt(input.value, 10);
+          if (!port || port < 1 || port > 65535) { setTokenMsg(t('msgPortInvalid'), false); return; }
+          const res = await tokenAction('update', { id: tk.id, port });
+          if (res) setTokenMsg(t('msgPortUpdated'), true);
+        };
+        save.addEventListener('click', commit);
+        input.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') commit();
+          if (e.key === 'Escape') renderPortView();
+        });
+        cancel.addEventListener('click', renderPortView);
+        portCell.append(input, save, cancel);
+        input.focus();
+      };
+      span.addEventListener('click', openEditor);
+      edit.addEventListener('click', openEditor);
+      portCell.append(span, edit);
+    };
+    renderPortView();
+    tr.appendChild(portCell);
     const st = document.createElement('td');
     const pill = document.createElement('span');
     pill.className = 'token-status ' + tk.status;
@@ -4103,9 +4234,9 @@ function bindUI() {
     const limits = validateLimitFields();
     if (!limits) return;
     try {
-      // 编辑已有链接：只更新 token 与限制，不改动对外端口。
+      // 编辑已有链接：更新 token、端口与限制。
       if (editingTokenId) {
-        const payload = Object.assign({ id: editingTokenId }, limits);
+        const payload = Object.assign({ id: editingTokenId, port }, limits);
         if (password === '') payload.clearToken = true;
         else payload.token = password;
         const res = await tokenAction('update', payload);
@@ -4141,7 +4272,8 @@ function bindUI() {
   $('btnAddToken').addEventListener('click', async () => {
     const limits = validateLimitFields();
     if (!limits) return;
-    const res = await tokenAction('create', limits);
+    const port = parseInt($('setPort').value, 10) || (lastRelayInfo && lastRelayInfo.port) || 0;
+    const res = await tokenAction('create', Object.assign({ port }, limits));
     if (res) setTokenMsg(t('msgTokenAdded'), true);
   });
   $('btnRefreshTokens').addEventListener('click', async () => {
@@ -4310,6 +4442,9 @@ function startApp() {
   loadBasicSettings();
   connectStream();
   setInterval(sampleOverview, 500);
+  setInterval(() => {
+    if (view === 'settings' && !document.querySelector('.note-input')) renderServerList();
+  }, 15000);
 }
 
 let loginBound = false;

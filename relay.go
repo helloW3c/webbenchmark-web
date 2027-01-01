@@ -25,13 +25,16 @@ type relayServer struct {
 
 // relayServerEntry 用于前端展示与错误提示。
 type relayServerEntry struct {
-	Host     string `json:"host"`
-	Password string `json:"password"`
-	Key      string `json:"key"`
-	Raw      string `json:"raw"`
-	Note     string `json:"note,omitempty"`
-	Online   bool   `json:"online"`
-	Error    string `json:"error,omitempty"`
+	Host       string `json:"host"`
+	Password   string `json:"password"`
+	Key        string `json:"key"`
+	Raw        string `json:"raw"`
+	Note       string `json:"note,omitempty"`
+	Online     bool   `json:"online"`
+	BytesUsed  uint64 `json:"bytesUsed"`
+	LastSeenMs int64  `json:"lastSeenMs"`
+	OfflineSec int64  `json:"offlineSec,omitempty"`
+	Error      string `json:"error,omitempty"`
 }
 
 // relayClientInfo 是客户端设置页生成的本机连接信息。
@@ -165,13 +168,70 @@ func (m *taskManager) setRelayListenPort(addr string) {
 	}
 }
 
+func (m *taskManager) effectiveRelayPortLocked() int {
+	if m.relayPort > 0 {
+		return m.relayPort
+	}
+	return m.relayListenPort
+}
+
+// tokenPortLocked 返回某条链接实际监听的端口；Port=0 的旧链接跟随全局分享端口。
+func (m *taskManager) tokenPortLocked(t *relayToken) int {
+	if t != nil && t.Port > 0 {
+		return t.Port
+	}
+	return m.effectiveRelayPortLocked()
+}
+
+func requestPort(r *http.Request) int {
+	_, ps, err := net.SplitHostPort(r.Host)
+	if err != nil {
+		return 0
+	}
+	p, _ := strconv.Atoi(ps)
+	return p
+}
+
+// ensureRelayPortLocked 为指定分享端口启动独立监听（需持有 relayMu）。
+func (m *taskManager) ensureRelayPortLocked(port int) error {
+	if port <= 0 || port == m.relayListenPort {
+		return nil
+	}
+	if _, ok := m.relayExtraListeners[port]; ok {
+		return nil
+	}
+	ln, err := net.Listen("tcp", fmt.Sprintf("0.0.0.0:%d", port))
+	if err != nil {
+		return fmt.Errorf("listen port %d failed: %w", port, err)
+	}
+	m.relayExtraListeners[port] = ln
+	go func() { _ = http.Serve(ln, m.handler()) }()
+	return nil
+}
+
+// pruneRelayListenersLocked 关闭已不再使用的额外分享端口监听（需持有 relayMu）。
+func (m *taskManager) pruneRelayListenersLocked() {
+	need := make(map[int]bool)
+	if p := m.effectiveRelayPortLocked(); p > 0 && p != m.relayListenPort {
+		need[p] = true
+	}
+	for _, t := range m.relayTokens {
+		if p := m.tokenPortLocked(t); p > 0 && p != m.relayListenPort {
+			need[p] = true
+		}
+	}
+	for port, ln := range m.relayExtraListeners {
+		if !need[port] {
+			_ = ln.Close()
+			delete(m.relayExtraListeners, port)
+		}
+	}
+}
+
 func (m *taskManager) relayInfo() relayClientInfo {
 	m.relayMu.Lock()
 	defer m.relayMu.Unlock()
-	port := m.relayPort
-	if port == 0 {
-		port = m.relayListenPort
-	}
+	port := m.effectiveRelayPortLocked()
 	ips := localIPv4Addresses()
 	return relayClientInfo{
 		Password:   m.relayPassword,
@@ -179,11 +239,11 @@ func (m *taskManager) relayInfo() relayClientInfo {
 		ListenPort: m.relayListenPort,
 		IPs:        ips,
 		Codes:      shareCodesFor(ips, port, m.relayPassword),
-		Extra:      m.relayExtraLn != nil,
+		Extra:      len(m.relayExtraListeners) > 0,
 	}
 }
 
-// updateRelayClient 保存客户端密码与端口，并按需开一个额外的对外监听端口。
+// updateRelayClient 保存客户端密码与默认分享端口，并按需维护额外的对外监听端口。
 func (m *taskManager) updateRelayClient(password string, port int) (relayClientInfo, error) {
 	if len(password) > 16 {
 		return relayClientInfo{}, fmt.Errorf("password must be 0-16 characters")
@@ -192,22 +252,14 @@ func (m *taskManager) updateRelayClient(password string, port int) (relayClientI
 		return relayClientInfo{}, fmt.Errorf("invalid port")
 	}
 	m.relayMu.Lock()
-	if m.relayExtraLn != nil {
-		_ = m.relayExtraLn.Close()
-		m.relayExtraLn = nil
-	}
-	if port != m.relayListenPort {
-		ln, err := net.Listen("tcp", fmt.Sprintf("0.0.0.0:%d", port))
-		if err != nil {
-			m.relayMu.Unlock()
-			return relayClientInfo{}, fmt.Errorf("listen port %d failed: %w", port, err)
-		}
-		m.relayExtraLn = ln
-		go func() { _ = http.Serve(ln, m.handler()) }()
+	if err := m.ensureRelayPortLocked(port); err != nil {
+		m.relayMu.Unlock()
+		return relayClientInfo{}, err
 	}
 	m.relayPassword = password
 	m.relayPort = port
-	m.syncPrimaryTokenLocked(password)
+	m.syncPrimaryTokenLocked(password, port)
+	m.pruneRelayListenersLocked()
 	ips := localIPv4Addresses()
 	info := relayClientInfo{
 		Password:   password,
@@ -215,7 +267,7 @@ func (m *taskManager) updateRelayClient(password string, port int) (relayClientI
 		ListenPort: m.relayListenPort,
 		IPs:        ips,
 		Codes:      shareCodesFor(ips, port, password),
-		Extra:      m.relayExtraLn != nil,
+		Extra:      len(m.relayExtraListeners) > 0,
 	}
 	m.relayMu.Unlock()
 	m.broadcastTokens()
@@ -267,7 +319,8 @@ func (m *taskManager) setRelayServerItems(items []serverConfigItem) []relayServe
 	return entries
 }
 
-// loadPersistedServers 启动时从 config/relay-servers.json 恢复服务器列表与备注。
+// loadPersistedServers 启动时从 config/relay-servers.json 恢复服务器列表与备注，
+// 并从 config/relay-usage.json 恢复累计下载量与最后在线时间。
 func (m *taskManager) loadPersistedServers() {
 	items := loadServerConfig()
 	servers := make([]relayServer, 0, len(items))
@@ -283,15 +336,18 @@ func (m *taskManager) loadPersistedServers() {
 	}
 	m.relayMu.Lock()
 	m.relayServers = servers
+	m.serverUsage = loadServerUsage()
 	m.relayMu.Unlock()
 }
 
+// relayServersWithStatus 探测各服务器在线状态，并附带累计下发下载量与离线时长。
 func (m *taskManager) relayServersWithStatus() []relayServerEntry {
 	m.relayMu.Lock()
 	servers := append([]relayServer(nil), m.relayServers...)
 	m.relayMu.Unlock()
 	entries := make([]relayServerEntry, 0, len(servers))
 	client := &http.Client{Timeout: 1500 * time.Millisecond}
+	now := time.Now().UnixMilli()
 	for _, rs := range servers {
 		e := relayServerEntry{Host: rs.Host, Password: rs.Password, Key: rs.Key, Raw: rs.Host + ":" + rs.Password, Note: rs.Note}
 		req, err := http.NewRequest(http.MethodGet, "http://"+rs.Host+"/api/health", nil)
@@ -303,9 +359,85 @@ func (m *taskManager) relayServersWithStatus() []relayServerEntry {
 				e.Online = resp.StatusCode == http.StatusOK
 			}
 		}
+		m.relayMu.Lock()
+		u := m.serverUsage[rs.Host]
+		if u == nil {
+			u = &serverUsage{Host: rs.Host}
+			m.serverUsage[rs.Host] = u
+		}
+		if e.Online {
+			u.LastSeenMs = now
+		}
+		e.BytesUsed = u.BytesUsed
+		e.LastSeenMs = u.LastSeenMs
+		m.relayMu.Unlock()
+		if !e.Online && e.LastSeenMs > 0 {
+			e.OfflineSec = (now - e.LastSeenMs) / 1000
+			if e.OfflineSec < 0 {
+				e.OfflineSec = 0
+			}
+		}
 		entries = append(entries, e)
 	}
 	return entries
+}
+
+func (m *taskManager) serversFrame() []byte {
+	data, _ := json.Marshal(map[string]interface{}{"servers": m.relayServersWithStatus()})
+	return []byte("event: servers\ndata: " + string(data) + "\n\n")
+}
+
+// refreshRelayServers 定期探测并广播服务器在线状态与用量，使离线时长分档实时刷新。
+func (m *taskManager) refreshRelayServers() {
+	m.broadcastFrame(m.serversFrame())
+}
+
+// addServerUsage 累加本控制台向指定服务器下发任务产生的下载量，并节流写盘。
+func (m *taskManager) addServerUsage(host string, delta uint64) {
+	if host == "" || delta == 0 {
+		return
+	}
+	m.relayMu.Lock()
+	u := m.serverUsage[host]
+	if u == nil {
+		u = &serverUsage{Host: host}
+		m.serverUsage[host] = u
+	}
+	u.BytesUsed += delta
+	save := time.Since(m.lastUsageSave) >= 5*time.Second
+	if save {
+		m.lastUsageSave = time.Now()
+	}
+	snapshot := make(map[string]*serverUsage, len(m.serverUsage))
+	for k, v := range m.serverUsage {
+		cp := *v
+		snapshot[k] = &cp
+	}
+	m.relayMu.Unlock()
+	if save {
+		_ = saveServerUsage(snapshot)
+	}
+}
+
+func (m *taskManager) resetServerUsage(host string) {
+	m.relayMu.Lock()
+	if u := m.serverUsage[host]; u != nil {
+		u.BytesUsed = 0
+	}
+	snapshot := make(map[string]*serverUsage, len(m.serverUsage))
+	for k, v := range m.serverUsage {
+		cp := *v
+		snapshot[k] = &cp
+	}
+	m.relayMu.Unlock()
+	_ = saveServerUsage(snapshot)
+}
+
+func (m *taskManager) clearServerUsage() {
+	m.relayMu.Lock()
+	m.serverUsage = make(map[string]*serverUsage)
+	m.relayMu.Unlock()
+	_ = clearServerUsageFile()
 }
 
 // findRelayServer 按完整分享码 key 查找；兼容仅传 host 的旧调用。

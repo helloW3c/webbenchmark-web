@@ -2,13 +2,13 @@
 
 | 项目 / Item | 内容 / Value |
 | --- | --- |
-| 文档版本 / Doc version | `0.14.11-web`（2026-12-31） |
+| 文档版本 / Doc version | `0.14.12-web`（2027-01-01） |
 | 产品 / Product | WebBenchmark Web Console（Docker Hub: `wc837/webbenchmark-web`；GitHub: `helloW3c/webbenchmark-web`） |
 | 上游引擎 / Upstream core | [maintell/webBenchmark](https://github.com/maintell/webBenchmark) v0.14（MIT） |
 | 状态 / Status | 已实现并验收 / Implemented and verified |
 | 读者 / Audience | 产品、研发、测试、部署运维 / Product, engineering, QA, operations |
 
-> 本文档定义 `0.14.11-web` 的功能需求、交互规则、接口契约与验收标准。中文在前，English follows.
+> 本文档定义 `0.14.12-web` 的功能需求、交互规则、接口契约与验收标准。中文在前，English follows.
 
 ---
 
@@ -18,7 +18,7 @@
 
 已有的 Web 压测控制台支持多任务标签页、六语言界面、明暗主题与条件停止，但当并行任务数量增加、或需要把压测负载分摊到多台局域网主机时，操作者缺少「一屏掌握全局」的总览入口，也无法从一台控制端统一向多台机器下发任务。
 
-`0.14.11-web` 的目标：
+`0.14.12-web` 的目标：
 
 1. **全局可观测**：提供默认首页总仪表盘，汇总本机与所有远程任务的实时吞吐量、请求结果与资源指标，并以可分页表格检索全部任务。
 2. **分布式可控**：提供客户端 / 服务端设置页，以分享码建立主机信任关系，支持从服务端勾选本机与多台远程主机并一键下发同一压测配置。
@@ -153,6 +153,14 @@
 | FR-12-3 | 自动识别到内网/私有 IP 时显示六语言提示，引导用户改为公网 IP 或域名；使用自定义地址时显示作用范围提示 |
 | FR-12-4 | 清理缓存三个按钮各自附带影响范围说明；流量/时长/日期三项限制输入框左右对齐；点击顶栏 Logo 或标题返回总仪表盘首页 |
 
+### FR-13 服务器用量与离线时长、分享链接独立端口（0.14.12）
+
+| 编号 | 需求 |
+| --- | --- |
+| FR-13-1 | 「已添加服务器」表格新增「已用下载量」列，按本控制台下发至该服务器的任务下载字节增量累计，并支持单行重置；用量与最后在线时间持久化至 `config/relay-usage.json`，一键还原 / 清理缓存时一并清空 |
+| FR-13-2 | 后台每 15 秒探测服务器在线状态并广播；离线后按 1/5/15/30 分钟与 1/2/5/12/24/48/72 小时分档显示离线时长（超过 72 小时显示「离线 72 小时以上」），六语言同步 |
+| FR-13-3 | 「分享链接管理」新增「端口」列，支持行内编辑每条链接对外监听端口；后端按端口启动监听并依据请求端口做 token 鉴权隔离，未指定端口（0）的链接跟随全局分享端口，删除链接后自动关闭不再使用的额外端口 |
+
 ## 5. 非功能需求
 
 | 类别 | 要求 |
@@ -161,7 +169,7 @@
 | 隔离性 | 每个任务在独立子进程中运行并分配独立 loopback 端口；单任务异常不影响其他任务与父进程 |
 | 资源 | 镜像 `linux/amd64`、非 root 运行、约 18 MB；前端资源 `go:embed` 内嵌，无外部静态文件依赖 |
 | 安全 | 远程下发支持密码鉴权；分享码不外泄密码以外的敏感信息；仅限授权目标压测 |
-| 可用性 | 已发布 Docker Hub 镜像 `0.14.11` / `latest` 与 GitHub Release `v0.14.11-web`（源码包、离线镜像、SHA256 校验和） |
+| 可用性 | 已发布 Docker Hub 镜像 `0.14.12` / `latest` 与 GitHub Release `v0.14.12-web`（源码包、离线镜像、SHA256 校验和） |
 
 ## 6. 交互规则与边界条件
 
@@ -368,6 +376,14 @@ The existing web benchmarking console provides multi-task tabs, six languages, l
 | FR-12-3 | When a private LAN IP is detected, a six-language hint advises changing it to a public IP or domain; a scope hint is shown when a custom address is used |
 | FR-12-4 | Each of the three cache-clear buttons explains its scope; traffic, duration and date limit inputs are left/right aligned; clicking the top-bar logo or title returns to the Overview Dashboard |
 
+### FR-13 Server Usage, Offline Buckets and Per-link Share Ports (0.14.12)
+
+| ID | Requirement |
+| --- | --- |
+| FR-13-1 | The **Saved servers** table adds a **Downloaded** column accumulating the bytes downloaded by tasks dispatched to each server, with a per-row reset; usage and last-seen timestamps persist in `config/relay-usage.json` and are cleared by one-click restore / cache clearing |
+| FR-13-2 | Server reachability is probed and broadcast every 15 seconds; offline duration is shown in buckets of 1/5/15/30 minutes and 1/2/5/12/24/48/72 hours (shown as "offline 72+ hours" beyond that) consistently across six languages |
+| FR-13-3 | **Share link management** adds a **Port** column with inline editing per link; the backend listens on each port and isolates token authentication by request port, links without an explicit port (0) follow the global share port, and unused extra listeners are closed when links are removed |
+
 ## 5. Non-Functional Requirements
 
 | Category | Requirement |
@@ -376,7 +392,7 @@ The existing web benchmarking console provides multi-task tabs, six languages, l
 | Isolation | Each task runs in a separate child process on its own loopback port; a failing task does not affect others or the parent |
 | Footprint | `linux/amd64` image, non-root user, ~18 MB; frontend embedded via `go:embed`, no external static assets |
 | Security | Password authentication for remote dispatch; no sensitive data beyond the password in share codes; authorized targets only |
-| Availability | Published Docker Hub tags `0.14.11` / `latest` and GitHub Release `v0.14.11-web` with source archives, offline image and SHA256 checksums |
+| Availability | Published Docker Hub tags `0.14.12` / `latest` and GitHub Release `v0.14.12-web` with source archives, offline image and SHA256 checksums |
 
 ## 6. Interaction Rules and Edge Cases
 

@@ -415,3 +415,114 @@ func TestPasswordlessShareCodeSyncsLinkTable(t *testing.T) {
 		t.Fatal("expected duplicate passwordless link to be rejected")
 	}
 }
+
+func withTempRelayConfig(t *testing.T) {
+	t.Helper()
+	oldDir, oldName, oldPath, oldUsage := serverConfigDir, serverConfigName, serverConfigPath, serverUsagePath
+	dir := t.TempDir()
+	serverConfigDir = dir
+	serverConfigName = "relay-servers.json"
+	serverConfigPath = filepath.Join(dir, "relay-servers.json")
+	serverUsagePath = filepath.Join(dir, "relay-usage.json")
+	t.Cleanup(func() {
+		serverConfigDir, serverConfigName, serverConfigPath, serverUsagePath = oldDir, oldName, oldPath, oldUsage
+	})
+}
+
+func TestPerLinkPortsAndAuthIsolation(t *testing.T) {
+	withTempRelayConfig(t)
+	m := newTaskManager(0)
+	m.setRelayListenPort(":18097")
+	t.Cleanup(func() {
+		for _, ln := range m.relayExtraListeners {
+			_ = ln.Close()
+		}
+	})
+	if _, err := m.updateRelayClient("aaa", 18097); err != nil {
+		t.Fatalf("updateRelayClient: %v", err)
+	}
+	p := 18096
+	res, err := m.applyTokenAction(tokenAction{Action: "create", Token: "bbb", Port: &p})
+	if err != nil || len(res) != 2 {
+		t.Fatalf("create per-link port failed: %+v err=%v", res, err)
+	}
+	byToken := map[string]relayToken{}
+	for _, tk := range res {
+		byToken[tk.Token] = tk
+	}
+	if byToken["aaa"].Port != 18097 || byToken["bbb"].Port != 18096 {
+		t.Fatalf("unexpected link ports: %+v", byToken)
+	}
+	for _, tk := range res {
+		wantSuffix := fmt.Sprintf(":%d:%s", tk.Port, tk.Token)
+		found := false
+		for _, code := range tk.Codes {
+			if strings.HasSuffix(code, wantSuffix) {
+				found = true
+				break
+			}
+		}
+		if !found {
+			t.Fatalf("share codes %v should contain %q", tk.Codes, wantSuffix)
+		}
+	}
+	h := m.remoteAuthMiddleware(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.WriteHeader(http.StatusOK)
+	}))
+	for _, c := range []struct {
+		host, tok string
+		want      int
+	}{
+		{"127.0.0.1:18097", "aaa", http.StatusOK},
+		{"127.0.0.1:18097", "bbb", http.StatusUnauthorized},
+		{"127.0.0.1:18096", "bbb", http.StatusOK},
+		{"127.0.0.1:18096", "aaa", http.StatusUnauthorized},
+	} {
+		req := httptest.NewRequest(http.MethodGet, "http://"+c.host+"/api/health", nil)
+		req.Header.Set("X-WebBench-Remote", "1")
+		if c.tok != "" {
+			req.Header.Set("X-WebBench-Token", c.tok)
+		}
+		rec := httptest.NewRecorder()
+		h.ServeHTTP(rec, req)
+		if rec.Code != c.want {
+			t.Fatalf("host=%s token=%s got %d, want %d", c.host, c.tok, rec.Code, c.want)
+		}
+	}
+	p2 := 18095
+	if _, err := m.applyTokenAction(tokenAction{Action: "update", ID: byToken["bbb"].ID, Port: &p2}); err != nil {
+		t.Fatalf("update port: %v", err)
+	}
+	if _, ok := m.relayExtraListeners[18096]; ok {
+		t.Fatal("old link port listener should be closed")
+	}
+	if _, ok := m.relayExtraListeners[18095]; !ok {
+		t.Fatal("new link port listener should be open")
+	}
+}
+
+func TestServerUsageAndOfflineDuration(t *testing.T) {
+	withTempRelayConfig(t)
+	m := newTaskManager(0)
+	m.setRelayListenPort(":18094")
+	m.setRelayServers([]string{"127.0.0.1:1:abc"})
+	m.addServerUsage("127.0.0.1:1", 2<<20)
+	m.relayMu.Lock()
+	m.serverUsage["127.0.0.1:1"].LastSeenMs = time.Now().Add(-6 * time.Minute).UnixMilli()
+	m.relayMu.Unlock()
+	entries := m.relayServersWithStatus()
+	if len(entries) != 1 || entries[0].BytesUsed != 2<<20 || entries[0].Online {
+		t.Fatalf("unexpected server status: %+v", entries)
+	}
+	if entries[0].OfflineSec < 350 || entries[0].OfflineSec > 380 {
+		t.Fatalf("offlineSec should reflect ~6 minutes: %d", entries[0].OfflineSec)
+	}
+	persisted := loadServerUsage()
+	if persisted["127.0.0.1:1"] == nil || persisted["127.0.0.1:1"].BytesUsed != 2<<20 {
+		t.Fatalf("usage not persisted: %+v", persisted)
+	}
+	m.resetServerUsage("127.0.0.1:1")
+	if got := loadServerUsage()["127.0.0.1:1"]; got == nil || got.BytesUsed != 0 {
+		t.Fatalf("usage reset not persisted: %+v", got)
+	}
+}

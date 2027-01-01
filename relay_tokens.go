@@ -20,6 +20,7 @@ const bytesPerGB = float64(1 << 30)
 type relayToken struct {
 	ID            string   `json:"id"`
 	Token         string   `json:"token"`
+	Port          int      `json:"port"`
 	Enabled       bool     `json:"enabled"`
 	LimitGB       bool     `json:"limitGB"`
 	MaxGB         float64  `json:"maxGB"`
@@ -78,10 +79,8 @@ func (m *taskManager) resetTokens() {
 // tokenViewLocked 生成前端表格用的只读视图，状态与剩余量按当前时间实时计算。
 func (m *taskManager) tokenViewLocked(t *relayToken, now time.Time) relayToken {
 	v := *t
-	port := m.relayPort
-	if port == 0 {
-		port = m.relayListenPort
-	}
+	port := m.tokenPortLocked(t)
+	v.Port = port
 	v.Codes = shareCodesFor(localIPv4Addresses(), port, t.Token)
 	switch {
 	case t.Reason == "traffic":
@@ -142,11 +141,15 @@ func (m *taskManager) maybeBroadcastTokens() {
 	m.broadcastTokens()
 }
 
-// syncPrimaryTokenLocked 让「客户端设置 → 访问密码」与链接表格保持一致：
-// 生成分享码时若该密码尚无对应链接（含空密码的免密链接），就自动建立一条无限制链接。
-func (m *taskManager) syncPrimaryTokenLocked(password string) {
+// syncPrimaryTokenLocked 让「客户端设置 → 访问密码/端口」与链接表格保持一致：
+// 生成分享码时若该密码尚无对应链接（含空密码的免密链接），就自动建立一条无限制链接；
+// 已有链接则同步其端口为当前客户端分享端口。
+func (m *taskManager) syncPrimaryTokenLocked(password string, port int) {
 	for _, t := range m.relayTokens {
 		if t.Token == password {
+			if port > 0 {
+				t.Port = port
+			}
 			return
 		}
 	}
@@ -154,6 +157,7 @@ func (m *taskManager) syncPrimaryTokenLocked(password string) {
 	m.relayTokens = append(m.relayTokens, &relayToken{
 		ID:          fmt.Sprintf("k%d", m.relayTokenSeq),
 		Token:       password,
+		Port:        port,
 		Enabled:     true,
 		CreatedAtMs: time.Now().UnixMilli(),
 	})
@@ -257,9 +261,17 @@ func (m *taskManager) remoteAuthMiddleware(next http.Handler) http.Handler {
 			m.relayMu.Lock()
 			given := r.Header.Get("X-WebBench-Token")
 			token, ok := "", false
-			if len(m.relayTokens) > 0 {
+			// 每条链接可使用独立端口，鉴权时只允许该端口上配置的链接通过。
+			reqPort := requestPort(r)
+			matched := make([]*relayToken, 0, len(m.relayTokens))
+			for _, t := range m.relayTokens {
+				if reqPort == 0 || m.tokenPortLocked(t) == reqPort {
+					matched = append(matched, t)
+				}
+			}
+			if len(matched) > 0 {
 				now := time.Now().UnixMilli()
-				for _, t := range m.relayTokens {
+				for _, t := range matched {
 					if !t.Enabled || t.Reason != "" || subtle.ConstantTimeCompare([]byte(t.Token), []byte(given)) != 1 {
 						continue
 					}
@@ -272,13 +284,15 @@ func (m *taskManager) remoteAuthMiddleware(next http.Handler) http.Handler {
 					token, ok = t.Token, true
 					break
 				}
-			} else if m.relayPassword != "" {
-				ok = subtle.ConstantTimeCompare([]byte(given), []byte(m.relayPassword)) == 1
-				if ok {
-					token = m.relayPassword
+			} else if len(m.relayTokens) == 0 && (reqPort == 0 || reqPort == m.relayListenPort || reqPort == m.effectiveRelayPortLocked()) {
+				if m.relayPassword != "" {
+					ok = subtle.ConstantTimeCompare([]byte(given), []byte(m.relayPassword)) == 1
+					if ok {
+						token = m.relayPassword
+					}
+				} else {
+					ok = true
 				}
-			} else {
-				ok = true
 			}
 			m.relayMu.Unlock()
 			if !ok {
@@ -298,6 +312,7 @@ type tokenAction struct {
 	All           bool     `json:"all"`
 	Token         string   `json:"token"`
 	ClearToken    bool     `json:"clearToken,omitempty"`
+	Port          *int     `json:"port"`
 	Enabled       *bool    `json:"enabled"`
 	LimitGB       *bool    `json:"limitGB"`
 	MaxGB         *float64 `json:"maxGB"`
@@ -307,11 +322,31 @@ type tokenAction struct {
 	DeadlineLocal *string  `json:"deadlineLocal"`
 }
 
+// applyTokenPortLocked 校验并预开链接的独立分享端口；port=0 表示跟随全局分享端口。
+func (m *taskManager) applyTokenPortLocked(a *tokenAction) (int, error) {
+	if a.Port == nil || *a.Port == 0 {
+		return 0, nil
+	}
+	port := *a.Port
+	if port < 1 || port > 65535 {
+		return 0, fmt.Errorf("invalid port")
+	}
+	if err := m.ensureRelayPortLocked(port); err != nil {
+		return 0, err
+	}
+	return port, nil
+}
+
 // applyTokenAction 处理链接表格的新增/编辑/启停/批量停止授权/删除/重新授权。
 func (m *taskManager) applyTokenAction(a tokenAction) ([]relayToken, error) {
 	now := time.Now()
 	var stopped []string
 	m.relayMu.Lock()
+	port, portErr := m.applyTokenPortLocked(&a)
+	if portErr != nil {
+		m.relayMu.Unlock()
+		return nil, portErr
+	}
 	find := func(id string) *relayToken {
 		for _, t := range m.relayTokens {
 			if t.ID == id {
@@ -384,7 +419,7 @@ func (m *taskManager) applyTokenAction(a tokenAction) ([]relayToken, error) {
 				return nil, fmt.Errorf("token already exists")
 			}
 		}
-		t := &relayToken{ID: fmt.Sprintf("k%d", m.relayTokenSeq+1), Token: token, Enabled: true, CreatedAtMs: now.UnixMilli()}
+		t := &relayToken{ID: fmt.Sprintf("k%d", m.relayTokenSeq+1), Token: token, Port: port, Enabled: true, CreatedAtMs: now.UnixMilli()}
 		m.relayTokenSeq++
 		if err := applyFields(t); err != nil {
 			m.relayMu.Unlock()
@@ -426,6 +461,9 @@ func (m *taskManager) applyTokenAction(a tokenAction) ([]relayToken, error) {
 				t.Reason = "manual"
 				stopped = append(stopped, t.Token)
 			}
+		}
+		if a.Port != nil {
+			t.Port = port
 		}
 		if err := applyFields(t); err != nil {
 			m.relayMu.Unlock()
@@ -469,6 +507,7 @@ func (m *taskManager) applyTokenAction(a tokenAction) ([]relayToken, error) {
 		m.relayMu.Unlock()
 		return nil, fmt.Errorf("unknown action %q", a.Action)
 	}
+	m.pruneRelayListenersLocked()
 	m.relayMu.Unlock()
 	// 手动停用或删除链接同样关闭授权并结束其下发的测试。
 	for _, tok := range stopped {

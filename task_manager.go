@@ -43,8 +43,9 @@ type managedTask struct {
 
 	// 本任务若由某条分享链接（token）远程下发，则记录该链接与已计入的流量，
 	// 用于客户端侧的授权流量上限与到期关闭。
-	authToken  string
-	tokenBytes uint64
+	authToken   string
+	tokenBytes  uint64
+	serverBytes uint64
 
 	mu     sync.Mutex
 	snap   webSnapshot
@@ -114,22 +115,26 @@ type taskManager struct {
 	subscribers map[chan []byte]struct{}
 	parentPID   int
 
-	relayMu            sync.Mutex
-	relayPassword      string
-	relayPort          int
-	relayListenPort    int
-	relayServers       []relayServer
-	relayExtraLn       net.Listener
-	relayTokens        []*relayToken
-	relayTokenSeq      int
-	lastTokenBroadcast time.Time
+	relayMu             sync.Mutex
+	relayPassword       string
+	relayPort           int
+	relayListenPort     int
+	relayServers        []relayServer
+	relayExtraListeners map[int]net.Listener
+	relayTokens         []*relayToken
+	relayTokenSeq       int
+	lastTokenBroadcast  time.Time
+	serverUsage         map[string]*serverUsage
+	lastUsageSave       time.Time
 }
 
 func newTaskManager(parentPID int) *taskManager {
 	return &taskManager{
-		tasks:       make(map[string]*managedTask),
-		subscribers: make(map[chan []byte]struct{}),
-		parentPID:   parentPID,
+		tasks:               make(map[string]*managedTask),
+		subscribers:         make(map[chan []byte]struct{}),
+		parentPID:           parentPID,
+		relayExtraListeners: make(map[int]net.Listener),
+		serverUsage:         make(map[string]*serverUsage),
 	}
 }
 
@@ -458,6 +463,16 @@ func (m *taskManager) forwardTaskStream(t *managedTask) {
 						t.mu.Unlock()
 						m.addTokenUsage(t.authToken, delta)
 					}
+					if t.remote && t.host != "" {
+						var delta uint64
+						t.mu.Lock()
+						if snap.Bytes >= t.serverBytes {
+							delta = snap.Bytes - t.serverBytes
+						}
+						t.serverBytes = snap.Bytes
+						t.mu.Unlock()
+						m.addServerUsage(t.host, delta)
+					}
 					if t.remote {
 						m.broadcastTasksLocked()
 					}
@@ -644,6 +659,7 @@ func (m *taskManager) handler() http.Handler {
 		_ = json.NewDecoder(io.LimitReader(r.Body, 1<<16)).Decode(&body)
 		if body.Scope == "all" || body.Scope == "restore" {
 			m.setRelayServers(nil)
+			m.clearServerUsage()
 		}
 		if body.Scope == "restore" {
 			_ = basicSettings.restore()
@@ -684,6 +700,27 @@ func (m *taskManager) handler() http.Handler {
 		default:
 			http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
 		}
+	})
+
+	mux.HandleFunc("/api/relay/servers/usage", func(w http.ResponseWriter, r *http.Request) {
+		if r.Method != http.MethodPost {
+			http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
+			return
+		}
+		var body struct {
+			Host string `json:"host"`
+			All  bool   `json:"all"`
+		}
+		if err := json.NewDecoder(io.LimitReader(r.Body, 1<<16)).Decode(&body); err != nil {
+			writeWebJSON(w, http.StatusBadRequest, map[string]string{"error": err.Error()})
+			return
+		}
+		if body.All {
+			m.clearServerUsage()
+		} else {
+			m.resetServerUsage(strings.TrimSpace(body.Host))
+		}
+		writeWebJSON(w, http.StatusOK, map[string]interface{}{"servers": m.relayServersWithStatus()})
 	})
 
 	mux.HandleFunc("/api/relay/dispatch", func(w http.ResponseWriter, r *http.Request) {

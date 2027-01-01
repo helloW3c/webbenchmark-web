@@ -643,6 +643,15 @@ func runMultiTaskWebServer(listen string, parentPID int) error {
 		}
 	}()
 
+	// 定期探测已添加服务器的在线状态并广播，离线时长分档随之更新。
+	go func() {
+		ticker := time.NewTicker(15 * time.Second)
+		defer ticker.Stop()
+		for range ticker.C {
+			manager.refreshRelayServers()
+		}
+	}()
+
 	sigCh := make(chan os.Signal, 1)
 	signal.Notify(sigCh, os.Interrupt, syscall.SIGTERM)
 	go func() {
