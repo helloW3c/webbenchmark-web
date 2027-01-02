@@ -1,13 +1,28 @@
-# Release 0.14.13-web 发布说明 / Release Notes
+# Release 0.14.14-web 发布说明 / Release Notes
 
-> 本文件可直接用作 GitHub Release 正文；中文在前，English 在后。当前发布版本为 `0.14.13-web`。
-> This file is ready to paste as the GitHub Release body — Chinese first, English follows. The published release is `0.14.13-web`.
+> 本文件可直接用作 GitHub Release 正文；中文在前，English 在后。当前发布版本为 `0.14.14-web`。
+> This file is ready to paste as the GitHub Release body — Chinese first, English follows. The published release is `0.14.14-web`.
 
 ---
 
 ## 中文
 
-### 本次更新（0.14.13-web）
+### 本次更新（0.14.14-web）
+
+本轮将授权限制的「日期限制」改为 iOS 风格日历 + 时分选择器，并在「已添加服务器」新增一键删除离线主机与按离线时长分档清理功能，同时按主次重新组织工具栏与二次确认；已构建、验证并同步发布至 Docker Hub 与 GitHub Release。
+
+| 项目 | 内容 |
+| --- | --- |
+| **iOS 风格日期限制选择器** | 「客户端与服务端设置 → 授权限制 → 日期限制」由原生 `datetime-local` 改为点击弹出的 iOS UIDatePicker 风格面板：月份标题与左右切换、周标题、42 格日期网格、圆形选中高亮与今天描边、独立时/分滚轮列、底部「取消 / 确定」工具栏；确定后写回 `YYYY-MM-DDTHH:mm`，与后端 `parseDeadlineLocal` 及分享链接日期限制完全兼容，取消或 Esc / 点击遮罩不改动原值 |
+| **一键删除离线主机** | 「已添加服务器」新增 4 项批量清理：**一键清理离线主机**（主操作）、**删除离线 24 小时以上主机**、**删除离线 72 小时以上主机**、**删除全部主机**；离线时长依据 `config/relay-usage.json` 的最后在线时间，从未上线过的主机按离线处理但不计入 24h/72h 分档，避免误删 |
+| **UI 主次分层与二次确认** | 工具栏只保留常用主操作「一键清理离线主机」与全选/反选/删除选中；24h+/72h+/删除全部主机收进带警示色的「批量清理 ▾」下拉菜单，菜单项实时显示匹配主机数量，并附「共 N 台 · 在线 X · 离线 Y」统计；所有一键删除均弹出 iOS 风格确认框并显示将删除数量，取消不产生任何改动 |
+| **六语言与自适应** | 新增 21 个国际化键 × 6 语言（简中 / English / 日本語 / Русский / 繁體中文 / Español），六语言 394 键零差异；弹层桌面居中、移动端贴底，1440/1024/768/390 四视口零横向溢出 |
+
+验证：Go 1.26.12 下 `go vet` 零警告、全量单元测试通过；Trivy 镜像扫描 0 Critical / 0 High / 0 Medium；Playwright 端到端覆盖 iOS 日历弹出、月份切换、日期与时分选择、取消/确定、日期限制入库、4 项一键删除的确认/取消/精确数量与未知在线时间主机保护、六语言与明暗主题、四视口零横向溢出，JS 错误 0；容器冒烟与 `/api/interfaces` 正常。
+
+---
+
+### 0.14.13-web 更新内容（历史版本）
 
 本轮在「基本设置」新增底层压测出站网卡选择（下拉框、刷新网卡、测试网卡、保存设置四功能位）与多网卡风险提示，美化登录页并加入克制的柔和动效，同时完成全项目 BUG 与高危漏洞审计修复；已构建、验证并同步发布至 Docker Hub 与 GitHub Release。
 
@@ -98,13 +113,13 @@
 
 ### 发布概览
 
-基于 [maintell/webBenchmark](https://github.com/maintell/webBenchmark) v0.14 核心压测引擎的容器化 Web 控制台。`0.14.5` 起提供**总仪表盘首页**、**客户端 / 服务端设置**与**主机选择及远程任务下发**三大能力；`0.14.6` 修复分享码复制与任务标签竞态；`0.14.7` 重构目标主机选择并加入批量暂停与渲染节流。`0.14.8` 聚焦**客户端授权的精细化治理与交互体验**（每条分享链接独立设置流量上限与授权时长、多 token 分享链接表格、目标主机上移、订阅地址格式说明、一键清理缓存与实时曲线 7 档刷新速率）。`0.14.9` 聚焦**登录鉴权、配置持久化、分享码安全与界面重构**：新增 `config/config-set.json` 持久化登录密码与自定义控制台端口、设置页左侧标题 tab、默认 Base64 分享码与服务端实时解析、日期限制与批量停权、一键还原，以及左侧抽屉式任务菜单与全站版权信息。`0.14.10` 聚焦**设置页布局重构、全站自适应、无密码分享码修复、服务器备注与任务标签增强，并将默认端口改为 9445**。`0.14.11` 聚焦**分享链接管理实时同步、本机 IP 可编辑与内网提示、清理缓存说明与授权限制对齐**。`0.14.12` 聚焦**服务器已用下载量、离线时长分档与分享链接独立端口**。本版本 `0.14.13` 聚焦**底层出站网卡选择、Bing 随机图片连通性测试、登录页柔和动效与安全漏洞修复**。
+基于 [maintell/webBenchmark](https://github.com/maintell/webBenchmark) v0.14 核心压测引擎的容器化 Web 控制台。`0.14.5` 起提供**总仪表盘首页**、**客户端 / 服务端设置**与**主机选择及远程任务下发**三大能力；`0.14.6` 修复分享码复制与任务标签竞态；`0.14.7` 重构目标主机选择并加入批量暂停与渲染节流。`0.14.8` 聚焦**客户端授权的精细化治理与交互体验**（每条分享链接独立设置流量上限与授权时长、多 token 分享链接表格、目标主机上移、订阅地址格式说明、一键清理缓存与实时曲线 7 档刷新速率）。`0.14.9` 聚焦**登录鉴权、配置持久化、分享码安全与界面重构**：新增 `config/config-set.json` 持久化登录密码与自定义控制台端口、设置页左侧标题 tab、默认 Base64 分享码与服务端实时解析、日期限制与批量停权、一键还原，以及左侧抽屉式任务菜单与全站版权信息。`0.14.10` 聚焦**设置页布局重构、全站自适应、无密码分享码修复、服务器备注与任务标签增强，并将默认端口改为 9445**。`0.14.11` 聚焦**分享链接管理实时同步、本机 IP 可编辑与内网提示、清理缓存说明与授权限制对齐**。`0.14.12` 聚焦**服务器已用下载量、离线时长分档与分享链接独立端口**。`0.14.13` 聚焦**底层出站网卡选择、Bing 随机图片连通性测试、登录页柔和动效与安全漏洞修复**。本版本 `0.14.14` 聚焦**iOS 风格日期限制日历与一键删除离线主机**。
 
 随本版本同步发布中英双语[需求规格说明书](REQUIREMENTS.md)，包含功能需求、交互规则、接口契约与验收标准。
 
-- **版本号**：`0.14.13-web`（对应上游 `0.14`）
+- **版本号**：`0.14.14-web`（对应上游 `0.14`）
 - **镜像地址**：`wc837/webbenchmark-web:latest`、`wc837/webbenchmark-web:0.14.11`
-- **镜像摘要**：`sha256:48f734b7c365b0067006a9419313448f894d483874fe3a63bb57155282ae02c5`
+- **镜像摘要**：`sha256:b55d7a1b33e01cc7cb7c86ddbd43461fa4e157fff1f92b6e30f54eef9d3fa195`
 - **许可证**：MIT（见 `LICENSE`）
 
 ### 0.14.8-web 更新内容（历史版本）
@@ -190,7 +205,7 @@ docker run -d --name webbenchmark-web -p 9445:9445 wc837/webbenchmark-web:latest
 **方式二：解压源码包后用 compose 构建**
 
 ```bash
-tar -xzf webbenchmark-docker-0.14.13.tar.gz
+tar -xzf webbenchmark-docker-0.14.14.tar.gz
 cd webbenchmark-docker-0.14.10
 docker compose up -d --build
 ```
@@ -198,7 +213,7 @@ docker compose up -d --build
 **方式三：离线加载镜像包**
 
 ```bash
-docker load -i webbenchmark-web-0.14.13-image.tar
+docker load -i webbenchmark-web-0.14.14-image.tar
 docker run -d --name webbenchmark-web -p 9445:9445 wc837/webbenchmark-web:latest
 ```
 
@@ -209,9 +224,9 @@ docker run -d --name webbenchmark-web -p 9445:9445 wc837/webbenchmark-web:latest
 
 | 文件 | 说明 |
 | --- | --- |
-| `webbenchmark-docker-0.14.13.tar.gz` | 完整源码 + 前端 + Docker 配置 + 双语文档与需求规格（Linux/macOS） |
-| `webbenchmark-docker-0.14.13.zip` | 同上（Windows 友好） |
-| `webbenchmark-web-0.14.13-image.tar` | `docker save` 导出的离线镜像，可 `docker load` 直接运行 |
+| `webbenchmark-docker-0.14.14.tar.gz` | 完整源码 + 前端 + Docker 配置 + 双语文档与需求规格（Linux/macOS） |
+| `webbenchmark-docker-0.14.14.zip` | 同上（Windows 友好） |
+| `webbenchmark-web-0.14.14-image.tar` | `docker save` 导出的离线镜像，可 `docker load` 直接运行 |
 | `SHA256SUMS.txt` | 上述文件的 SHA256 校验和 |
 
 校验：
@@ -233,21 +248,21 @@ sha256sum -c SHA256SUMS.txt
 1. 将本目录推送到 `main` 分支：
    ```bash
    git add .
-   git commit -m "Release 0.14.13-web: outbound interface selection, login motion and security fixes"
+   git commit -m "Release 0.14.14-web: iOS-style date picker and one-click offline host cleanup"
    git push -u origin main
    ```
-2. 进入仓库 **Releases → Draft a new release**，Tag 填 `v0.14.13-web`，标题填 `0.14.13-web — 出站网卡选择与登录页动效 / Outbound Interface & Login Motion`，正文粘贴本 `RELEASE_NOTES.md`。
-3. 上传 `webbenchmark-docker-0.14.13.tar.gz`、`webbenchmark-docker-0.14.13.zip`、`SHA256SUMS.txt`（可选附离线镜像 tar）并发布。
+2. 进入仓库 **Releases → Draft a new release**，Tag 填 `v0.14.14-web`，标题填 `0.14.14-web — iOS 日期选择器与一键清理离线主机 / iOS Date Picker & Offline Host Cleanup`，正文粘贴本 `RELEASE_NOTES.md`。
+3. 上传 `webbenchmark-docker-0.14.14.tar.gz`、`webbenchmark-docker-0.14.14.zip`、`SHA256SUMS.txt`（可选附离线镜像 tar）并发布。
 
 命令行方式（已安装并登录 [gh](https://cli.github.com/) 时）：
 
 ```bash
-gh release create v0.14.13-web \
-  --title "0.14.13-web — 出站网卡选择与登录页动效 / Outbound Interface & Login Motion" \
+gh release create v0.14.14-web \
+  --title "0.14.14-web — iOS 日期选择器与一键清理离线主机 / iOS Date Picker & Offline Host Cleanup" \
   --notes-file RELEASE_NOTES.md \
-  webbenchmark-docker-0.14.13.tar.gz \
-  webbenchmark-docker-0.14.13.zip \
-  webbenchmark-web-0.14.13-image.tar \
+  webbenchmark-docker-0.14.14.tar.gz \
+  webbenchmark-docker-0.14.14.zip \
+  webbenchmark-web-0.14.14-image.tar \
   SHA256SUMS.txt
 ```
 
@@ -255,7 +270,22 @@ gh release create v0.14.13-web \
 
 ## English
 
-### Updated in 0.14.13-web
+### Updated in 0.14.14-web
+
+This release replaces the authorization date limit with an iOS-style calendar and time picker, adds one-click offline host cleanup with duration-based buckets to Added servers, and restructures the toolbar hierarchy with explicit confirmation; built, verified and published to Docker Hub and GitHub Release.
+
+| Item | Details |
+| --- | --- |
+| **iOS-style date limit picker** | "Client & Server Settings → Authorization Limits → Date limit" replaces native `datetime-local` with a click-to-open iOS UIDatePicker-style sheet: month header with previous/next navigation, weekday row, 42-day grid with circular selection and today outline, separate hour/minute wheel columns, and a bottom Cancel / OK toolbar. Confirming writes `YYYY-MM-DDTHH:mm`, fully compatible with `parseDeadlineLocal` and share-link date limits; Cancel, Esc or backdrop click leaves the value untouched |
+| **One-click offline host cleanup** | "Added servers" gains 4 bulk actions: **Purge offline hosts** (primary), **Delete offline 24h+ hosts**, **Delete offline 72h+ hosts**, and **Delete all hosts**. Offline duration comes from the last-seen timestamp in `config/relay-usage.json`; hosts that have never been seen online count as offline but are excluded from the 24h/72h buckets to avoid accidental deletion |
+| **UI hierarchy & confirmation** | The toolbar keeps only the common primary action **Purge offline hosts** alongside Select all / Invert / Delete selected; 24h+, 72h+ and Delete all are tucked into a warning-tinted **Batch clean ▾** dropdown with live match counts, plus a "N total · X online · Y offline" summary. Every bulk delete opens an iOS-style confirmation dialog showing the exact number of hosts to remove; cancelling makes no changes |
+| **Six languages & responsiveness** | Adds 21 i18n keys × 6 languages (Simplified Chinese / English / Japanese / Russian / Traditional Chinese / Spanish) with 394 keys matching across all six; sheets center on desktop and dock to the bottom on mobile, with zero horizontal overflow at 1440/1024/768/390 viewports |
+
+Validation: `go vet` clean and full Go test suite pass with Go 1.26.12; Trivy image scan reports 0 Critical, 0 High and 0 Medium; Playwright E2E covers the iOS sheet popup, month navigation, date and hour/minute selection, cancel/confirm, date limit persistence, all four bulk-delete actions with confirmation/cancellation/exact counts and never-online host protection, six languages, light/dark themes and four viewports with zero horizontal overflow and 0 JS errors; container smoke test and `/api/interfaces` pass.
+
+---
+
+### Updated in 0.14.13-web (previous release)
 
 This release adds low-level outbound interface selection to Basic Settings (dropdown, refresh, test and save) with multi-NIC guidance, polishes the login page with gentle motion, and completes a project-wide bug and high-severity vulnerability audit; built, verified and published to Docker Hub and GitHub Release.
 
@@ -346,13 +376,13 @@ Validation: 141 Go tests pass (one upstream `TestProgressAggregation` TempDir cl
 
 ### Release Overview
 
-A containerized web benchmarking console built on the [maintell/webBenchmark](https://github.com/maintell/webBenchmark) v0.14 core engine. Since `0.14.5` it ships three major capabilities: an **Overview Dashboard** as the default landing page, **Client / Server Settings**, and **Host Selection with Remote Task Dispatch**; `0.14.6` fixed share-code copy and tab race issues; `0.14.7` redesigned the host picker and added batch stop and render coalescing. `0.14.8` focused on **fine-grained client authorization and usability**: per-link traffic and duration limits, a multi-token share link table, a repositioned host picker, a subscription-URL format hint, one-click cache clearing and **7 chart refresh-rate presets**. The `0.14.9` release focused on **login authentication, persistent configuration, share-code privacy and layout redesign**: `config/config-set.json` for a login password and custom console port, settings sidebar tabs, default Base64 share codes with instant server-side parsing, date limits and batch revoke, one-click restore, and a collapsible left drawer task menu with footer credits. The `0.14.10` release focused on **settings layout redesign, full responsiveness, the password-less share-code fix, server notes and task-tab enhancements, and the new default port 9445**. The `0.14.11` release focused on **live share-link sync, editable local IP with private-IP hints, clear-cache explanations and aligned authorization limits**. The `0.14.12` release focused on **server downloaded usage, bucketed offline duration and per-link share ports**. This `0.14.13` release focuses on **low-level outbound interface selection, Bing random-image connectivity testing, gentle login motion and security fixes**.
+A containerized web benchmarking console built on the [maintell/webBenchmark](https://github.com/maintell/webBenchmark) v0.14 core engine. Since `0.14.5` it ships three major capabilities: an **Overview Dashboard** as the default landing page, **Client / Server Settings**, and **Host Selection with Remote Task Dispatch**; `0.14.6` fixed share-code copy and tab race issues; `0.14.7` redesigned the host picker and added batch stop and render coalescing. `0.14.8` focused on **fine-grained client authorization and usability**: per-link traffic and duration limits, a multi-token share link table, a repositioned host picker, a subscription-URL format hint, one-click cache clearing and **7 chart refresh-rate presets**. The `0.14.9` release focused on **login authentication, persistent configuration, share-code privacy and layout redesign**: `config/config-set.json` for a login password and custom console port, settings sidebar tabs, default Base64 share codes with instant server-side parsing, date limits and batch revoke, one-click restore, and a collapsible left drawer task menu with footer credits. The `0.14.10` release focused on **settings layout redesign, full responsiveness, the password-less share-code fix, server notes and task-tab enhancements, and the new default port 9445**. The `0.14.11` release focused on **live share-link sync, editable local IP with private-IP hints, clear-cache explanations and aligned authorization limits**. The `0.14.12` release focused on **server downloaded usage, bucketed offline duration and per-link share ports**. The `0.14.13` release focused on **low-level outbound interface selection, Bing random-image connectivity testing, gentle login motion and security fixes**. This `0.14.14` release focuses on **the iOS-style date limit calendar and one-click offline host cleanup**.
 
 A bilingual [Software Requirements Specification](REQUIREMENTS.md) ships with this release, covering functional requirements, interaction rules, API contract and acceptance criteria.
 
-- **Version**: `0.14.13-web` (based on upstream `0.14`)
+- **Version**: `0.14.14-web` (based on upstream `0.14`)
 - **Image**: `wc837/webbenchmark-web:latest`, `wc837/webbenchmark-web:0.14.11`
-- **Digest**: `sha256:48f734b7c365b0067006a9419313448f894d483874fe3a63bb57155282ae02c5`
+- **Digest**: `sha256:b55d7a1b33e01cc7cb7c86ddbd43461fa4e157fff1f92b6e30f54eef9d3fa195`
 - **License**: MIT (see `LICENSE`)
 
 ### Updated in 0.14.8-web (previous release)
@@ -438,7 +468,7 @@ Open `http://localhost:9445` for the overview dashboard; click `+` to add a para
 **Option 2: Build from the source archive**
 
 ```bash
-tar -xzf webbenchmark-docker-0.14.13.tar.gz
+tar -xzf webbenchmark-docker-0.14.14.tar.gz
 cd webbenchmark-docker-0.14.10
 docker compose up -d --build
 ```
@@ -446,7 +476,7 @@ docker compose up -d --build
 **Option 3: Load the offline image**
 
 ```bash
-docker load -i webbenchmark-web-0.14.13-image.tar
+docker load -i webbenchmark-web-0.14.14-image.tar
 docker run -d --name webbenchmark-web -p 9445:9445 wc837/webbenchmark-web:latest
 ```
 
@@ -457,9 +487,9 @@ docker run -d --name webbenchmark-web -p 9445:9445 wc837/webbenchmark-web:latest
 
 | File | Description |
 | --- | --- |
-| `webbenchmark-docker-0.14.13.tar.gz` | Full source + frontend + Docker config + bilingual docs and requirements spec (Linux/macOS) |
-| `webbenchmark-docker-0.14.13.zip` | Same contents (Windows friendly) |
-| `webbenchmark-web-0.14.13-image.tar` | Offline image exported with `docker save` |
+| `webbenchmark-docker-0.14.14.tar.gz` | Full source + frontend + Docker config + bilingual docs and requirements spec (Linux/macOS) |
+| `webbenchmark-docker-0.14.14.zip` | Same contents (Windows friendly) |
+| `webbenchmark-web-0.14.14-image.tar` | Offline image exported with `docker save` |
 | `SHA256SUMS.txt` | SHA256 checksums of the archives |
 
 ```bash
@@ -479,20 +509,20 @@ sha256sum -c SHA256SUMS.txt
 1. Push this directory to `main`:
    ```bash
    git add .
-   git commit -m "Release 0.14.13-web: outbound interface selection, login motion and security fixes"
+   git commit -m "Release 0.14.14-web: iOS-style date picker and one-click offline host cleanup"
    git push -u origin main
    ```
-2. In the repository, open **Releases → Draft a new release**, set tag `v0.14.13-web`, title `0.14.13-web — 出站网卡选择与登录页动效 / Outbound Interface & Login Motion`, and paste this `RELEASE_NOTES.md` as the body.
-3. Upload `webbenchmark-docker-0.14.13.tar.gz`, `webbenchmark-docker-0.14.13.zip`, `SHA256SUMS.txt` (optionally the offline image tar) and publish.
+2. In the repository, open **Releases → Draft a new release**, set tag `v0.14.14-web`, title `0.14.14-web — iOS 日期选择器与一键清理离线主机 / iOS Date Picker & Offline Host Cleanup`, and paste this `RELEASE_NOTES.md` as the body.
+3. Upload `webbenchmark-docker-0.14.14.tar.gz`, `webbenchmark-docker-0.14.14.zip`, `SHA256SUMS.txt` (optionally the offline image tar) and publish.
 
 With [gh](https://cli.github.com/) authenticated:
 
 ```bash
-gh release create v0.14.13-web \
-  --title "0.14.13-web — 出站网卡选择与登录页动效 / Outbound Interface & Login Motion" \
+gh release create v0.14.14-web \
+  --title "0.14.14-web — iOS 日期选择器与一键清理离线主机 / iOS Date Picker & Offline Host Cleanup" \
   --notes-file RELEASE_NOTES.md \
-  webbenchmark-docker-0.14.13.tar.gz \
-  webbenchmark-docker-0.14.13.zip \
-  webbenchmark-web-0.14.13-image.tar \
+  webbenchmark-docker-0.14.14.tar.gz \
+  webbenchmark-docker-0.14.14.zip \
+  webbenchmark-web-0.14.14-image.tar \
   SHA256SUMS.txt
 ```

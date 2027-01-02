@@ -2,13 +2,13 @@
 
 | 项目 / Item | 内容 / Value |
 | --- | --- |
-| 文档版本 / Doc version | `0.14.13-web`（2027-01-02） |
+| 文档版本 / Doc version | `0.14.14-web`（2027-01-02） |
 | 产品 / Product | WebBenchmark Web Console（Docker Hub: `wc837/webbenchmark-web`；GitHub: `helloW3c/webbenchmark-web`） |
 | 上游引擎 / Upstream core | [maintell/webBenchmark](https://github.com/maintell/webBenchmark) v0.14（MIT） |
 | 状态 / Status | 已实现并验收 / Implemented and verified |
 | 读者 / Audience | 产品、研发、测试、部署运维 / Product, engineering, QA, operations |
 
-> 本文档定义 `0.14.13-web` 的功能需求、交互规则、接口契约与验收标准。中文在前，English follows.
+> 本文档定义 `0.14.14-web` 的功能需求、交互规则、接口契约与验收标准。中文在前，English follows.
 
 ---
 
@@ -18,7 +18,7 @@
 
 已有的 Web 压测控制台支持多任务标签页、六语言界面、明暗主题与条件停止，但当并行任务数量增加、或需要把压测负载分摊到多台局域网主机时，操作者缺少「一屏掌握全局」的总览入口，也无法从一台控制端统一向多台机器下发任务。
 
-`0.14.13-web` 的目标：
+`0.14.14-web` 的目标：
 
 1. **全局可观测**：提供默认首页总仪表盘，汇总本机与所有远程任务的实时吞吐量、请求结果与资源指标，并以可分页表格检索全部任务。
 2. **分布式可控**：提供客户端 / 服务端设置页，以分享码建立主机信任关系，支持从服务端勾选本机与多台远程主机并一键下发同一压测配置。
@@ -171,6 +171,15 @@
 | FR-14-4 | 网卡选择处显示六语言风险提示，说明多网卡选错可能导致程序无法运行并建议先测试；登录页加入柠檬闪电柔和动效（纯 CSS、≤0.6s、支持 `prefers-reduced-motion`、不影响登录逻辑） |
 | FR-14-5 | 安全约束：远程下发 header `X-WebBench-Remote: 1` 仅允许访问任务下发路径白名单，管理类接口必须经控制台会话鉴权 |
 
+### FR-15 iOS 风格日期限制选择器与一键删除离线主机（0.14.14）
+
+| 编号 | 需求 |
+| --- | --- |
+| FR-15-1 | 授权限制「日期限制」点击后弹出 iOS UIDatePicker 风格日历面板：月份标题与前后切换、周标题、42 格日期网格、圆形选中与今天描边、独立时/分滚轮列、取消与确定；确认后写回 `YYYY-MM-DDTHH:mm`，取消 / Esc / 遮罩点击不改动原值 |
+| FR-15-2 | 「已添加服务器」提供 4 项一键删除：一键清理离线主机、删除离线 24 小时以上主机、删除离线 72 小时以上主机、删除全部主机；离线时长基于 `config/relay-usage.json` 的最后在线时间，从未上线主机按离线处理但不计入 24h/72h 分档 |
+| FR-15-3 | UI 主次分层：主工具栏保留「一键清理离线主机」与全选/反选/删除选中，其余危险操作收进「批量清理 ▾」下拉菜单并实时显示匹配数量与服务器在线统计；所有一键删除均需二次确认并显示删除数量 |
+| FR-15-4 | 新增 21 个国际化键 × 6 语言，弹层在桌面居中、移动端贴底，四视口零横向溢出 |
+
 ## 5. 非功能需求
 
 | 类别 | 要求 |
@@ -179,7 +188,7 @@
 | 隔离性 | 每个任务在独立子进程中运行并分配独立 loopback 端口；单任务异常不影响其他任务与父进程 |
 | 资源 | 镜像 `linux/amd64`、非 root 运行、约 18 MB；前端资源 `go:embed` 内嵌，无外部静态文件依赖 |
 | 安全 | 远程下发支持密码鉴权；分享码不外泄密码以外的敏感信息；仅限授权目标压测 |
-| 可用性 | 已发布 Docker Hub 镜像 `0.14.13` / `latest` 与 GitHub Release `v0.14.13-web`（源码包、离线镜像、SHA256 校验和） |
+| 可用性 | 已发布 Docker Hub 镜像 `0.14.14` / `latest` 与 GitHub Release `v0.14.14-web`（源码包、离线镜像、SHA256 校验和） |
 
 ## 6. 交互规则与边界条件
 
@@ -404,6 +413,15 @@ The existing web benchmarking console provides multi-task tabs, six languages, l
 | FR-14-4 | Six-language guidance warns that picking the wrong NIC on multi-NIC hosts may prevent the program from running and recommends testing first; login page adds gentle lemon-bolt CSS motion (≤0.6 s, honors `prefers-reduced-motion`, no impact on login logic) |
 | FR-14-5 | Security: `X-WebBench-Remote: 1` is allowed only on the task-dispatch path allowlist; admin APIs always require console session authentication |
 
+### FR-15 iOS-Style Date Limit Picker and One-Click Offline Host Cleanup (0.14.14)
+
+| ID | Requirement |
+| --- | --- |
+| FR-15-1 | Clicking "Date limit" in Authorization Limits opens an iOS UIDatePicker-style sheet: month header with previous/next navigation, weekday row, 42-day grid with circular selection and today outline, separate hour/minute wheel columns, Cancel and OK; confirming writes `YYYY-MM-DDTHH:mm`, while Cancel / Esc / backdrop click leaves the value unchanged |
+| FR-15-2 | "Added servers" provides 4 one-click delete actions: Purge offline hosts, Delete offline 24h+ hosts, Delete offline 72h+ hosts, and Delete all hosts; offline duration is based on the last-seen timestamp in `config/relay-usage.json`, and never-online hosts count as offline but are excluded from the 24h/72h buckets |
+| FR-15-3 | UI hierarchy: the primary toolbar keeps "Purge offline hosts" with Select all / Invert / Delete selected, while the remaining destructive actions live in a "Batch clean ▾" dropdown with live match counts and an online/offline summary; every bulk delete requires confirmation displaying the exact count |
+| FR-15-4 | Adds 21 i18n keys × 6 languages; sheets center on desktop and dock to the bottom on mobile with zero horizontal overflow across four viewports |
+
 ## 5. Non-Functional Requirements
 
 | Category | Requirement |
@@ -412,7 +430,7 @@ The existing web benchmarking console provides multi-task tabs, six languages, l
 | Isolation | Each task runs in a separate child process on its own loopback port; a failing task does not affect others or the parent |
 | Footprint | `linux/amd64` image, non-root user, ~18 MB; frontend embedded via `go:embed`, no external static assets |
 | Security | Password authentication for remote dispatch; no sensitive data beyond the password in share codes; authorized targets only |
-| Availability | Published Docker Hub tags `0.14.13` / `latest` and GitHub Release `v0.14.13-web` with source archives, offline image and SHA256 checksums |
+| Availability | Published Docker Hub tags `0.14.14` / `latest` and GitHub Release `v0.14.14-web` with source archives, offline image and SHA256 checksums |
 
 ## 6. Interaction Rules and Edge Cases
 

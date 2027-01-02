@@ -629,7 +629,7 @@ tbody tr:hover { background: var(--row-hover); }
   .limit-row { grid-template-columns: 1fr; gap: 6px; }
   .limit-input { display: flex; align-items: center; justify-content: flex-start; gap: 6px; }
   .limit-input input { width: 110px; }
-  .limit-input input[type="datetime-local"] { width: 200px; max-width: 100%; }
+  .ios-date-field { width: 210px; max-width: 100%; }
   .panel-head h2 { white-space: nowrap; }
   .chart-controls { width: 100%; }
   .task-drawer { top: 92px; width: 48px; z-index: 12; }
@@ -646,4 +646,112 @@ tbody tr:hover { background: var(--row-hover); }
 @media (prefers-reduced-motion: reduce) {
   .login-aura, .login-card, .login-card .logo { animation: none !important; }
   .login-card, .login-card input, .login-card .btn-primary { transition: none !important; }
+}
+
+/* ===== iOS 风格日期选择器与确认弹层 ===== */
+.ios-date-field { display: flex; align-items: center; gap: 5px; width: 100%; min-width: 0; }
+.ios-date-field input { flex: 1; min-width: 0; cursor: pointer; }
+.ios-date-btn {
+  flex: none; width: 28px; height: 28px; border-radius: 7px; border: 1px solid var(--border);
+  background: var(--surface-2); color: var(--accent); font-size: 13px; cursor: pointer;
+}
+.ios-date-btn:hover:not(:disabled) { filter: brightness(1.15); }
+.ios-date-btn:disabled { opacity: .5; cursor: not-allowed; }
+.ios-overlay {
+  position: fixed; inset: 0; z-index: 1200; display: flex; align-items: center; justify-content: center;
+  padding: 16px; background: rgba(8, 14, 26, .56); backdrop-filter: blur(3px);
+}
+.ios-overlay[hidden] { display: none; }
+.ios-sheet {
+  width: min(340px, 100%); background: var(--surface); border: 1px solid var(--border);
+  border-radius: 18px; box-shadow: 0 22px 60px rgba(0, 0, 0, .36); overflow: hidden;
+  animation: iosSheetIn .24s cubic-bezier(.2, .9, .3, 1);
+}
+@keyframes iosSheetIn { from { opacity: 0; transform: translateY(14px) scale(.98); } to { opacity: 1; transform: none; } }
+.ios-sheet-bar {
+  display: flex; align-items: center; justify-content: space-between; height: 46px;
+  padding: 0 12px; border-bottom: 1px solid var(--border); background: var(--surface-2);
+}
+.ios-bar-btn {
+  border: 0; background: none; color: var(--accent); font-size: 14px; font-weight: 600;
+  padding: 6px 8px; border-radius: 8px; cursor: pointer;
+}
+.ios-bar-btn:hover { background: var(--row-hover); }
+.ios-bar-btn.primary { font-weight: 700; }
+.ios-bar-btn.danger { color: var(--red); font-weight: 700; }
+.ios-bar-title { font-size: 13px; font-weight: 700; color: var(--text); }
+.ios-cal-head { display: flex; align-items: center; justify-content: space-between; padding: 12px 14px 6px; }
+.ios-cal-nav {
+  width: 30px; height: 30px; border-radius: 50%; border: 0; background: var(--surface-2);
+  color: var(--text); font-size: 20px; line-height: 1; cursor: pointer;
+}
+.ios-cal-month { font-size: 15px; font-weight: 700; color: var(--text); }
+.ios-cal-week, .ios-cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; padding: 0 10px; }
+.ios-cal-week { padding-bottom: 4px; border-bottom: 1px solid var(--border); }
+.ios-cal-week span { text-align: center; font-size: 11px; color: var(--muted); padding: 4px 0; }
+.ios-cal-grid { padding-top: 6px; padding-bottom: 8px; }
+.ios-cal-day {
+  height: 36px; border: 0; border-radius: 50%; background: none; color: var(--text);
+  font-size: 13px; font-weight: 500; cursor: pointer; display: flex; align-items: center; justify-content: center;
+}
+.ios-cal-day:hover { background: var(--row-hover); }
+.ios-cal-day.out { color: var(--muted); opacity: .45; }
+.ios-cal-day.today { border: 1.5px solid var(--accent); color: var(--accent); font-weight: 700; }
+.ios-cal-day.sel { background: var(--accent); color: #fff; border: 0; font-weight: 700; }
+.ios-cal-day.sel.today { color: #fff; }
+.ios-time-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 10px 14px 14px; border-top: 1px solid var(--border);
+}
+.ios-time-label { font-size: 12px; color: var(--muted); font-weight: 600; }
+.ios-time-picker { display: flex; align-items: center; gap: 6px; }
+.ios-wheel-col {
+  position: relative; height: 102px; width: 54px; overflow-y: auto; scroll-snap-type: y mandatory;
+  scrollbar-width: none; background: var(--surface-2); border-radius: 10px; padding: 34px 0;
+}
+.ios-wheel-col::-webkit-scrollbar { display: none; }
+.ios-wheel-item {
+  display: block; height: 34px; width: 100%; border: 0; background: none; color: var(--text);
+  font-size: 14px; scroll-snap-align: center; cursor: pointer;
+}
+.ios-wheel-item.sel { background: var(--accent); color: #fff; border-radius: 7px; font-weight: 700; }
+.ios-time-colon { font-size: 16px; font-weight: 700; color: var(--muted); }
+.ios-confirm-sheet { width: min(320px, 100%); text-align: center; padding: 20px 18px 0; }
+.ios-confirm-title { font-size: 16px; font-weight: 700; color: var(--text); }
+.ios-confirm-text { font-size: 13px; color: var(--muted); line-height: 1.6; margin: 10px 0 18px; }
+.ios-confirm-actions { display: flex; border-top: 1px solid var(--border); margin: 0 -18px; }
+.ios-confirm-actions .ios-bar-btn { flex: 1; height: 44px; border-radius: 0; font-size: 14px; }
+.ios-confirm-actions .ios-bar-btn + .ios-bar-btn { border-left: 1px solid var(--border); }
+
+/* ===== 服务器工具栏主次分层 ===== */
+.server-toolbar-left { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.server-stats { font-size: 11px; color: var(--muted); }
+.btn-warn { background: rgba(251, 191, 36, .14); border-color: rgba(251, 191, 36, .38); color: var(--amber); }
+.dropdown { position: relative; }
+.dropdown-toggle::after { content: ' ▾'; font-size: 10px; }
+.dropdown-menu {
+  position: absolute; right: 0; top: calc(100% + 6px); min-width: 230px; z-index: 60;
+  background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, .28); padding: 5px;
+}
+.dropdown-menu[hidden] { display: none; }
+.dropdown-item {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%;
+  border: 0; background: none; color: var(--text); font-size: 12px; padding: 8px 10px;
+  border-radius: 7px; cursor: pointer; text-align: left;
+}
+.dropdown-item:hover { background: var(--row-hover); }
+.dropdown-item.danger { color: var(--red); }
+.dropdown-count { font-size: 11px; color: var(--muted); background: var(--surface-2); padding: 1px 6px; border-radius: 9px; }
+.dropdown-sep { height: 1px; background: var(--border); margin: 4px 0; }
+
+@media (max-width: 640px) {
+  .ios-overlay { align-items: flex-end; padding: 0; }
+  .ios-sheet { width: 100%; border-radius: 18px 18px 0 0; border-bottom: 0; }
+  .server-toolbar { gap: 8px; }
+  .dropdown-menu { right: auto; left: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ios-sheet { animation: none !important; }
 }

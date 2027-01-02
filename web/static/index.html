@@ -554,7 +554,12 @@
                     </div>
                     <div class="limit-row">
                       <label class="check"><input id="setLimitDate" type="checkbox"><span data-i18n="limitDate">日期限制</span></label>
-                      <div class="limit-input"><input id="setLimitDateVal" type="datetime-local" disabled></div>
+                      <div class="limit-input">
+                        <div class="ios-date-field">
+                          <input id="setLimitDateVal" type="text" readonly disabled data-i18n-placeholder="datePickerPlaceholder" placeholder="点击选择日期与时间">
+                          <button id="btnOpenDatePicker" class="ios-date-btn" type="button" aria-label="calendar" disabled>▦</button>
+                        </div>
+                      </div>
                     </div>
                     <div class="field-hint" data-i18n="limitHint">多个条件同时启用时，任一达标即停止并结束测试；1 GB = 1073741824 字节；日期按服务器本地时间判定。</div>
                   </div>
@@ -639,11 +644,24 @@
                 </div>
               </div>
               <div class="server-toolbar">
-                <h4 data-i18n="serverTableTitle">已添加服务器</h4>
+                <div class="server-toolbar-left">
+                  <h4 data-i18n="serverTableTitle">已添加服务器</h4>
+                  <span id="serverStats" class="server-stats"></span>
+                </div>
                 <div class="toolbar-group">
                   <button id="btnServerAll" class="btn btn-ghost btn-xs" type="button" data-i18n="btnServerAll">全选</button>
                   <button id="btnServerInvert" class="btn btn-ghost btn-xs" type="button" data-i18n="btnServerInvert">反选</button>
                   <button id="btnServerDeleteSelected" class="btn btn-danger btn-xs" type="button" data-i18n="btnServerDeleteSelected" hidden>删除选中</button>
+                  <button id="btnPurgeOffline" class="btn btn-warn btn-xs" type="button" data-i18n="btnPurgeOffline">一键清理离线主机</button>
+                  <div id="batchCleanDropdown" class="dropdown">
+                    <button id="btnBatchClean" class="btn btn-ghost btn-xs dropdown-toggle" type="button" data-i18n="btnBatchClean">批量清理</button>
+                    <div id="batchCleanMenu" class="dropdown-menu" hidden>
+                      <button class="dropdown-item" type="button" data-purge="offline24h"><span data-i18n="menuPurge24h">删除离线 24 小时以上主机</span><span id="cntPurge24h" class="dropdown-count">0</span></button>
+                      <button class="dropdown-item" type="button" data-purge="offline72h"><span data-i18n="menuPurge72h">删除离线 72 小时以上主机</span><span id="cntPurge72h" class="dropdown-count">0</span></button>
+                      <div class="dropdown-sep"></div>
+                      <button class="dropdown-item danger" type="button" data-purge="all"><span data-i18n="menuDeleteAll">删除全部主机</span><span id="cntDeleteAll" class="dropdown-count">0</span></button>
+                    </div>
+                  </div>
                 </div>
               </div>
               <div class="table-wrap">
@@ -724,6 +742,42 @@
     <a href="https://github.com/maintell/webBenchmark" target="_blank" rel="noopener">https://github.com/maintell/webBenchmark</a>
   </div>
 </section>
+
+<div id="datePickerOverlay" class="ios-overlay" hidden>
+  <div class="ios-sheet ios-date-sheet" role="dialog" aria-modal="true" aria-labelledby="datePickerTitleEl">
+    <div class="ios-sheet-bar">
+      <button id="btnDateCancel" class="ios-bar-btn" type="button" data-i18n="btnCancel">取消</button>
+      <span id="datePickerTitleEl" class="ios-bar-title" data-i18n="datePickerTitle">选择截止日期时间</span>
+      <button id="btnDateConfirm" class="ios-bar-btn primary" type="button" data-i18n="btnConfirm">确定</button>
+    </div>
+    <div class="ios-cal-head">
+      <button id="btnCalPrev" class="ios-cal-nav" type="button" aria-label="previous month">‹</button>
+      <span id="calMonthLabel" class="ios-cal-month"></span>
+      <button id="btnCalNext" class="ios-cal-nav" type="button" aria-label="next month">›</button>
+    </div>
+    <div id="calWeekRow" class="ios-cal-week"></div>
+    <div id="calDaysGrid" class="ios-cal-grid"></div>
+    <div class="ios-time-row">
+      <span class="ios-time-label" data-i18n="datePickerTime">时间</span>
+      <div class="ios-time-picker">
+        <div id="calHourWheel" class="ios-wheel-col"></div>
+        <span class="ios-time-colon">:</span>
+        <div id="calMinuteWheel" class="ios-wheel-col"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="confirmOverlay" class="ios-overlay" hidden>
+  <div class="ios-sheet ios-confirm-sheet" role="alertdialog" aria-modal="true" aria-labelledby="confirmTitleEl">
+    <div id="confirmTitleEl" class="ios-confirm-title" data-i18n="confirmTitle">确认操作</div>
+    <div id="confirmText" class="ios-confirm-text"></div>
+    <div class="ios-confirm-actions">
+      <button id="btnConfirmCancel" class="ios-bar-btn" type="button" data-i18n="btnCancel">取消</button>
+      <button id="btnConfirmOK" class="ios-bar-btn danger" type="button" data-i18n="btnConfirmDelete">确认删除</button>
+    </div>
+  </div>
+</div>
 
 <script src="/app.js"></script>
 </body>

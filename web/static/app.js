@@ -361,6 +361,27 @@ const I18N = {
     msgCacheCleared: "已清理全部缓存，即将刷新页面",
     cacheConfirm: "此操作将清空浏览器本地配置、任务草稿、日志、语言/主题、主机列表等缓存并刷新页面（不影响正在运行的任务），确定继续？",
     msgCacheFail: "清理失败：",
+    btnCancel: "取消",
+    btnConfirm: "确定",
+    confirmTitle: "确认操作",
+    btnConfirmDelete: "确认删除",
+    datePickerTitle: "选择截止日期时间",
+    datePickerPlaceholder: "点击选择日期与时间",
+    datePickerTime: "时间",
+    datePickerWeekdays: "日,一,二,三,四,五,六",
+    datePickerMonth: "{y} 年 {m} 月",
+    btnPurgeOffline: "一键清理离线主机",
+    btnBatchClean: "批量清理",
+    menuPurge24h: "删除离线 24 小时以上主机",
+    menuPurge72h: "删除离线 72 小时以上主机",
+    menuDeleteAll: "删除全部主机",
+    serverStats: "共 {total} 台 · 在线 {online} · 离线 {offline}",
+    confirmPurgeOffline: "将删除 {n} 台离线服务器，确定继续？",
+    confirmPurge24h: "将删除 {n} 台离线 24 小时以上的服务器，确定继续？",
+    confirmPurge72h: "将删除 {n} 台离线 72 小时以上的服务器，确定继续？",
+    confirmDeleteAll: "将删除全部 {n} 台服务器，确定继续？",
+    msgServersPurged: "已清理 {n} 台服务器",
+    msgNoServersToPurge: "没有符合条件的服务器",
   },
   en: {
     docTitle: 'WebBenchmark · Web Server Performance Test',
@@ -722,6 +743,27 @@ const I18N = {
     msgCacheCleared: "All cache cleared, reloading…",
     cacheConfirm: "This clears locally stored config, task drafts, logs, language/theme, host list and reloads the page (running tasks are not affected). Continue?",
     msgCacheFail: "Clear failed: ",
+    btnCancel: "Cancel",
+    btnConfirm: "OK",
+    confirmTitle: "Confirm action",
+    btnConfirmDelete: "Delete",
+    datePickerTitle: "Select deadline",
+    datePickerPlaceholder: "Click to pick date and time",
+    datePickerTime: "Time",
+    datePickerWeekdays: "Sun,Mon,Tue,Wed,Thu,Fri,Sat",
+    datePickerMonth: "{m} {y}",
+    btnPurgeOffline: "Purge offline hosts",
+    btnBatchClean: "Batch clean",
+    menuPurge24h: "Delete offline 24h+ hosts",
+    menuPurge72h: "Delete offline 72h+ hosts",
+    menuDeleteAll: "Delete all hosts",
+    serverStats: "{total} total · {online} online · {offline} offline",
+    confirmPurgeOffline: "Delete {n} offline server(s)? Continue?",
+    confirmPurge24h: "Delete {n} server(s) offline for 24h+? Continue?",
+    confirmPurge72h: "Delete {n} server(s) offline for 72h+? Continue?",
+    confirmDeleteAll: "Delete all {n} server(s)? Continue?",
+    msgServersPurged: "Removed {n} server(s)",
+    msgNoServersToPurge: "No matching servers",
   },
   ja: {
     docTitle: 'WebBenchmark · Webサーバー性能試験',
@@ -1083,6 +1125,27 @@ const I18N = {
     msgCacheCleared: "全キャッシュを消去しました。ページを再読み込みします",
     cacheConfirm: "ブラウザー内の設定・タスク下書き・ログ・言語/テーマ・ホスト一覧などのキャッシュを消去し、ページを再読み込みします（実行中のタスクには影響しません）。続けますか？",
     msgCacheFail: "消去に失敗：",
+    btnCancel: "キャンセル",
+    btnConfirm: "確定",
+    confirmTitle: "操作の確認",
+    btnConfirmDelete: "削除する",
+    datePickerTitle: "期限日時を選択",
+    datePickerPlaceholder: "クリックして日時を選択",
+    datePickerTime: "時刻",
+    datePickerWeekdays: "日,月,火,水,木,金,土",
+    datePickerMonth: "{y}年 {m}月",
+    btnPurgeOffline: "オフラインホストを一括削除",
+    btnBatchClean: "一括クリーン",
+    menuPurge24h: "オフライン24時間以上を削除",
+    menuPurge72h: "オフライン72時間以上を削除",
+    menuDeleteAll: "全ホストを削除",
+    serverStats: "合計 {total} 台 · オンライン {online} · オフライン {offline}",
+    confirmPurgeOffline: "オフラインのサーバー {n} 台を削除します。続行しますか？",
+    confirmPurge24h: "24時間以上オフラインのサーバー {n} 台を削除しますか？",
+    confirmPurge72h: "72時間以上オフラインのサーバー {n} 台を削除しますか？",
+    confirmDeleteAll: "すべてのサーバー {n} 台を削除しますか？",
+    msgServersPurged: "{n} 台のサーバーを削除しました",
+    msgNoServersToPurge: "対象のサーバーはありません",
   },
   ru: {
     docTitle: 'WebBenchmark · Тест производительности веб-сервера',
@@ -1444,6 +1507,27 @@ const I18N = {
     msgCacheCleared: "Весь кэш очищен, перезагрузка…",
     cacheConfirm: "Будут очищены локальные настройки, черновики задач, журналы, язык/тема, список узлов, после чего страница перезагрузится (выполняемые задачи не затрагиваются). Продолжить?",
     msgCacheFail: "Очистка не удалась: ",
+    btnCancel: "Отмена",
+    btnConfirm: "OK",
+    confirmTitle: "Подтверждение",
+    btnConfirmDelete: "Удалить",
+    datePickerTitle: "Выберите дату и время",
+    datePickerPlaceholder: "Нажмите для выбора даты и времени",
+    datePickerTime: "Время",
+    datePickerWeekdays: "Вс,Пн,Вт,Ср,Чт,Пт,Сб",
+    datePickerMonth: "{m} {y}",
+    btnPurgeOffline: "Удалить офлайн-хосты",
+    btnBatchClean: "Массовая очистка",
+    menuPurge24h: "Удалить офлайн 24ч+",
+    menuPurge72h: "Удалить офлайн 72ч+",
+    menuDeleteAll: "Удалить все хосты",
+    serverStats: "Всего {total} · Онлайн {online} · Офлайн {offline}",
+    confirmPurgeOffline: "Удалить {n} офлайн-сервер(ов)? Продолжить?",
+    confirmPurge24h: "Удалить {n} сервер(ов) с офлайном 24ч+? Продолжить?",
+    confirmPurge72h: "Удалить {n} сервер(ов) с офлайном 72ч+? Продолжить?",
+    confirmDeleteAll: "Удалить все серверы ({n})? Продолжить?",
+    msgServersPurged: "Удалено серверов: {n}",
+    msgNoServersToPurge: "Нет подходящих серверов",
   },
   'zh-TW': {
     docTitle: 'WebBenchmark · 網頁伺服器效能測試',
@@ -1805,6 +1889,27 @@ const I18N = {
     msgCacheCleared: "已清理全部快取，即將重新載入頁面",
     cacheConfirm: "此操作將清空瀏覽器本機設定、任務草稿、日誌、語言/主題、主機清單等快取並重新載入頁面（不影響執行中的任務），確定繼續？",
     msgCacheFail: "清理失敗：",
+    btnCancel: "取消",
+    btnConfirm: "確定",
+    confirmTitle: "確認操作",
+    btnConfirmDelete: "確認刪除",
+    datePickerTitle: "選擇截止日期時間",
+    datePickerPlaceholder: "點擊選擇日期與時間",
+    datePickerTime: "時間",
+    datePickerWeekdays: "日,一,二,三,四,五,六",
+    datePickerMonth: "{y} 年 {m} 月",
+    btnPurgeOffline: "一鍵清理離線主機",
+    btnBatchClean: "批次清理",
+    menuPurge24h: "刪除離線 24 小時以上主機",
+    menuPurge72h: "刪除離線 72 小時以上主機",
+    menuDeleteAll: "刪除全部主機",
+    serverStats: "共 {total} 台 · 線上 {online} · 離線 {offline}",
+    confirmPurgeOffline: "將刪除 {n} 台離線伺服器，確定繼續？",
+    confirmPurge24h: "將刪除 {n} 台離線 24 小時以上的伺服器，確定繼續？",
+    confirmPurge72h: "將刪除 {n} 台離線 72 小時以上的伺服器，確定繼續？",
+    confirmDeleteAll: "將刪除全部 {n} 台伺服器，確定繼續？",
+    msgServersPurged: "已清理 {n} 台伺服器",
+    msgNoServersToPurge: "沒有符合條件的伺服器",
   },
   es: {
     docTitle: 'WebBenchmark · Prueba de rendimiento de servidor web',
@@ -2166,6 +2271,27 @@ const I18N = {
     msgCacheCleared: "Caché borrada, recargando…",
     cacheConfirm: "Esto borrará la configuración local, borradores de tareas, registros, idioma/tema, lista de hosts y recargará la página (las tareas en curso no se ven afectadas). ¿Continuar?",
     msgCacheFail: "Error al borrar: ",
+    btnCancel: "Cancelar",
+    btnConfirm: "Aceptar",
+    confirmTitle: "Confirmar acción",
+    btnConfirmDelete: "Eliminar",
+    datePickerTitle: "Seleccionar fecha límite",
+    datePickerPlaceholder: "Pulsa para elegir fecha y hora",
+    datePickerTime: "Hora",
+    datePickerWeekdays: "Dom,Lun,Mar,Mié,Jue,Vie,Sáb",
+    datePickerMonth: "{m} {y}",
+    btnPurgeOffline: "Purgar hosts sin conexión",
+    btnBatchClean: "Limpieza masiva",
+    menuPurge24h: "Eliminar sin conexión 24h+",
+    menuPurge72h: "Eliminar sin conexión 72h+",
+    menuDeleteAll: "Eliminar todos los hosts",
+    serverStats: "{total} total · {online} en línea · {offline} sin conexión",
+    confirmPurgeOffline: "¿Eliminar {n} servidor(es) sin conexión? ¿Continuar?",
+    confirmPurge24h: "¿Eliminar {n} servidor(es) sin conexión hace 24h+? ¿Continuar?",
+    confirmPurge72h: "¿Eliminar {n} servidor(es) sin conexión hace 72h+? ¿Continuar?",
+    confirmDeleteAll: "¿Eliminar los {n} servidores en total? ¿Continuar?",
+    msgServersPurged: "Se eliminaron {n} servidor(es)",
+    msgNoServersToPurge: "No hay servidores que coincidan",
   },
 };
 
@@ -2393,6 +2519,8 @@ function applyLang(next) {
     ifaceSel.value = cur;
   }
   if (!$('clientResult').hidden) renderShareInfo(lastRelayInfo);
+  if (!$('datePickerOverlay').hidden) renderCalGrid();
+  if (!$('confirmOverlay').hidden) $('btnConfirmOK').textContent = t('btnConfirmDelete');
 }
 
 function formatNumber(n) {
@@ -3681,6 +3809,47 @@ function updateServerSelectionUI() {
   const total = relayServers.length;
   $('srvCheckAll').checked = total > 0 && selectedServerKeys.size === total;
   $('btnServerDeleteSelected').hidden = selectedServerKeys.size === 0;
+  updateServerStats();
+}
+function offlineSecOf(s) {
+  if (s.online) return 0;
+  const last = s.lastSeenMs || 0;
+  return last > 0 ? Math.max(0, Math.floor((Date.now() - last) / 1000)) : Infinity;
+}
+function serverKeysToPurge(mode) {
+  return relayServers.filter((s) => {
+    if (mode === 'all') return true;
+    if (mode === 'offline') return !s.online;
+    const sec = offlineSecOf(s);
+    if (mode === 'offline24h') return Number.isFinite(sec) && sec >= 86400;
+    if (mode === 'offline72h') return Number.isFinite(sec) && sec >= 259200;
+    return false;
+  }).map(hostKey);
+}
+function updateServerStats() {
+  const total = relayServers.length;
+  const online = relayServers.filter((s) => s.online).length;
+  $('serverStats').textContent = t('serverStats')
+    .replace('{total}', total).replace('{online}', online).replace('{offline}', total - online);
+  $('cntPurge24h').textContent = serverKeysToPurge('offline24h').length;
+  $('cntPurge72h').textContent = serverKeysToPurge('offline72h').length;
+  $('cntDeleteAll').textContent = total;
+  $('btnPurgeOffline').disabled = serverKeysToPurge('offline').length === 0;
+}
+function closeBatchMenu() { $('batchCleanMenu').hidden = true; }
+function purgeServers(mode) {
+  closeBatchMenu();
+  const keys = new Set(serverKeysToPurge(mode));
+  const n = keys.size;
+  if (!n) { setServerMsg(t('msgNoServersToPurge'), false); return; }
+  const msgKey = { all: 'confirmDeleteAll', offline: 'confirmPurgeOffline',
+    offline24h: 'confirmPurge24h', offline72h: 'confirmPurge72h' }[mode];
+  showConfirm(t(msgKey).replace('{n}', n), () => {
+    for (const k of keys) { selectedServerKeys.delete(k); selectedHosts.delete(k); }
+    const items = relayServers.filter((s) => !keys.has(hostKey(s)))
+      .map((s) => ({ code: hostKey(s), note: s.note || '' }));
+    saveServerLines(items, false, t('msgServersPurged').replace('{n}', n));
+  });
 }
 
 function saveServerNote(key, note) {
@@ -3791,7 +3960,7 @@ function renderServerList() {
   }
 }
 
-async function saveServerLines(lines, silent) {
+async function saveServerLines(lines, silent, doneMsg) {
   try {
     const noteByKey = new Map(relayServers.map((s) => [hostKey(s), s.note || '']));
     const items = lines.map((line) => {
@@ -3808,12 +3977,13 @@ async function saveServerLines(lines, silent) {
     const entries = res.servers || [];
     const bad = entries.filter((e) => e.error).length;
     await loadRelayServers();
+    if (doneMsg) { setServerMsg(doneMsg, bad === 0); return; }
     let msg = t('serverSaved').replace('{n}', entries.length - bad);
     if (bad > 0) msg += ' · ' + t('serverInvalid').replace('{n}', bad);
     if (!silent) setServerMsg(msg, bad === 0);
     else if (bad === 0 && entries.length) setServerMsg(t('msgServerAutoSaved').replace('{n}', entries.length), true);
   } catch (err) {
-    if (!silent) setServerMsg(err.message, false);
+    setServerMsg(err.message, false);
   }
 }
 
@@ -3828,10 +3998,111 @@ function setCacheMsg(text, ok) {
   el.textContent = text || '';
   el.classList.toggle('ok', !!ok);
 }
+// ===== iOS 风格日期 + 时分选择器 =====
+const DP = { viewYear: 0, viewMonth: 0, day: 0, hour: 0, minute: 0 };
+function pad2(n) { return String(n).padStart(2, '0'); }
+function parseDeadlineInput(v) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(v || '');
+  if (!m) return null;
+  return { y: +m[1], mo: +m[2] - 1, d: +m[3], h: +m[4], mi: +m[5] };
+}
+function buildWheel(col, max, selected, onChange) {
+  col.innerHTML = '';
+  col._onChange = onChange;
+  for (let i = 0; i < max; i++) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'ios-wheel-item' + (i === selected ? ' sel' : '');
+    b.textContent = pad2(i);
+    b.addEventListener('click', () => {
+      col.scrollTop = i * 34;
+      onChange(i);
+      updateWheelSel(col, i);
+    });
+    col.appendChild(b);
+  }
+  col.scrollTop = selected * 34;
+  if (!col._scrollBound) {
+    col._scrollBound = true;
+    col.addEventListener('scroll', () => {
+      clearTimeout(col._scrollTimer);
+      col._scrollTimer = setTimeout(() => {
+        const idx = Math.max(0, Math.min(max - 1, Math.round(col.scrollTop / 34)));
+        col._onChange(idx);
+        updateWheelSel(col, idx);
+      }, 90);
+    });
+  }
+}
+function updateWheelSel(col, val) {
+  col.querySelectorAll('.ios-wheel-item').forEach((el, i) => el.classList.toggle('sel', i === val));
+}
+function renderCalGrid() {
+  const now = new Date();
+  const days = $('calDaysGrid');
+  days.innerHTML = '';
+  const week = $('calWeekRow');
+  week.innerHTML = '';
+  for (const w of t('datePickerWeekdays').split(',')) {
+    const s = document.createElement('span');
+    s.textContent = w.trim();
+    week.appendChild(s);
+  }
+  $('calMonthLabel').textContent = t('datePickerMonth').replace('{y}', DP.viewYear).replace('{m}', DP.viewMonth + 1);
+  const first = new Date(DP.viewYear, DP.viewMonth, 1);
+  const start = new Date(DP.viewYear, DP.viewMonth, 1 - first.getDay());
+  const todayKey = now.getFullYear() + '-' + (now.getMonth() + 1) + '-' + now.getDate();
+  const selKey = DP.viewYear + '-' + (DP.viewMonth + 1) + '-' + DP.day;
+  for (let i = 0; i < 42; i++) {
+    const d = new Date(start.getFullYear(), start.getMonth(), start.getDate() + i);
+    const b = document.createElement('button');
+    b.type = 'button';
+    const out = d.getMonth() !== DP.viewMonth;
+    const dayKey = d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate();
+    b.className = 'ios-cal-day' + (out ? ' out' : '') + (dayKey === todayKey ? ' today' : '') + (dayKey === selKey ? ' sel' : '');
+    b.textContent = String(d.getDate());
+    b.dataset.date = d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
+    b.addEventListener('click', () => {
+      DP.viewYear = d.getFullYear();
+      DP.viewMonth = d.getMonth();
+      DP.day = d.getDate();
+      renderCalGrid();
+    });
+    days.appendChild(b);
+  }
+}
+function openDatePicker() {
+  if ($('setLimitDateVal').disabled) return;
+  const now = new Date();
+  const p = parseDeadlineInput($('setLimitDateVal').value) ||
+    { y: now.getFullYear(), mo: now.getMonth(), d: now.getDate(), h: now.getHours(), mi: now.getMinutes() };
+  DP.viewYear = p.y; DP.viewMonth = p.mo; DP.day = p.d; DP.hour = p.h; DP.minute = p.mi;
+  renderCalGrid();
+  buildWheel($('calHourWheel'), 24, DP.hour, (v) => { DP.hour = v; });
+  buildWheel($('calMinuteWheel'), 60, DP.minute, (v) => { DP.minute = v; });
+  $('datePickerOverlay').hidden = false;
+}
+function closeDatePicker() { $('datePickerOverlay').hidden = true; }
+function confirmDatePicker() {
+  const val = `${DP.viewYear}-${pad2(DP.viewMonth + 1)}-${pad2(DP.day)}T${pad2(DP.hour)}:${pad2(DP.minute)}`;
+  $('setLimitDateVal').value = val;
+  closeDatePicker();
+}
+
+let confirmCallback = null;
+function showConfirm(message, onOK) {
+  $('confirmText').textContent = message;
+  $('btnConfirmOK').textContent = t('btnConfirmDelete');
+  confirmCallback = onOK;
+  $('confirmOverlay').hidden = false;
+}
+function closeConfirm() { $('confirmOverlay').hidden = true; confirmCallback = null; }
+
 function syncLimitInputs() {
   $('setLimitGBVal').disabled = !$('setLimitGB').checked;
   $('setLimitMinutesVal').disabled = !$('setLimitMinutes').checked;
   $('setLimitDateVal').disabled = !$('setLimitDate').checked;
+  $('btnOpenDatePicker').disabled = !$('setLimitDate').checked;
 }
 function collectLimitFields() {
   return {
@@ -4526,6 +4797,50 @@ function bindUI() {
     renderServerList();
   });
   $('btnServerDeleteSelected').addEventListener('click', deleteSelectedServers);
+  $('btnPurgeOffline').addEventListener('click', () => purgeServers('offline'));
+  $('btnBatchClean').addEventListener('click', (e) => {
+    e.stopPropagation();
+    $('batchCleanMenu').hidden = !$('batchCleanMenu').hidden;
+  });
+  document.querySelectorAll('#batchCleanMenu .dropdown-item').forEach((btn) => {
+    btn.addEventListener('click', () => purgeServers(btn.dataset.purge));
+  });
+  document.addEventListener('click', (e) => {
+    if (!$('batchCleanDropdown').contains(e.target)) closeBatchMenu();
+  });
+  // iOS 风格日期选择器与确认弹层
+  $('btnOpenDatePicker').addEventListener('click', openDatePicker);
+  $('setLimitDateVal').addEventListener('click', openDatePicker);
+  $('btnDateCancel').addEventListener('click', closeDatePicker);
+  $('btnDateConfirm').addEventListener('click', confirmDatePicker);
+  $('btnCalPrev').addEventListener('click', () => {
+    DP.viewMonth--;
+    if (DP.viewMonth < 0) { DP.viewMonth = 11; DP.viewYear--; }
+    renderCalGrid();
+  });
+  $('btnCalNext').addEventListener('click', () => {
+    DP.viewMonth++;
+    if (DP.viewMonth > 11) { DP.viewMonth = 0; DP.viewYear++; }
+    renderCalGrid();
+  });
+  $('datePickerOverlay').addEventListener('click', (e) => {
+    if (e.target === $('datePickerOverlay')) closeDatePicker();
+  });
+  $('btnConfirmCancel').addEventListener('click', closeConfirm);
+  $('btnConfirmOK').addEventListener('click', () => {
+    const cb = confirmCallback;
+    closeConfirm();
+    if (cb) cb();
+  });
+  $('confirmOverlay').addEventListener('click', (e) => {
+    if (e.target === $('confirmOverlay')) closeConfirm();
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    if (!$('confirmOverlay').hidden) closeConfirm();
+    else if (!$('datePickerOverlay').hidden) closeDatePicker();
+    closeBatchMenu();
+  });
   // 服务端分享码输入即时解析（明文或 Base64），无需等待点击提交。
   $('setServers').addEventListener('input', () => {
     clearTimeout(serverSaveTimer);
