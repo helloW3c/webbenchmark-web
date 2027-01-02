@@ -2,13 +2,13 @@
 
 | 项目 / Item | 内容 / Value |
 | --- | --- |
-| 文档版本 / Doc version | `0.14.14-web`（2027-01-02） |
+| 文档版本 / Doc version | `0.14.15-web`（2027-01-02） |
 | 产品 / Product | WebBenchmark Web Console（Docker Hub: `wc837/webbenchmark-web`；GitHub: `helloW3c/webbenchmark-web`） |
 | 上游引擎 / Upstream core | [maintell/webBenchmark](https://github.com/maintell/webBenchmark) v0.14（MIT） |
 | 状态 / Status | 已实现并验收 / Implemented and verified |
 | 读者 / Audience | 产品、研发、测试、部署运维 / Product, engineering, QA, operations |
 
-> 本文档定义 `0.14.14-web` 的功能需求、交互规则、接口契约与验收标准。中文在前，English follows.
+> 本文档定义 `0.14.15-web` 的功能需求、交互规则、接口契约与验收标准。中文在前，English follows.
 
 ---
 
@@ -18,7 +18,7 @@
 
 已有的 Web 压测控制台支持多任务标签页、六语言界面、明暗主题与条件停止，但当并行任务数量增加、或需要把压测负载分摊到多台局域网主机时，操作者缺少「一屏掌握全局」的总览入口，也无法从一台控制端统一向多台机器下发任务。
 
-`0.14.14-web` 的目标：
+`0.14.15-web` 的目标：
 
 1. **全局可观测**：提供默认首页总仪表盘，汇总本机与所有远程任务的实时吞吐量、请求结果与资源指标，并以可分页表格检索全部任务。
 2. **分布式可控**：提供客户端 / 服务端设置页，以分享码建立主机信任关系，支持从服务端勾选本机与多台远程主机并一键下发同一压测配置。
@@ -180,6 +180,15 @@
 | FR-15-3 | UI 主次分层：主工具栏保留「一键清理离线主机」与全选/反选/删除选中，其余危险操作收进「批量清理 ▾」下拉菜单并实时显示匹配数量与服务器在线统计；所有一键删除均需二次确认并显示删除数量 |
 | FR-15-4 | 新增 21 个国际化键 × 6 语言，弹层在桌面居中、移动端贴底，四视口零横向溢出 |
 
+### FR-16 服务器备注使用链路展示与域名/IPv6/HTTPS 分享码（0.14.15）
+
+| 编号 | 需求 |
+| --- | --- |
+| FR-16-1 | 服务器备注在「压测配置 → 客户端 → 选择服务器」主机 chip 与「任务总览」远程任务行显示为「备注 IP:端口」；无备注时仅 IP:端口，同 IP:端口 多条密码附加「· 密码」 |
+| FR-16-2 | 分享码格式为 `[http(s)://]HOST:端口:密码`，HOST 支持 IPv4、域名与 `[IPv6]` 方括号字面量，明文与 Base64 均可；严格校验 host 与端口，域名小写规范化，裸 IPv6 提示需加方括号 |
+| FR-16-3 | 服务端健康探测、远程下发、SSE 代理与停权清理严格使用分享码内主机与端口；支持 `https://` 前缀或未写协议时端口 443 自动 HTTPS，HTTPS 允许自签证书以兼容内网域名映射反代 |
+| FR-16-4 | 客户端「本机 IP / 域名」支持手填域名、IPv6、带端口或 `https://` 前缀；IPv6 自动加方括号，地址自带端口时覆盖对外端口而不重复拼接，分享结果展示实际端口集合；六语言提示同步更新 |
+
 ## 5. 非功能需求
 
 | 类别 | 要求 |
@@ -188,7 +197,7 @@
 | 隔离性 | 每个任务在独立子进程中运行并分配独立 loopback 端口；单任务异常不影响其他任务与父进程 |
 | 资源 | 镜像 `linux/amd64`、非 root 运行、约 18 MB；前端资源 `go:embed` 内嵌，无外部静态文件依赖 |
 | 安全 | 远程下发支持密码鉴权；分享码不外泄密码以外的敏感信息；仅限授权目标压测 |
-| 可用性 | 已发布 Docker Hub 镜像 `0.14.14` / `latest` 与 GitHub Release `v0.14.14-web`（源码包、离线镜像、SHA256 校验和） |
+| 可用性 | 已发布 Docker Hub 镜像 `0.14.15` / `latest` 与 GitHub Release `v0.14.15-web`（源码包、离线镜像、SHA256 校验和） |
 
 ## 6. 交互规则与边界条件
 
@@ -422,6 +431,15 @@ The existing web benchmarking console provides multi-task tabs, six languages, l
 | FR-15-3 | UI hierarchy: the primary toolbar keeps "Purge offline hosts" with Select all / Invert / Delete selected, while the remaining destructive actions live in a "Batch clean ▾" dropdown with live match counts and an online/offline summary; every bulk delete requires confirmation displaying the exact count |
 | FR-15-4 | Adds 21 i18n keys × 6 languages; sheets center on desktop and dock to the bottom on mobile with zero horizontal overflow across four viewports |
 
+### FR-16 Server Notes in Usage Flow and Domain/IPv6/HTTPS Share Codes (0.14.15)
+
+| ID | Requirement |
+| --- | --- |
+| FR-16-1 | Server notes appear in "Benchmark config → Client → Select server" host chips and "Task overview" remote task rows as "NOTE IP:PORT"; without a note only IP:PORT is shown, and multiple passwords on the same IP:port append "· PASSWORD" |
+| FR-16-2 | Share codes follow `[http(s)://]HOST:PORT:PASSWORD`, where HOST is IPv4, a domain name or a bracketed `[IPv6]` literal, in plain text or Base64; host and port are strictly validated, domains are lowercased and bare IPv6 returns a bracket hint |
+| FR-16-3 | Health probing, remote dispatch, SSE proxying and stop/cleanup strictly use the host and port from the share code; `https://` prefix or port 443 without a prefix selects HTTPS, and self-signed certificates are accepted for internal domain-mapping reverse proxies |
+| FR-16-4 | Client "Local IP / domain" accepts domains, IPv6, ported addresses and `https://` prefixes; IPv6 is auto-bracketed, address-supplied ports override the default external port without duplication, and share results show the actual port set; six-language guidance is updated accordingly |
+
 ## 5. Non-Functional Requirements
 
 | Category | Requirement |
@@ -430,7 +448,7 @@ The existing web benchmarking console provides multi-task tabs, six languages, l
 | Isolation | Each task runs in a separate child process on its own loopback port; a failing task does not affect others or the parent |
 | Footprint | `linux/amd64` image, non-root user, ~18 MB; frontend embedded via `go:embed`, no external static assets |
 | Security | Password authentication for remote dispatch; no sensitive data beyond the password in share codes; authorized targets only |
-| Availability | Published Docker Hub tags `0.14.14` / `latest` and GitHub Release `v0.14.14-web` with source archives, offline image and SHA256 checksums |
+| Availability | Published Docker Hub tags `0.14.15` / `latest` and GitHub Release `v0.14.15-web` with source archives, offline image and SHA256 checksums |
 
 ## 6. Interaction Rules and Edge Cases
 

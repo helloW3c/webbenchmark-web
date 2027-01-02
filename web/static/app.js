@@ -191,10 +191,10 @@ const I18N = {
     generateShare: '生成分享码',
     localIP: '本机 IP',
     localIPEditable: '本机 IP / 域名（可编辑）',
-    shareIPPlaceholder: '输入 IP 或域名，多个用逗号分隔',
+    shareIPPlaceholder: '输入 IP / 域名 / IPv6（可带端口或 https://），逗号分隔',
     btnResetShareIP: '恢复自动识别',
     sharePrivateIPHint: '当前识别到的可能是内网 IP（如 192.168.x.x / 10.x.x.x），其他网络的服务端可能无法访问。请手动改为公网 IP 或域名；此处修改仅实时刷新本结果区的分享码。',
-    shareCustomIPHint: '已使用自定义 IP / 域名，仅实时刷新本结果区的分享码，不影响下方「分享链接管理」中的分享码。',
+    shareCustomIPHint: '已使用自定义 IP / 域名 / IPv6（可带端口或 https://，自动提取端口不重复拼接）；仅实时刷新本结果区的分享码，不影响下方「分享链接管理」中的分享码。',
     tokenPasswordless: '免密',
     homeTooltip: '返回总仪表盘',
     cacheLogsDesc: '仅清空所有任务的运行日志（后端与前端），不影响任务、分享码、服务器列表与登录配置。',
@@ -573,10 +573,10 @@ const I18N = {
     generateShare: 'Generate share code',
     localIP: 'Local IP',
     localIPEditable: 'Local IP / domain (editable)',
-    shareIPPlaceholder: 'Enter IP or domain, comma-separated for multiple',
+    shareIPPlaceholder: 'Enter IP / domain / IPv6 (optionally with port or https://), comma-separated',
     btnResetShareIP: 'Use auto-detected',
     sharePrivateIPHint: 'The detected address may be a private LAN IP (e.g. 192.168.x.x / 10.x.x.x) unreachable from the server. Edit it to a public IP or domain; changes only refresh the share code in this result box.',
-    shareCustomIPHint: 'Using a custom IP / domain. Only the share code in this result box is refreshed; the share links table below is unchanged.',
+    shareCustomIPHint: 'Using a custom IP / domain / IPv6 (optionally with port or https://; port is extracted without duplication). Only the share code in this result box is refreshed; the share links table below is unchanged.',
     tokenPasswordless: 'No password',
     homeTooltip: 'Back to overview',
     cacheLogsDesc: 'Clear only run logs (backend and browser) of all tasks; tasks, share codes, server list and login config stay intact.',
@@ -955,10 +955,10 @@ const I18N = {
     generateShare: '共有コードを生成',
     localIP: 'ローカル IP',
     localIPEditable: 'ローカル IP / ドメイン（編集可）',
-    shareIPPlaceholder: 'IP またはドメインを入力（複数はカンマ区切り）',
+    shareIPPlaceholder: 'IP / ドメイン / IPv6 を入力（ポート・https:// 可、カンマ区切り）',
     btnResetShareIP: '自動検出に戻す',
     sharePrivateIPHint: '検出されたアドレスはローカル IP（192.168.x.x / 10.x.x.x など）の可能性があり、サーバーから接続できない場合があります。公開 IP またはドメインに手動変更してください。変更はこの結果欄の共有コードのみに反映されます。',
-    shareCustomIPHint: 'カスタム IP / ドメインを使用中です。この結果欄の共有コードのみ更新され、下の「共有リンク管理」には影響しません。',
+    shareCustomIPHint: 'カスタム IP / ドメイン / IPv6 を使用中です（ポート・https:// 可、ポートは重複せず自動抽出）。この結果欄の共有コードのみ更新され、下の「共有リンク管理」には影響しません。',
     tokenPasswordless: 'パスワードなし',
     homeTooltip: 'ダッシュボードに戻る',
     cacheLogsDesc: '全タスクの実行ログ（サーバー・ブラウザー）のみを消去します。タスク、共有コード、サーバー一覧、ログイン設定はそのまま保持されます。',
@@ -1337,10 +1337,10 @@ const I18N = {
     generateShare: 'Создать код доступа',
     localIP: 'Локальный IP',
     localIPEditable: 'Локальный IP / домен (редактируемый)',
-    shareIPPlaceholder: 'Введите IP или домен, несколько через запятую',
+    shareIPPlaceholder: 'IP / домен / IPv6 (с портом или https://), через запятую',
     btnResetShareIP: 'Автоопределение',
     sharePrivateIPHint: 'Обнаруженный адрес может быть внутренним IP (например 192.168.x.x / 10.x.x.x), недоступным для сервера. Укажите публичный IP или домен вручную; изменение обновляет только код в этой области результата.',
-    shareCustomIPHint: 'Используется пользовательский IP / домен. Обновляется только код в этой области; таблица ссылок ниже не меняется.',
+    shareCustomIPHint: 'Используется пользовательский IP / домен / IPv6 (с портом или https://; порт извлекается без дублирования). Обновляется только код в этой области; таблица ссылок ниже не меняется.',
     tokenPasswordless: 'Без пароля',
     homeTooltip: 'На главную панель',
     cacheLogsDesc: 'Очистить только журналы всех задач (сервер и браузер); задачи, коды доступа, список серверов и настройки входа сохраняются.',
@@ -1719,10 +1719,10 @@ const I18N = {
     generateShare: '產生分享碼',
     localIP: '本機 IP',
     localIPEditable: '本機 IP / 網域（可編輯）',
-    shareIPPlaceholder: '輸入 IP 或網域，多個以逗號分隔',
+    shareIPPlaceholder: '輸入 IP / 網域 / IPv6（可帶連接埠或 https://），以逗號分隔',
     btnResetShareIP: '恢復自動辨識',
     sharePrivateIPHint: '目前辨識到的可能是內網 IP（如 192.168.x.x / 10.x.x.x），其他網路的伺服器可能無法連線。請手動改為公開 IP 或網域；此處修改僅即時重新整理本結果區的分享碼。',
-    shareCustomIPHint: '已使用自訂 IP / 網域，僅即時重新整理本結果區的分享碼，不影響下方「分享連結管理」中的分享碼。',
+    shareCustomIPHint: '已使用自訂 IP / 網域 / IPv6（可帶連接埠或 https://，自動擷取連接埠不重複）；僅即時重新整理本結果區的分享碼，不影響下方「分享連結管理」中的分享碼。',
     tokenPasswordless: '免密碼',
     homeTooltip: '返回總儀表板',
     cacheLogsDesc: '僅清空所有任務的執行日誌（後端與前端），不影響任務、分享碼、伺服器清單與登入設定。',
@@ -2101,10 +2101,10 @@ const I18N = {
     generateShare: 'Generar código',
     localIP: 'IP local',
     localIPEditable: 'IP local / dominio (editable)',
-    shareIPPlaceholder: 'Introduzca IP o dominio; varios separados por comas',
+    shareIPPlaceholder: 'IP / dominio / IPv6 (con puerto o https://), separados por comas',
     btnResetShareIP: 'Usar detección automática',
     sharePrivateIPHint: 'La dirección detectada puede ser una IP de LAN privada (p. ej. 192.168.x.x / 10.x.x.x) inaccesible desde el servidor. Cámbiela manualmente por una IP pública o dominio; el cambio solo actualiza el código de esta sección.',
-    shareCustomIPHint: 'Se usa una IP / dominio personalizado. Solo se actualiza el código de esta sección; la tabla de enlaces siguiente no cambia.',
+    shareCustomIPHint: 'Se usa una IP / dominio / IPv6 personalizado (con puerto o https://; el puerto se extrae sin duplicar). Solo se actualiza el código de esta sección; la tabla de enlaces siguiente no cambia.',
     tokenPasswordless: 'Sin contraseña',
     homeTooltip: 'Volver al panel general',
     cacheLogsDesc: 'Borrar solo los registros de ejecución de todas las tareas (servidor y navegador); las tareas, códigos, servidores y acceso no se ven afectados.',
@@ -3547,7 +3547,7 @@ function renderOverview() {
     chkTd.appendChild(chk);
     tr.appendChild(chkTd);
     const cells = [
-      isRemoteTask(ui) ? t('remoteTask').replace('{host}', ui.summary.host) : t('localTask'),
+      isRemoteTask(ui) ? t('remoteTask').replace('{host}', displayHostLabel(ui.summary.host)) : t('localTask'),
       tabTitle(ui, taskOrder.indexOf(id) + 1, id),
       t('status' + status.charAt(0).toUpperCase() + status.slice(1)),
       s.target || ui.config.Target || '—',
@@ -3634,8 +3634,14 @@ function setHostPopup(open) {
 }
 
 function hostLabel(s) {
+  const note = String(s.note || '').trim();
+  const base = note ? note + ' ' + s.host : s.host;
   const sameHost = relayServers.filter((x) => x.host === s.host).length > 1;
-  return sameHost ? s.host + ' · ' + (s.password || '—') : s.host;
+  return sameHost ? base + ' · ' + (s.password || '—') : base;
+}
+function displayHostLabel(host) {
+  const s = relayServers.find((x) => x.host === host || hostKey(x) === host);
+  return s ? hostLabel(s) : host;
 }
 function hostKey(s) { return s.key || (s.host + ':' + (s.password || '')); }
 
@@ -3701,21 +3707,91 @@ function parseShareIPs(text) {
 function isPrivateAddress(host) {
   const h = String(host || '').trim().toLowerCase().replace(/^\[|\]$/g, '');
   if (!h || h === 'localhost' || h.endsWith('.local') || h.endsWith('.internal')) return true;
+  if (h.includes(':')) return /^(fc|fd|fe80:)/.test(h);
   const m = /^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/.exec(h);
   if (!m) return false;
   const a = Number(m[1]), b = Number(m[2]);
   return a === 10 || a === 127 || a === 0 || (a === 169 && b === 254)
     || (a === 172 && b >= 16 && b <= 31) || (a === 192 && b === 168) || a >= 224;
 }
+// 将用户填写的地址项（IPv4 / 域名 / IPv6 / 可选协议与端口）规范化为分享码条目，
+// 端口以地址项自带的端口优先，否则使用默认对外端口，避免域名带端口时被重复拼接。
+function normalizeShareEntry(raw, defaultPort, password) {
+  let s = String(raw || '').trim();
+  if (!s) return null;
+  let scheme = 'http';
+  const sm = /^https?:\/\//i.exec(s);
+  if (sm) { scheme = sm[0].slice(0, -3).toLowerCase(); s = s.slice(sm[0].length).trim(); }
+  s = s.replace(/\/+$/, '');
+  let host = s;
+  let port = defaultPort;
+  if (s.startsWith('[')) {
+    const end = s.indexOf(']');
+    if (end < 0) return null;
+    host = s.slice(1, end);
+    const rest = s.slice(end + 1);
+    if (rest.startsWith(':')) {
+      const p = parseInt(rest.slice(1), 10);
+      if (p >= 1 && p <= 65535) port = p;
+    }
+  } else {
+    const idx = s.lastIndexOf(':');
+    if (idx >= 0 && /^\d+$/.test(s.slice(idx + 1))) {
+      const p = parseInt(s.slice(idx + 1), 10);
+      if (p >= 1 && p <= 65535) { host = s.slice(0, idx); port = p; }
+    }
+  }
+  host = host.trim();
+  if (!host) return null;
+  const hostPart = host.includes(':') ? '[' + host.replace(/^\[|\]$/g, '') + ']' : host;
+  const prefix = scheme === 'https' ? 'https://' : '';
+  return { scheme, host: hostPart, port, code: prefix + hostPart + ':' + port + ':' + password };
+}
+// 与后端 parseShareCodePlain 保持一致的分享码解析，返回规范 key。
+function parseShareCodeParts(raw) {
+  let s = String(raw || '').trim();
+  if (!s) return null;
+  let scheme = 'http';
+  const sm = /^https?:\/\//i.exec(s);
+  if (sm) { scheme = sm[0].slice(0, -3).toLowerCase(); s = s.slice(sm[0].length).trim(); }
+  s = s.replace(/\/+$/, '');
+  let host = '', portStr = '', pass = '';
+  if (s.startsWith('[')) {
+    const end = s.indexOf(']');
+    if (end < 0) return null;
+    host = s.slice(1, end);
+    const rest = s.slice(end + 1);
+    if (!rest.startsWith(':')) return null;
+    const parts = rest.slice(1).split(':');
+    portStr = parts[0] || '';
+    pass = parts.slice(1).join(':');
+  } else {
+    const parts = s.split(':');
+    if (parts.length < 2) return null;
+    host = parts[0].trim();
+    portStr = parts[1].trim();
+    pass = parts.slice(2).join(':');
+  }
+  host = host.trim();
+  pass = pass.trim();
+  const port = parseInt(portStr, 10);
+  if (!host || !/^\d+$/.test(portStr) || !(port >= 1 && port <= 65535) || pass.length > 16) return null;
+  const hostPart = host.includes(':') ? '[' + host.replace(/^\[|\]$/g, '') + ']' : host.toLowerCase();
+  if (hostPart.includes('[') && !/^\[[0-9a-fA-F:]+\]$/.test(hostPart)) return null;
+  if (!hostPart.includes('[') && !/^[a-zA-Z0-9.-]+$/.test(hostPart)) return null;
+  const prefix = scheme === 'https' ? 'https://' : '';
+  const key = prefix + hostPart + ':' + port + ':' + pass;
+  return { scheme, host: hostPart, port, pass, key };
+}
 function updateShareIPHint(ips) {
   const el = $('shareIPHint');
   if (!el) return;
-  const list = ips || [];
+  const hosts = (ips || []).map((x) => normalizeShareEntry(x, 9445, '')).filter(Boolean).map((e) => e.host);
   if (shareIPCustomized) {
     el.textContent = t('shareCustomIPHint');
     el.className = 'share-ip-hint custom';
     el.hidden = false;
-  } else if (list.some(isPrivateAddress)) {
+  } else if (hosts.some(isPrivateAddress)) {
     el.textContent = t('sharePrivateIPHint');
     el.className = 'share-ip-hint';
     el.hidden = false;
@@ -3727,19 +3803,20 @@ function displayShareCodes(info) {
   if (!info) return;
   const custom = parseShareIPs($('shareIPs') ? $('shareIPs').value : '');
   const ips = shareIPCustomized && custom.length ? custom : (info.ips || []);
-  const port = info.port || info.listenPort || '';
+  const port = info.port || info.listenPort || 9445;
   const pass = info.password || '';
-  const plain = ips.map((ip) => ip + ':' + port + ':' + pass).join('\n');
-  const lines = plain.split('\n').filter(Boolean);
-  $('shareCodes').textContent = shareBase64 ? lines.map(encodeBase64).join('\n') : plain;
+  const entries = ips.map((ip) => normalizeShareEntry(ip, port, pass)).filter(Boolean);
+  const lines = entries.map((e) => e.code);
+  $('shareCodes').textContent = shareBase64 ? lines.map(encodeBase64).join('\n') : lines.join('\n');
   $('shareCodeLabel').textContent = t(shareBase64 ? 'shareCodeBase64' : 'shareCodePlain');
+  const ports = [...new Set(entries.map((e) => e.port))];
+  $('sharePort').textContent = ports.join(', ') || String(port);
   updateShareIPHint(ips);
 }
 function renderShareInfo(info) {
   lastRelayInfo = info;
   if (!info) return;
   if (!shareIPCustomized) $('shareIPs').value = (info.ips || []).join(', ');
-  $('sharePort').textContent = String(info.port || info.listenPort || '');
   $('sharePassword').textContent = info.password || '—';
   displayShareCodes(info);
   $('clientResult').hidden = false;
@@ -3768,18 +3845,13 @@ async function loadRelayClient() {
 
 function decodeShareCodeToKey(line) {
   const s = String(line || '').trim();
-  const plain = (raw) => {
-    const x = String(raw || '').trim().replace(/^https?:\/\//, '').replace(/\/$/, '');
-    const p = x.split(':');
-    if (p.length < 2) return null;
-    return p[0] + ':' + p[1] + ':' + (p.slice(2).join(':') || '');
-  };
-  const direct = plain(s);
-  if (direct) return direct;
+  const direct = parseShareCodeParts(s);
+  if (direct) return direct.key;
   try {
     const binary = atob(s);
     const dec = decodeURIComponent(Array.from(binary, (c) => '%' + c.charCodeAt(0).toString(16).padStart(2, '0')).join(''));
-    return plain(dec);
+    const p = parseShareCodeParts(dec);
+    return p ? p.key : null;
   } catch (e) {
     return null;
   }

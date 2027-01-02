@@ -1,7 +1,7 @@
 # WebBenchmark Web Console / WebBenchmark 网页压测控制台
 
 [![Docker Hub](https://img.shields.io/badge/Docker%20Hub-wc837%2Fwebbenchmark--web-blue?logo=docker)](https://hub.docker.com/r/wc837/webbenchmark-web)
-[![Version](https://img.shields.io/badge/version-0.14.14-blue)](https://hub.docker.com/r/wc837/webbenchmark-web/tags)
+[![Version](https://img.shields.io/badge/version-0.14.15-blue)](https://hub.docker.com/r/wc837/webbenchmark-web/tags)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![中文 / English](https://img.shields.io/badge/docs-%E4%B8%AD%E6%96%87%20%2F%20English-orange)](README.md)
 
@@ -100,7 +100,7 @@ docker compose up -d
 
 > 建议直接使用 `latest` 标签获取最新发布：`wc837/webbenchmark-web:latest`。
 
-### 0.14.14 更新要点
+### 0.14.15 更新要点
 
 - **基础设置与登录**：右上角 ⚙ → 左侧「基础设置」可设置登录密码、Web 控制台端口与压测出站网卡（含刷新与测试），保存至 `config/config-set.json`；设置密码后访问全部 API 与 SSE 需登录。忘记密码时删除 `config/config-set.json` 即可清除密码与自定义端口（后端每秒自动检测，无需重启），登录页「忘记密码？」悬浮提示同样说明该方法。
 - **Docker 配置文件挂载**：`docker-compose.yml` 已挂载 `./config:/app/config`。首次使用宿主机目录时请确保容器用户（uid 10001）可写：`mkdir -p config && chmod 777 config`。若修改控制台端口，请同步修改 `-p` 或 compose 的端口映射。
@@ -115,6 +115,7 @@ docker compose up -d
 - **压测出站网卡选择与登录页动效**：「基础设置」新增网卡下拉框、刷新网卡、测试网卡与保存设置四个功能位，选中网卡持久化至 `config/config-set.json` 并在底层 `net.Dialer.LocalAddr`（含 HTTP/3 QUIC UDP）绑定出站源 IP；「测试网卡」实际 GET Bing 随机图片并展示状态码/大小/耗时（Bing 域名白名单）。登录页加入柠檬闪电柔和光晕与轻微浮入动效（纯 CSS，尊重系统减少动态效果设置）。
 - **安全与 BUG 修复**：修复伪造 `X-WebBench-Remote: 1` 绕过登录访问管理接口的高危漏洞、Bing 图片查询串转义 404、主控异步落盘关闭竞态与繁体中文保存文案；`go vet`、`go test -race` 与 Trivy 扫描全部通过。
 - **iOS 风格日期限制与一键清理离线主机**：日期限制点击弹出 iOS UIDatePicker 风格日历（月份网格、今天描边、圆形选中、时/分滚轮、取消/确定），写回 `YYYY-MM-DDTHH:mm`；已添加服务器新增「一键清理离线主机」主操作，以及「批量清理 ▾」下拉中的离线 24h+/72h+/删除全部主机，均带数量提示与二次确认，未知上线时间主机不误入 24h/72h 分档。
+- **备注贯穿使用链路与域名/IPv6/HTTPS 分享码**：服务器备注显示在「选择服务器」主机 chip 与「任务总览」远程任务中，格式「备注 IP:端口」；分享码支持域名、`[IPv6]`、可选 `http(s)://` 前缀与 Base64，服务端严格使用码内主机与端口（修复域名映射端口不一致），未写协议时 443 自动 HTTPS，客户端手填带端口/协议地址自动提取不重复拼接。
 - **容器与依赖安全升级**：构建镜像升级至 `golang:1.26.12-alpine3.25` → `alpine:3.25.1`（并升级 busybox 至 1.38.0-r13），Go 依赖全量更新（含修复 `CVE-2025-68121` 的 Go 1.26 标准库、`quic-go v0.67.0`、`golang.org/x/crypto v0.62.0` 等）；Trivy 扫描镜像 Critical/High/Medium 均为 0。
 
 ## Docker Hub 镜像使用说明
@@ -124,8 +125,8 @@ docker compose up -d
 | 项目 | 值 |
 | --- | --- |
 | 镜像名 | `wc837/webbenchmark-web` |
-| 可用标签 | `latest`（跟随最新发布，推荐）、`0.14.14`（固定版本快照） |
-| 版本摘要 | `sha256:b55d7a1b33e01cc7cb7c86ddbd43461fa4e157fff1f92b6e30f54eef9d3fa195` |
+| 可用标签 | `latest`（跟随最新发布，推荐）、`0.14.15`（固定版本快照） |
+| 版本摘要 | `sha256:c7fe6bff2845e90c2cdf6f09373bcca58358dfcf833be9de86d3b9d3a329e9c1` |
 | 平台架构 | `linux/amd64` |
 
 ### 拉取与启动
@@ -146,10 +147,10 @@ curl http://localhost:9445/api/health
 
 ### 离线环境部署
 
-无法访问 Docker Hub 时，可从 GitHub Release 下载 `webbenchmark-web-0.14.14-image.tar` 并导入：
+无法访问 Docker Hub 时，可从 GitHub Release 下载 `webbenchmark-web-0.14.15-image.tar` 并导入：
 
 ```bash
-docker load -i webbenchmark-web-0.14.14-image.tar
+docker load -i webbenchmark-web-0.14.15-image.tar
 docker images wc837/webbenchmark-web
 docker run -d --name webbenchmark-web -p 9445:9445 wc837/webbenchmark-web:latest
 ```
@@ -358,7 +359,7 @@ docker compose up -d
 
 > Use the `latest` tag for the newest release: `wc837/webbenchmark-web:latest`.
 
-### 0.14.14 Highlights
+### 0.14.15 Highlights
 
 - **Basic Settings & login**: ⚙ → **Basic Settings** sets a login password and web console port, persisted in `config/config-set.json`. With a password set, all APIs and SSE require login. Delete `config/config-set.json` to clear both password and custom port (watched every second, no restart needed); the login page's **Forgot password?** hover tooltip explains this.
 - **Docker config mount**: `docker-compose.yml` mounts `./config:/app/config`. On first run make the host directory writable by the container user (uid 10001): `mkdir -p config && chmod 777 config`. When changing the console port, update `-p` / compose port mapping accordingly.
@@ -373,6 +374,7 @@ docker compose up -d
 - **Outbound interface selection & login motion**: Basic Settings adds an interface dropdown, **Refresh interfaces**, **Test interface** and **Save settings**; the selected NIC is persisted in `config/config-set.json` and bound as the outbound source IP at the `net.Dialer.LocalAddr` layer (including HTTP/3 QUIC UDP). **Test interface** downloads a real Bing random image and reports status, size and elapsed time (Bing-host-only allowlist). The login page gains a gentle lemon-bolt aura and subtle CSS entrance motion honoring `prefers-reduced-motion`.
 - **Security & bug fixes**: fixed the high-severity `X-WebBench-Remote: 1` admin auth bypass, Bing image query-string escaping 404, master async persistence shutdown race and Traditional Chinese save label; `go vet`, `go test -race` and Trivy scans all pass.
 - **iOS-style date picker & one-click offline host cleanup**: the date limit opens an iOS UIDatePicker-style sheet (month grid, today outline, circular selection, hour/minute wheels, Cancel / OK) and writes `YYYY-MM-DDTHH:mm`; Added servers gains a primary **Purge offline hosts** action plus a **Batch clean ▾** menu for offline 24h+/72h+ and Delete all, all with live counts and confirmation, while never-online hosts are excluded from the 24h/72h buckets.
+- **Server notes & domain/IPv6/HTTPS share codes**: server notes appear in host-selector chips and overview remote task rows as "NOTE IP:PORT"; share codes support domains, bracketed `[IPv6]`, optional `http(s)://` prefixes and Base64, with the server strictly honoring the code host/port (fixing domain-mapped port mismatches), auto-HTTPS on port 443 and port/scheme extraction without duplication on the client.
 - **Container & dependency security upgrade**: build base updated to `golang:1.26.12-alpine3.25` → `alpine:3.25.1` (with busybox upgraded to 1.38.0-r13); all Go dependencies upgraded (including the Go 1.26 stdlib fixing `CVE-2025-68121`, `quic-go v0.67.0`, `golang.org/x/crypto v0.62.0`). Trivy reports 0 Critical, 0 High and 0 Medium vulnerabilities.
 
 ## Docker Hub Image Guide
@@ -382,8 +384,8 @@ The official image is published on Docker Hub: **[https://hub.docker.com/r/wc837
 | Item | Value |
 | --- | --- |
 | Image | `wc837/webbenchmark-web` |
-| Tags | `latest` (tracks the newest release, recommended), `0.14.14` (pinned snapshot) |
-| Digest | `sha256:b55d7a1b33e01cc7cb7c86ddbd43461fa4e157fff1f92b6e30f54eef9d3fa195` |
+| Tags | `latest` (tracks the newest release, recommended), `0.14.15` (pinned snapshot) |
+| Digest | `sha256:c7fe6bff2845e90c2cdf6f09373bcca58358dfcf833be9de86d3b9d3a329e9c1` |
 | Platform | `linux/amd64` |
 
 ### Pull & Run
@@ -404,10 +406,10 @@ Open **http://localhost:9445** in your browser; switch between 简体中文 / En
 
 ### Offline Deployment
 
-When Docker Hub is unreachable, download `webbenchmark-web-0.14.14-image.tar` from the GitHub Release and load it:
+When Docker Hub is unreachable, download `webbenchmark-web-0.14.15-image.tar` from the GitHub Release and load it:
 
 ```bash
-docker load -i webbenchmark-web-0.14.14-image.tar
+docker load -i webbenchmark-web-0.14.15-image.tar
 docker images wc837/webbenchmark-web
 docker run -d --name webbenchmark-web -p 9445:9445 wc837/webbenchmark-web:latest
 ```

@@ -526,3 +526,95 @@ func TestServerUsageAndOfflineDuration(t *testing.T) {
 		t.Fatalf("usage reset not persisted: %+v", got)
 	}
 }
+
+func TestParseShareCodeDomainIPv6HTTPS(t *testing.T) {
+	cases := []struct {
+		in     string
+		host   string
+		scheme string
+		pass   string
+	}{
+		{"wb.example.com:8443:abc123", "wb.example.com:8443", "http", "abc123"},
+		{"WB.Example.COM:9445:p", "wb.example.com:9445", "http", "p"},
+		{"https://wb.example.com:443:abc", "wb.example.com:443", "https", "abc"},
+		{"HTTP://wb.example.com:8080/", "wb.example.com:8080", "http", ""},
+		{"[2001:db8::1]:9445:pass", "[2001:db8::1]:9445", "http", "pass"},
+		{"https://[::1]:443:pass", "[::1]:443", "https", "pass"},
+		{"[fe80::1]:9445:", "[fe80::1]:9445", "http", ""},
+	}
+	for _, c := range cases {
+		rs, err := parseShareCode(c.in)
+		if err != nil {
+			t.Fatalf("parse %q failed: %v", c.in, err)
+		}
+		if rs.Host != c.host || rs.Scheme != c.scheme || rs.Password != c.pass {
+			t.Fatalf("parse %q = %+v, want host=%s scheme=%s pass=%s", c.in, rs, c.host, c.scheme, c.pass)
+		}
+		wantRaw := rs.Host + ":" + rs.Password
+		if rs.Scheme == "https" {
+			wantRaw = "https://" + wantRaw
+		}
+		if rs.Key != rs.Raw || rs.Raw != wantRaw {
+			t.Fatalf("key/raw inconsistent for %q: %+v want %s", c.in, rs, wantRaw)
+		}
+		// Base64 往返一致
+		b64, err := parseShareCode(encodeShareCodeBase64(c.in))
+		if err != nil || b64 != rs {
+			t.Fatalf("base64 roundtrip %q = %+v err=%v, want %+v", c.in, b64, err, rs)
+		}
+	}
+	for _, bad := range []string{
+		"2001:db8::1:9445:pass", "https://wb.example.com/path:443:pass",
+		"bad_host:9445:pass", ":9445:pass", "wb.example.com:0:pass", "wb.example.com:70000:pass",
+	} {
+		if _, err := parseShareCode(bad); err == nil {
+			t.Fatalf("expected error for %q", bad)
+		}
+	}
+}
+
+func TestRelayServersDomainIPv6Persist(t *testing.T) {
+	withTempRelayConfig(t)
+	m := newTaskManager(0)
+	m.setRelayListenPort(":18093")
+	entries := m.setRelayServerItems([]serverConfigItem{
+		{Code: "https://WB.Example.COM:443:p", Note: "域名映射"},
+		{Code: "[2001:db8::1]:9445:abcdef", Note: "IPv6 节点"},
+	})
+	if len(entries) != 2 || entries[0].Error != "" || entries[1].Error != "" {
+		t.Fatalf("unexpected entries: %+v", entries)
+	}
+	if entries[0].Key != "https://wb.example.com:443:p" || entries[1].Key != "[2001:db8::1]:9445:abcdef" {
+		t.Fatalf("unexpected keys: %+v", entries)
+	}
+	m2 := newTaskManager(0)
+	m2.loadPersistedServers()
+	if len(m2.relayServers) != 2 {
+		t.Fatalf("persisted servers count = %d", len(m2.relayServers))
+	}
+	if m2.relayServers[0].Scheme != "https" || m2.relayServers[0].Host != "wb.example.com:443" ||
+		m2.relayServers[1].Host != "[2001:db8::1]:9445" {
+		t.Fatalf("persisted servers mismatch: %+v", m2.relayServers)
+	}
+}
+
+func TestCallRemoteSchemeAndPort(t *testing.T) {
+	srv := httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.Header.Get("X-WebBench-Remote") != "1" || r.Header.Get("X-WebBench-Token") != "secret" {
+			w.WriteHeader(http.StatusUnauthorized)
+			return
+		}
+		_, _ = w.Write([]byte(`{"id":"r1"}`))
+	}))
+	defer srv.Close()
+	host := strings.TrimPrefix(srv.URL, "https://")
+	m := newTaskManager(0)
+	rs, err := parseShareCode("https://" + host + ":secret")
+	if err != nil {
+		t.Fatal(err)
+	}
+	data, status, err := m.callRemote(rs, http.MethodPost, "/api/tasks", nil)
+	if err != nil || status != http.StatusOK || !strings.Contains(string(data), "r1") {
+		t.Fatalf("https call failed: status=%d data=%s err=%v", status, data, err)
+	}
+}

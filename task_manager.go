@@ -37,6 +37,7 @@ type managedTask struct {
 	// 远程代理任务（由其它 WebBenchmark 实例执行）相关字段
 	remote   bool
 	host     string
+	scheme   string
 	token    string
 	remoteID string
 	done     chan struct{}
@@ -55,7 +56,11 @@ type managedTask struct {
 
 func (t *managedTask) baseURL() string {
 	if t.remote {
-		return "http://" + t.host
+		scheme := t.scheme
+		if scheme == "" {
+			scheme = "http"
+		}
+		return scheme + "://" + t.host
 	}
 	return fmt.Sprintf("http://127.0.0.1:%d", t.port)
 }
@@ -360,7 +365,7 @@ func (m *taskManager) deleteTask(id string) error {
 	m.mu.Unlock()
 
 	if t.remote {
-		rs := relayServer{Host: t.host, Password: t.token}
+		rs := relayServer{Host: t.host, Password: t.token, Scheme: t.scheme}
 		_, _, _ = m.callRemote(rs, http.MethodPost, "/api/tasks/"+t.remoteID+"/stop", nil)
 		_, _, _ = m.callRemote(rs, http.MethodDelete, "/api/tasks/"+t.remoteID, nil)
 		return nil
@@ -402,7 +407,7 @@ func (m *taskManager) closeAll() {
 // forwardTaskStream 订阅子任务的 SSE 流，缓存最新快照并向 Web 客户端转发。
 // 每帧注入 id: <taskId>，前端据此把事件分发到对应标签页。
 func (m *taskManager) forwardTaskStream(t *managedTask) {
-	client := &http.Client{Timeout: 0}
+	client := &http.Client{Timeout: 0, Transport: remoteTransport}
 	for {
 		streamPath := "/api/stream"
 		if t.remote {

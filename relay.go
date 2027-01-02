@@ -3,30 +3,53 @@ package main
 import (
 	"bufio"
 	"bytes"
+	"crypto/tls"
 	"encoding/base64"
 	"encoding/json"
 	"fmt"
 	"io"
 	"net"
 	"net/http"
+	"regexp"
 	"strconv"
 	"strings"
 	"time"
 )
 
-// relayServer 表示一条 share code 解析后的远程主机信息（host 形如 192.168.1.10:8080）。
-// Key 为 host + ":" + password，使同一 IP:端口 下的多条 token 链接互不冲突。
+// remoteTransport 供远程探测、任务下发与 SSE 代理复用；与压测出站一致允许自签证书，
+// 以便通过内网 HTTPS 反代 / 域名映射连接远端主机。
+var remoteTransport = &http.Transport{
+	TLSClientConfig: &tls.Config{InsecureSkipVerify: true},
+}
+
+var shareDomainRe = regexp.MustCompile(`^[a-zA-Z0-9](?:[a-zA-Z0-9.-]{0,251}[a-zA-Z0-9])?$`)
+
+// relayServer 表示一条 share code 解析后的远程主机信息。
+// Host 形如 192.168.1.10:8080、wb.example.com:9445 或 [2001:db8::1]:9445；
+// Scheme 为 http / https（默认 http）；Key 为可选协议前缀 + host + ":" + password，
+// 使同一 IP/域名:端口 下的多条 token 链接互不冲突。
 type relayServer struct {
 	Host     string `json:"host"`
 	Password string `json:"password"`
+	Scheme   string `json:"scheme,omitempty"`
 	Key      string `json:"key"`
+	Raw      string `json:"raw,omitempty"`
 	Note     string `json:"note,omitempty"`
+}
+
+func (rs relayServer) baseURL() string {
+	scheme := rs.Scheme
+	if scheme == "" {
+		scheme = "http"
+	}
+	return scheme + "://" + rs.Host
 }
 
 // relayServerEntry 用于前端展示与错误提示。
 type relayServerEntry struct {
 	Host       string `json:"host"`
 	Password   string `json:"password"`
+	Scheme     string `json:"scheme,omitempty"`
 	Key        string `json:"key"`
 	Raw        string `json:"raw"`
 	Note       string `json:"note,omitempty"`
@@ -55,8 +78,8 @@ type dispatchEntry struct {
 	Error    string `json:"error,omitempty"`
 }
 
-// parseShareCode 解析 "IP:端口:密码" 或该字符串的标准 Base64 编码。
-// 密码允许为空，例如 "192.168.1.10:8080:"；明文与 Base64 可混用。
+// parseShareCode 解析 "[http(s)://]HOST:端口:密码" 或该字符串的标准 Base64 编码。
+// HOST 可为 IPv4、域名或带方括号的 IPv6；密码允许为空，例如 "192.168.1.10:8080:"。
 func parseShareCode(line string) (relayServer, error) {
 	s := strings.TrimSpace(line)
 	if rs, err := parseShareCodePlain(s); err == nil {
@@ -67,32 +90,68 @@ func parseShareCode(line string) (relayServer, error) {
 			return rs, nil
 		}
 	}
-	return relayServer{}, fmt.Errorf("invalid format, expected IP:PORT:PASSWORD or base64")
+	return relayServer{}, fmt.Errorf("invalid format, expected [https://]HOST:PORT:PASSWORD or base64")
 }
 
-// parseShareCodePlain 仅解析明文 "IP:端口:密码"。
+// parseShareCodePlain 解析明文 "[http(s)://]HOST:端口:密码"。
+// 端口严格使用分享码中给出的端口（域名映射的外部端口可与本机监听端口不同），
+// IPv6 必须写成 [IPv6]:端口:密码，避免冒号歧义。
 func parseShareCodePlain(line string) (relayServer, error) {
 	s := strings.TrimSpace(line)
-	s = strings.TrimPrefix(s, "http://")
-	s = strings.TrimPrefix(s, "https://")
+	scheme := "http"
+	lower := strings.ToLower(s)
+	switch {
+	case strings.HasPrefix(lower, "https://"):
+		scheme, s = "https", strings.TrimSpace(s[8:])
+	case strings.HasPrefix(lower, "http://"):
+		scheme, s = "http", strings.TrimSpace(s[7:])
+	}
 	s = strings.TrimRight(s, "/")
 	if s == "" {
 		return relayServer{}, fmt.Errorf("empty share code")
 	}
-	parts := strings.SplitN(s, ":", 3)
-	if len(parts) < 2 {
-		return relayServer{}, fmt.Errorf("invalid format, expected IP:PORT:PASSWORD")
+	var host, portStr, pass string
+	bracketed := strings.HasPrefix(s, "[")
+	if bracketed {
+		closeIdx := strings.IndexByte(s, ']')
+		if closeIdx < 0 {
+			return relayServer{}, fmt.Errorf("invalid IPv6 host: missing ]")
+		}
+		host = s[1:closeIdx]
+		rest := s[closeIdx+1:]
+		if !strings.HasPrefix(rest, ":") {
+			return relayServer{}, fmt.Errorf("invalid format, expected [IPv6]:PORT:PASSWORD")
+		}
+		parts := strings.SplitN(rest[1:], ":", 2)
+		portStr = parts[0]
+		if len(parts) == 2 {
+			pass = strings.TrimSpace(parts[1])
+		}
+	} else {
+		parts := strings.SplitN(s, ":", 3)
+		if len(parts) < 2 {
+			return relayServer{}, fmt.Errorf("invalid format, expected HOST:PORT:PASSWORD")
+		}
+		host = strings.TrimSpace(parts[0])
+		portStr = strings.TrimSpace(parts[1])
+		if len(parts) == 3 {
+			pass = strings.TrimSpace(parts[2])
+		}
 	}
-	host := strings.TrimSpace(parts[0])
-	portStr := strings.TrimSpace(parts[1])
-	pass := ""
-	if len(parts) == 3 {
-		pass = strings.TrimSpace(parts[2])
-	}
+	host = strings.TrimSpace(host)
 	if host == "" {
 		return relayServer{}, fmt.Errorf("missing host")
 	}
-	port, err := strconv.Atoi(portStr)
+	if ip := net.ParseIP(host); ip != nil {
+		if !bracketed && ip.To4() == nil {
+			return relayServer{}, fmt.Errorf("IPv6 host must be enclosed in brackets: [%s]:PORT:PASSWORD", host)
+		}
+	} else if !shareDomainRe.MatchString(host) || strings.Contains(host, "..") {
+		return relayServer{}, fmt.Errorf("invalid host %q", host)
+	} else {
+		host = strings.ToLower(host)
+	}
+	port, err := strconv.Atoi(strings.TrimSpace(portStr))
 	if err != nil || port < 1 || port > 65535 {
 		return relayServer{}, fmt.Errorf("invalid port %q", portStr)
 	}
@@ -100,7 +159,12 @@ func parseShareCodePlain(line string) (relayServer, error) {
 		return relayServer{}, fmt.Errorf("password exceeds 16 characters")
 	}
 	h := net.JoinHostPort(host, strconv.Itoa(port))
-	return relayServer{Host: h, Password: pass, Key: h + ":" + pass}, nil
+	prefix := ""
+	if scheme == "https" {
+		prefix = "https://"
+	}
+	raw := prefix + h + ":" + pass
+	return relayServer{Host: h, Password: pass, Scheme: scheme, Key: raw, Raw: raw}, nil
 }
 
 // encodeShareCodeBase64 将明文分享码编码为无前缀的标准 Base64。
@@ -305,8 +369,9 @@ func (m *taskManager) setRelayServerItems(items []serverConfigItem) []relayServe
 		seen[rs.Key] = true
 		rs.Note = note
 		servers = append(servers, rs)
-		persisted = append(persisted, serverConfigItem{Code: rs.Host + ":" + rs.Password, Note: note})
-		entries = append(entries, relayServerEntry{Host: rs.Host, Password: rs.Password, Key: rs.Key, Raw: rs.Host + ":" + rs.Password, Note: note})
+		persisted = append(persisted, serverConfigItem{Code: rs.Raw, Note: note})
+		entries = append(entries, relayServerEntry{Host: rs.Host, Password: rs.Password, Scheme: rs.Scheme,
+			Key: rs.Key, Raw: rs.Raw, Note: note})
 	}
 	m.relayMu.Lock()
 	m.relayServers = servers
@@ -346,11 +411,15 @@ func (m *taskManager) relayServersWithStatus() []relayServerEntry {
 	servers := append([]relayServer(nil), m.relayServers...)
 	m.relayMu.Unlock()
 	entries := make([]relayServerEntry, 0, len(servers))
-	client := &http.Client{Timeout: 1500 * time.Millisecond}
+	client := &http.Client{Timeout: 1500 * time.Millisecond, Transport: remoteTransport}
 	now := time.Now().UnixMilli()
 	for _, rs := range servers {
-		e := relayServerEntry{Host: rs.Host, Password: rs.Password, Key: rs.Key, Raw: rs.Host + ":" + rs.Password, Note: rs.Note}
-		req, err := http.NewRequest(http.MethodGet, "http://"+rs.Host+"/api/health", nil)
+		e := relayServerEntry{Host: rs.Host, Password: rs.Password, Scheme: rs.Scheme,
+			Key: rs.Key, Raw: rs.Raw, Note: rs.Note}
+		if e.Raw == "" {
+			e.Raw = rs.Host + ":" + rs.Password
+		}
+		req, err := http.NewRequest(http.MethodGet, rs.baseURL()+"/api/health", nil)
 		if err == nil {
 			m.applyRemoteAuth(req, rs.Password)
 			if resp, e2 := client.Do(req); e2 == nil {
@@ -468,7 +537,7 @@ func (m *taskManager) callRemote(rs relayServer, method, path string, payload in
 		}
 		body = bytes.NewReader(data)
 	}
-	req, err := http.NewRequest(method, "http://"+rs.Host+path, body)
+	req, err := http.NewRequest(method, rs.baseURL()+path, body)
 	if err != nil {
 		return nil, 0, err
 	}
@@ -476,7 +545,7 @@ func (m *taskManager) callRemote(rs relayServer, method, path string, payload in
 		req.Header.Set("Content-Type", "application/json")
 	}
 	m.applyRemoteAuth(req, rs.Password)
-	client := &http.Client{Timeout: 8 * time.Second}
+	client := &http.Client{Timeout: 8 * time.Second, Transport: remoteTransport}
 	resp, err := client.Do(req)
 	if err != nil {
 		return nil, 0, err
@@ -541,6 +610,7 @@ func (m *taskManager) createRemoteTask(rs relayServer, remoteID string, cfg guiC
 		createdAt: time.Now(),
 		remote:    true,
 		host:      rs.Host,
+		scheme:    rs.Scheme,
 		token:     rs.Password,
 		remoteID:  remoteID,
 		ready:     true,

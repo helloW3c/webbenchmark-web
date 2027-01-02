@@ -247,7 +247,7 @@ func (m *taskManager) stopTasksForToken(token string) {
 		}
 	}
 	for _, t := range remotes {
-		_, _, _ = m.callRemote(relayServer{Host: t.host, Password: t.token}, http.MethodPost,
+		_, _, _ = m.callRemote(relayServer{Host: t.host, Password: t.token, Scheme: t.scheme}, http.MethodPost,
 			"/api/tasks/"+t.remoteID+"/stop", nil)
 	}
 }
@@ -549,7 +549,7 @@ func (m *taskManager) clearAllLogs() int {
 		}
 	}
 	for _, t := range remotes {
-		_, status, err := m.callRemote(relayServer{Host: t.host, Password: t.token}, http.MethodPost,
+		_, status, err := m.callRemote(relayServer{Host: t.host, Password: t.token, Scheme: t.scheme}, http.MethodPost,
 			"/api/tasks/"+t.remoteID+"/logs/clear", nil)
 		if err == nil && status == http.StatusOK {
 			cleared++
